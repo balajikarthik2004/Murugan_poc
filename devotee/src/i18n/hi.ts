@@ -1,3 +1,5 @@
+import { accountHI } from './account';
+
 import type { TranslationShape } from './en';
 
 export const hi: TranslationShape = {
@@ -336,4 +338,6 @@ export const hi: TranslationShape = {
     rights: 'अझगन मुरुगन मंदिर, होसूर। सर्वाधिकार सुरक्षित।',
     om: 'ॐ शरवण भव',
   },
+
+  account: accountHI,
 };

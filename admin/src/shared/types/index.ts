@@ -293,3 +293,7 @@ export interface CrowdSnapshot {
   estimatedWaitMin: number;
   zones: Zone[];
 }
+
+/* ------------------------------------------------- Devotee accounts */
+
+export * from './devotee';

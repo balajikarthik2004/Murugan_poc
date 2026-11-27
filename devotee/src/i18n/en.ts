@@ -1,3 +1,5 @@
+import { accountEN } from './account';
+
 export const en = {
   nav: {
     home: 'Home',
@@ -334,6 +336,8 @@ export const en = {
     rights: 'Azhagan Murugan Temple, Hosur. All rights reserved.',
     om: 'Om Saravana Bhava',
   },
+
+  account: accountEN,
 };
 
 /** Every locale bundle must provide exactly these keys. */

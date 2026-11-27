@@ -1,20 +1,22 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { ChevronDown, Ticket, Users } from 'lucide-react';
-import { TEMPLE, formatNumber } from '@shared/index';
-import { getTotalMealsServed } from '@/lib/services';
+import { Ticket, Users } from 'lucide-react';
 import { useReducedMotion } from '@/hooks';
 import { ButtonLink } from '@/components/ui';
 import { TempleLogo } from '@/components/common';
 
 /**
- * Full-screen hero for the 92-ft statue.
+ * Hero for the 92-ft statue.
  *
- * The scene is drawn entirely in SVG — a dawn sky over Temple Green hills, the
- * statue silhouette in Saffron Gold, and drifting Om glyphs — so the prototype
- * needs no photography. Replace `StatueLayer` with the real hilltop photograph
- * when assets arrive; everything else can stay.
+ * Deliberately spare: the temple's name, one line about it, and the two things
+ * most devotees come here to do. The facts and figures live further down the
+ * page, where they can actually be read.
+ *
+ * The scene behind is drawn in SVG — a dawn sky over Temple Green hills with
+ * the temple's own Murugan artwork framed beside the copy — so the prototype
+ * needs no photography. Swap the framed panel for a hilltop photograph when
+ * assets arrive; everything else can stay.
  */
 export function TempleHero() {
   const { t } = useTranslation();
@@ -26,8 +28,6 @@ export function TempleHero() {
   const statueY = useTransform(scrollY, [0, 600], [0, reduced ? 0 : 120]);
   const hillsY = useTransform(scrollY, [0, 600], [0, reduced ? 0 : 190]);
   const contentOpacity = useTransform(scrollY, [0, 340], [1, reduced ? 1 : 0]);
-
-  const meals = useMemo(() => getTotalMealsServed(), []);
 
   return (
     <section className="relative isolate h-[100svh] min-h-[600px] overflow-hidden bg-temple-deep-900">
@@ -102,7 +102,7 @@ export function TempleHero() {
 
       {/* --------------------------------------------------------- Copy --- */}
       <motion.div
-        className="container-wide relative z-10 flex h-full flex-col items-center justify-center pb-28 text-center lg:items-start lg:pb-20 lg:text-left"
+        className="container-wide relative z-10 flex h-full flex-col items-center justify-center pb-16 text-center lg:items-start lg:pb-10 lg:text-left"
         style={{ opacity: contentOpacity }}
       >
         <motion.p
@@ -156,49 +156,9 @@ export function TempleHero() {
           </ButtonLink>
         </motion.div>
 
-        <motion.dl
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.55, duration: 0.7 }}
-          className="mt-12 grid w-full max-w-lg grid-cols-3 divide-x divide-ivory/15 rounded-2xl border border-ivory/15 bg-temple-deep-900/45 backdrop-blur-md"
-        >
-          <HeroStat value={String(TEMPLE.statueHeightFt)} unit="ft" label={t('home.statueStat')} />
-          <HeroStat value="9" label={t('home.deitiesStat')} />
-          <HeroStat
-            value={formatNumber(Math.round(meals / 1000))}
-            unit="K+"
-            label={t('home.mealsStat')}
-          />
-        </motion.dl>
       </motion.div>
 
-      <motion.div
-        className="absolute inset-x-0 bottom-7 z-10 flex flex-col items-center gap-1.5 text-ivory/50"
-        animate={reduced ? undefined : { y: [0, 7, 0] }}
-        transition={{ repeat: Infinity, duration: 2.6, ease: 'easeInOut' }}
-        aria-hidden
-      >
-        <span className="text-[0.625rem] font-semibold uppercase tracking-[0.22em]">
-          {t('home.scrollHint')}
-        </span>
-        <ChevronDown className="h-4 w-4" />
-      </motion.div>
     </section>
-  );
-}
-
-function HeroStat({ value, unit, label }: { value: string; unit?: string; label: string }) {
-  return (
-    <div className="flex flex-col items-center px-3 py-4 sm:py-5">
-      <dt className="sr-only">{label}</dt>
-      <dd className="flex items-baseline gap-0.5 font-display text-3xl font-bold text-temple-gold-300 sm:text-4xl">
-        {value}
-        {unit && <span className="text-base font-semibold sm:text-lg">{unit}</span>}
-      </dd>
-      <p className="mt-1.5 max-w-[7.5rem] text-[0.625rem] font-medium leading-tight text-ivory/65 sm:text-2xs">
-        {label}
-      </p>
-    </div>
   );
 }
 

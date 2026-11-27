@@ -113,6 +113,18 @@ devotee/
 | `/gallery` | Gallery | `MasonryGrid`, `LightboxViewer`, `CategoryFilter` (Temple / Festivals / Construction / Deities) |
 | `/contact` | Contact & Directions | Map embed, `DirectionsAccordion` (Bangalore, Chennai, Coimbatore), `ContactForm`, office details |
 | `/notifications` | My Alerts | `NotificationList`, `PreferenceToggle` |
+| `/signin` | Devotee sign-in | Split layout, `DEMO_DEVOTEES` quick-fill, link to register |
+| `/register` | Create account | Name/phone required; gothram and nakshatram optional |
+| `/account` | Devotee dashboard | Totals offered, active token, recent activity, membership, live crowd |
+| `/account/bookings` | Darshan & seva history | Year filter, tabbed by kind |
+| `/account/donations` | Donation history | Grouped by Indian financial year, 80G receipts |
+| `/account/membership` | Membership | Four tiers, meal credits, simulated upgrade |
+| `/account/annadanam` | Annadanam | Sponsorships, tier meal credits, today's hall |
+| `/account/profile` | Profile | Details, gothram/nakshatram, PAN, family members |
+| `/account/alerts` | Alert preferences | What to send, and on which channel |
+
+Every `/account/*` route renders inside `AccountShell`, which guards the route
+and redirects to `/signin` with the intended path in `location.state`.
 
 All routes lazy-loaded via `React.lazy` + `Suspense` with skeleton fallbacks.
 
@@ -122,21 +134,33 @@ All routes lazy-loaded via `React.lazy` + `Suspense` with skeleton fallbacks.
 
 ### Tokens (CSS vars in `styles/index.css`, mapped into `tailwind.config.js`)
 
+Five brand colours are fixed by the client. Everything else in the palette is a
+tint or shade derived from them, so the two portals read as one system.
+
 | Token | Hex | Usage |
 |---|---|---|
-| `--temple-gold` | `#D4A843` | Primary accent, CTAs, divine glow |
-| `--temple-crimson` | `#C0392B` | Alerts, urgent badges, Shakti |
-| `--temple-saffron` | `#E67E22` | Festivals, warm highlights |
-| `--temple-green` | `#27AE60` | Success, low-crowd |
-| `--deep-maroon` | `#4A0E0E` | Dark sections, footer |
-| `--ivory` | `#FFF8F0` | Page background |
-| `--charcoal` | `#2C2C2C` | Body text |
-| `--slate` | `#64748B` | Secondary text |
+| `temple-deep` | `#0B3026` | **Temple Green** — dark sections, footer, headings, selected nav |
+| `ivory` | `#FAF7F1` | **Warm Ivory** — page background |
+| `temple-gold` | `#D99628` | **Saffron Gold** — primary highlights, devotional accents |
+| `temple-crimson` | `#E22E26` | **Critical Red** — alerts and warnings |
+| `temple-green` | `#16834A` | **Success Green** — healthy / low-crowd / confirmed |
+| `temple-saffron` | `#DB6A1E` | Derived — the "high" crowd tier, between gold and red |
+| `ivory-hi` / `ivory-lo` | `#FFFDF9` / `#F2EDE2` | Raised cards / sunken wells |
+| `line` | `#E6DFD1` | Hairline borders |
+| `ink` / `ink-soft` / `ink-mute` | `#16241E` / `#4A5B53` / `#76847D` | Body, secondary, caption text |
+
+Class names stay stable across the codebase — `temple-deep` is the dark green,
+`temple-green` is the success green. Do not swap them.
 
 ### Typography
-- **Tamil display:** Noto Sans Tamil — headings, hero, deity names
+- **Tamil display:** Noto Sans Tamil — headings, hero, deity names. Tamil has no
+  serif display face here, so `:lang(ta)` headings fall back to the Tamil sans at
+  a heavier weight rather than rendering in a mismatched serif.
 - **English display:** Playfair Display — temple branding, section titles
 - **Body:** Inter
+- **Brand mark:** the temple's own Murugan artwork (`src/assets/logo.png`, 3 MB).
+  Never ship that file to the browser — `public/brand/` holds pre-sized WebP and
+  PNG derivatives, and `TempleLogo` picks the right one.
 
 ### Principles
 Warm, spiritual, inviting. Gold gradient accents. Subtle lotus/kolam decorative

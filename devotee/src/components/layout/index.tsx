@@ -9,9 +9,11 @@ import {
   Ticket,
   Users,
   HeartHandshake,
+  UserRound,
 } from 'lucide-react';
 import { TEMPLE } from '@shared/index';
 import { useLanguage } from '@/hooks';
+import { useDevoteeAuthStore } from '@/store/devoteeAuthStore';
 import { cn } from '@/lib/cn';
 import { KolamDivider, TempleLogo } from '@/components/common';
 
@@ -27,16 +29,27 @@ const TABS = [
   { to: '/donate', key: 'nav.donate', Icon: HeartHandshake, end: false },
 ];
 
+/** Signed-in devotees get their account in place of the donate tab. */
+const ACCOUNT_TAB = {
+  to: '/account',
+  key: 'account.navDashboard',
+  Icon: UserRound,
+  end: false,
+} as const;
+
 /** Bottom tab bar — the primary navigation on phones. */
 export function MobileNav() {
   const { t } = useTranslation();
+  const signedIn = useDevoteeAuthStore((s) => s.profile !== null);
+  const tabs = signedIn ? [...TABS.slice(0, 4), ACCOUNT_TAB] : TABS;
+
   return (
     <nav
       aria-label="Primary mobile"
       className="fixed bottom-0 left-0 right-0 z-40 border-t border-line bg-ivory-hi/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_28px_-16px_rgba(11,48,38,0.35)] backdrop-blur-xl lg:hidden"
     >
       <ul className="grid grid-cols-5">
-        {TABS.map(({ to, key, Icon, end }) => (
+        {tabs.map(({ to, key, Icon, end }) => (
           <li key={to}>
             <NavLink
               to={to}

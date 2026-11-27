@@ -239,3 +239,14 @@
     @apply py-14 sm:py-20;
   }
 }
+
+@layer utilities {
+  /* Tailwind 3.4 ships line-clamp, but spell it out so the brand lockup
+     cannot silently lose its cap if the plugin set changes. */
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+}

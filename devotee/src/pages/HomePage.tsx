@@ -13,7 +13,7 @@ import {
   Users,
 } from 'lucide-react';
 import { DEITIES, TEMPLE, formatNumber } from '@shared/index';
-import { getNextEvent } from '@/lib/services';
+import { getNextEvent, getTotalMealsServed } from '@/lib/services';
 import { useCountdown, useLiveCrowd, useLocalisedField } from '@/hooks';
 import { Badge, ButtonLink, Card, LiveBadge } from '@/components/ui';
 import { CrowdMeter, KolamDivider, SectionTitle, VelIcon } from '@/components/common';
@@ -22,6 +22,7 @@ import { TempleHero } from '@/components/temple/TempleHero';
 export default function HomePage() {
   const { t } = useTranslation();
   const { snapshot } = useLiveCrowd();
+  const mealsServed = useMemo(() => getTotalMealsServed(), []);
   const localised = useLocalisedField();
   const nextEvent = useMemo(() => getNextEvent(), []);
 
@@ -30,35 +31,62 @@ export default function HomePage() {
       <TempleHero />
 
       {/* Live crowd strip */}
-      <section className="border-b border-sand bg-ivory-warm/80 backdrop-blur-md">
-        <div className="container-page flex flex-col items-center gap-4 py-5 sm:flex-row sm:justify-between">
-          <div className="flex items-center gap-4">
-            <LiveBadge label={t('common.live')} />
-            <div>
-              <p className="text-xs font-medium text-slate">{t('crowd.totalInside')}</p>
-              <p className="font-display text-xl font-bold text-maroon">
-                {formatNumber(snapshot.totalCount)}
-              </p>
+      <section className="border-b border-line bg-ivory-hi">
+        <div className="container-wide flex flex-col gap-5 py-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
+            <div className="flex items-center gap-3">
+              <LiveBadge label={t('common.live')} />
+              <span className="flex flex-col leading-tight">
+                <span className="text-2xs font-bold uppercase tracking-wider text-ink-mute">
+                  {t('crowd.totalInside')}
+                </span>
+                <span className="font-display text-xl font-bold text-temple-deep">
+                  {formatNumber(snapshot.totalCount)}
+                </span>
+              </span>
+            </div>
+
+            <span className="flex flex-col leading-tight">
+              <span className="text-2xs font-bold uppercase tracking-wider text-ink-mute">
+                {t('crowd.waitTime')}
+              </span>
+              <span className="flex items-baseline gap-1 font-display text-xl font-bold text-temple-deep">
+                <Clock className="h-4 w-4 self-center text-temple-gold-700" aria-hidden />~
+                {snapshot.estimatedWaitMin}
+                <span className="text-sm font-semibold">{t('common.minutes')}</span>
+              </span>
+            </span>
+
+            <div className="w-full max-w-[15rem] sm:w-56">
+              <CrowdMeter level={snapshot.overallDensity} showCount={false} />
             </div>
           </div>
-          <div className="w-full max-w-[15rem]">
-            <CrowdMeter level={snapshot.overallDensity} showCount={false} />
-          </div>
-          <div className="flex items-center gap-2 rounded-xl bg-white px-3.5 py-1.5 border border-sand shadow-2xs text-sm text-slate">
-            <Clock className="h-4 w-4 text-temple-saffron" aria-hidden />
-            <span>{t('crowd.waitTime')}:</span>
-            <strong className="text-maroon font-bold">
-              ~{snapshot.estimatedWaitMin} {t('common.minutes')}
-            </strong>
-          </div>
+
           <Link
             to="/crowd"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 border border-sand text-sm font-semibold text-maroon hover:border-temple-gold hover:text-temple-gold transition-all shadow-2xs"
+            className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-xl border border-line bg-ivory px-4 py-2.5 text-sm font-semibold text-temple-deep transition-all hover:border-temple-gold hover:bg-temple-gold-100 lg:self-auto"
           >
             {t('common.viewDetails')}
             <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>
+      </section>
+
+      {/* At a glance — the numbers that used to crowd the hero */}
+      <section className="border-b border-line bg-ivory">
+        <dl className="container-wide grid grid-cols-3 divide-x divide-line">
+          <GlanceStat
+            value={String(TEMPLE.statueHeightFt)}
+            unit="ft"
+            label={t('home.statueStat')}
+          />
+          <GlanceStat value="9" label={t('home.deitiesStat')} />
+          <GlanceStat
+            value={formatNumber(Math.round(mealsServed / 1000))}
+            unit="K+"
+            label={t('home.mealsStat')}
+          />
+        </dl>
       </section>
 
       {/* Quick actions */}
@@ -231,6 +259,18 @@ export default function HomePage() {
 }
 
 /* ---------------------------------------------------------------- Pieces */
+
+function GlanceStat({ value, unit, label }: { value: string; unit?: string; label: string }) {
+  return (
+    <div className="flex flex-col items-center px-3 py-7 text-center sm:py-9">
+      <dd className="flex items-baseline gap-0.5 font-display text-3xl font-bold text-temple-deep sm:text-4xl">
+        {value}
+        {unit && <span className="text-lg font-semibold text-temple-gold-700">{unit}</span>}
+      </dd>
+      <dt className="mt-2 max-w-[11rem] text-xs font-medium leading-snug text-ink-mute">{label}</dt>
+    </div>
+  );
+}
 
 function QuickAction({
   to,

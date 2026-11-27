@@ -120,16 +120,27 @@ sidebar shell. Lazy-loaded with skeleton fallbacks.
 
 ### Tokens
 
+The client fixed five colours and said where each goes. Taken literally, that
+makes the admin a **light workspace with a deep-green rail** — not the dark
+command centre the parent blueprint described. Video surfaces (CCTV tiles, the
+zone map) stay dark, because footage is unreadable on ivory.
+
 | Token | Hex | Usage |
 |---|---|---|
-| `--admin-navy` | `#1A1A2E` | App background |
-| `--admin-surface` | `#16213E` | Cards, panels |
-| `--admin-accent` | `#0F3460` | Interactive elements, hover |
-| `--temple-gold` | `#D4A843` | Primary accent, brand, active nav |
-| `--temple-green` | `#27AE60` | OK / online / low density |
-| `--temple-saffron` | `#E67E22` | Warning / orange alert |
-| `--temple-crimson` | `#C0392B` | Critical / red alert / offline |
-| `--slate` | `#64748B` | Secondary text, captions |
+| `admin-rail` / `temple-deep` | `#0B3026` | **Temple Green** — sidebar and selected navigation |
+| `admin-navy` | `#FAF7F1` | **Warm Ivory** — dashboard background (name kept from the dark build) |
+| `admin-surface` | `#FFFFFF` | Cards and panels |
+| `temple-gold` | `#D99628` | **Saffron Gold** — primary highlights, active nav marker |
+| `temple-crimson` | `#E22E26` | **Critical Red** — security warnings and alerts |
+| `temple-green` | `#16834A` | **Success Green** — live camera status, healthy occupancy |
+| `temple-saffron` | `#DB6A1E` | Derived — the tier between gold and red |
+| `admin-accent` / `admin-border` | `#F2EDE2` / `#E6DFD1` | Hover wells / hairlines |
+| `admin-media` | `#06201A` | CCTV tiles and the zone map |
+| `ink` / `ink-soft` / `ink-mute` | `#16241E` / `#3F4F48` / `#6B7B74` | Values, body, captions |
+
+Saffron Gold appears in the rail **only** on the selected row, so it keeps its
+meaning. Critical Red is held back for the genuinely bad number and is never
+spent as an ordinary chart series.
 
 ### Typography
 - **Display:** Playfair Display — login screen and brand lockup only
@@ -137,10 +148,11 @@ sidebar shell. Lazy-loaded with skeleton fallbacks.
 - **Data:** JetBrains Mono — tables, camera IDs, counts, timestamps, token numbers
 
 ### Principles
-Dark command-centre aesthetic. Data-dense layouts. Real-time badges with pulse
-animations. Neon-accent status indicators (green / amber / red). Compact
-typography. 8px grid, 8px radius. Every live surface carries a `LIVE` badge with
-a pulsing dot so the client can see at a glance that the data is moving.
+Light, data-dense workspace with a Temple Green rail. Compact typography, 8px
+grid, 8px radius, hairline borders rather than heavy cards. Every live surface
+carries a `LIVE` badge with a pulsing dot in Success Green, so the client can
+see at a glance that the data is moving. Stat cards carry their tone on a left
+accent rail, leaving the number itself ink-black and readable across a room.
 
 ---
 

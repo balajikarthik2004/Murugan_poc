@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Toaster } from 'sonner';
 import { Footer, Header, MobileNav } from '@/components/layout';
+import { AccountShell } from '@/components/account/AccountShell';
 import { SkeletonCard } from '@/components/ui';
 
 const HomePage = lazy(() => import('@/pages/HomePage'));
@@ -18,6 +19,17 @@ const GalleryPage = lazy(() => import('@/pages/GalleryPage'));
 const ContactPage = lazy(() => import('@/pages/ContactPage'));
 const NotificationsPage = lazy(() => import('@/pages/NotificationsPage'));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
+
+/* Devotee accounts */
+const SignInPage = lazy(() => import('@/pages/SignInPage'));
+const RegisterPage = lazy(() => import('@/pages/RegisterPage'));
+const AccountDashboardPage = lazy(() => import('@/pages/account/AccountDashboardPage'));
+const BookingsPage = lazy(() => import('@/pages/account/BookingsPage'));
+const DonationHistoryPage = lazy(() => import('@/pages/account/DonationHistoryPage'));
+const MembershipPage = lazy(() => import('@/pages/account/MembershipPage'));
+const AccountAnnadanamPage = lazy(() => import('@/pages/account/AccountAnnadanamPage'));
+const ProfilePage = lazy(() => import('@/pages/account/ProfilePage'));
+const AlertPreferencesPage = lazy(() => import('@/pages/account/AlertPreferencesPage'));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -62,6 +74,69 @@ export default function App() {
             <Route path="/gallery" element={<GalleryPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
+
+            {/* Devotee accounts. Every /account route is guarded inside
+                AccountShell, which redirects to /signin with the intended
+                path in location state. */}
+            <Route path="/signin" element={<SignInPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route
+              path="/account"
+              element={
+                <AccountShell>
+                  <AccountDashboardPage />
+                </AccountShell>
+              }
+            />
+            <Route
+              path="/account/bookings"
+              element={
+                <AccountShell>
+                  <BookingsPage />
+                </AccountShell>
+              }
+            />
+            <Route
+              path="/account/donations"
+              element={
+                <AccountShell>
+                  <DonationHistoryPage />
+                </AccountShell>
+              }
+            />
+            <Route
+              path="/account/membership"
+              element={
+                <AccountShell>
+                  <MembershipPage />
+                </AccountShell>
+              }
+            />
+            <Route
+              path="/account/annadanam"
+              element={
+                <AccountShell>
+                  <AccountAnnadanamPage />
+                </AccountShell>
+              }
+            />
+            <Route
+              path="/account/profile"
+              element={
+                <AccountShell>
+                  <ProfilePage />
+                </AccountShell>
+              }
+            />
+            <Route
+              path="/account/alerts"
+              element={
+                <AccountShell>
+                  <AlertPreferencesPage />
+                </AccountShell>
+              }
+            />
+
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>

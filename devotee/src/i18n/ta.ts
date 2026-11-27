@@ -1,3 +1,5 @@
+import { accountTA } from './account';
+
 import type { TranslationShape } from './en';
 
 export const ta: TranslationShape = {
@@ -336,4 +338,6 @@ export const ta: TranslationShape = {
     rights: 'அழகன் முருகன் திருக்கோயில், ஓசூர். அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.',
     om: 'ஓம் சரவண பவ',
   },
+
+  account: accountTA,
 };

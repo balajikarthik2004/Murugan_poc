@@ -8,6 +8,7 @@ import { useLanguage, useLiveCrowd } from '@/hooks';
 import { cn } from '@/lib/cn';
 import { AccessibilityMenu, LanguageSwitcher, TempleLogo } from '@/components/common';
 import { ButtonLink, LiveBadge } from '@/components/ui';
+import { AccountButton } from './AccountButton';
 
 const PRIMARY_LINKS = [
   { to: '/darshan', key: 'nav.darshan' },
@@ -15,10 +16,10 @@ const PRIMARY_LINKS = [
   { to: '/events', key: 'nav.events' },
   { to: '/seva', key: 'nav.seva' },
   { to: '/donate', key: 'nav.donate' },
-  { to: '/temple', key: 'nav.temple' },
 ];
 
 const SECONDARY_LINKS = [
+  { to: '/temple', key: 'nav.temple' },
   { to: '/annadanam', key: 'nav.annadanam' },
   { to: '/gallery', key: 'nav.gallery' },
   { to: '/notifications', key: 'nav.notifications' },
@@ -74,23 +75,23 @@ export function Header() {
         </div>
       </div>
 
-      <div className="container-wide flex h-16 items-center justify-between gap-3 lg:h-[4.5rem]">
-        <Link to="/" className="group flex items-center gap-3">
+      <div className="container-wide flex min-h-16 items-center justify-between gap-3 py-2 lg:min-h-[4.5rem]">
+        <Link to="/" className="group flex shrink-0 items-center gap-3">
           <TempleLogo
             size="md"
             className="shadow-card ring-1 ring-temple-gold/40 transition-transform duration-300 group-hover:scale-105"
           />
-          <span className="flex flex-col leading-tight">
-            <span className="font-display text-sm font-bold leading-snug tracking-tight text-temple-deep sm:text-base xl:text-lg">
+          <span className="flex max-w-[10rem] flex-col leading-tight sm:max-w-[15rem] xl:max-w-[18rem]">
+            <span className="line-clamp-2 font-display text-sm font-bold leading-snug tracking-tight text-temple-deep sm:text-base xl:text-lg">
               {templeName}
             </span>
-            <span className="hidden text-[0.625rem] font-bold uppercase tracking-[0.18em] text-temple-gold-700 sm:block">
+            <span className="hidden whitespace-nowrap text-[0.625rem] font-bold uppercase tracking-[0.16em] text-temple-gold-700 sm:block">
               Hosur · Hilltop Shrine
             </span>
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Primary">
+        <nav className="hidden min-w-0 items-center gap-0.5 xl:flex" aria-label="Primary">
           {PRIMARY_LINKS.map((link) => (
             <NavLink
               key={link.to}
@@ -125,15 +126,17 @@ export function Header() {
         <div className="flex items-center gap-1.5">
           <Link
             to="/crowd"
-            className="hidden sm:block"
+            className="hidden 2xl:block"
             aria-label={`${t('crowd.overall')}: ${t(`density.${snapshot.overallDensity}`)}`}
           >
             <LiveBadge label={t(`density.${snapshot.overallDensity}`)} />
           </Link>
 
-          <ButtonLink to="/darshan" size="sm" variant="secondary" className="hidden sm:inline-flex">
+          <ButtonLink to="/darshan" size="sm" variant="secondary" className="hidden md:inline-flex">
             {t('nav.darshan')}
           </ButtonLink>
+
+          <AccountButton />
 
           <span className="lg:hidden">
             <LanguageSwitcher compact />

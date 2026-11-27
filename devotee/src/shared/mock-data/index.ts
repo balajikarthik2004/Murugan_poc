@@ -5,3 +5,4 @@ export * from './tokens';
 export * from './donations';
 export * from './parking';
 export * from './operations';
+export * from './devotees';

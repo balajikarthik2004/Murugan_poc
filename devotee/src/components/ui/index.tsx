@@ -1,5 +1,6 @@
 import {
   createContext,
+  forwardRef,
   useContext,
   useEffect,
   useId,
@@ -144,13 +145,10 @@ const CONTROL_CLASSES =
   'focus:border-temple-deep focus:outline-none focus:ring-2 focus:ring-temple-deep/15 ' +
   'disabled:cursor-not-allowed disabled:bg-ivory-lo';
 
-export function Input({
-  label,
-  error,
-  hint,
-  className,
-  ...rest
-}: FieldProps & InputHTMLAttributes<HTMLInputElement>) {
+export const Input = forwardRef<
+  HTMLInputElement,
+  FieldProps & InputHTMLAttributes<HTMLInputElement>
+>(function Input({ label, error, hint, className, ...rest }, ref) {
   const id = useId();
   return (
     <FieldShell
@@ -163,22 +161,19 @@ export function Input({
     >
       <input
         id={id}
+        ref={ref}
         aria-invalid={Boolean(error)}
         className={cn(CONTROL_CLASSES, error && 'border-temple-crimson')}
         {...rest}
       />
     </FieldShell>
   );
-}
+});
 
-export function Select({
-  label,
-  error,
-  hint,
-  className,
-  children,
-  ...rest
-}: FieldProps & SelectHTMLAttributes<HTMLSelectElement>) {
+export const Select = forwardRef<
+  HTMLSelectElement,
+  FieldProps & SelectHTMLAttributes<HTMLSelectElement>
+>(function Select({ label, error, hint, className, children, ...rest }, ref) {
   const id = useId();
   return (
     <FieldShell
@@ -191,6 +186,7 @@ export function Select({
     >
       <select
         id={id}
+        ref={ref}
         aria-invalid={Boolean(error)}
         className={cn(CONTROL_CLASSES, error && 'border-temple-crimson')}
         {...rest}
@@ -199,15 +195,12 @@ export function Select({
       </select>
     </FieldShell>
   );
-}
+});
 
-export function Textarea({
-  label,
-  error,
-  hint,
-  className,
-  ...rest
-}: FieldProps & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+export const Textarea = forwardRef<
+  HTMLTextAreaElement,
+  FieldProps & TextareaHTMLAttributes<HTMLTextAreaElement>
+>(function Textarea({ label, error, hint, className, ...rest }, ref) {
   const id = useId();
   return (
     <FieldShell
@@ -220,13 +213,14 @@ export function Textarea({
     >
       <textarea
         id={id}
+        ref={ref}
         aria-invalid={Boolean(error)}
         className={cn(CONTROL_CLASSES, 'min-h-[7rem] resize-y', error && 'border-temple-crimson')}
         {...rest}
       />
     </FieldShell>
   );
-}
+});
 
 /* ------------------------------------------------------------------ Modal */
 
