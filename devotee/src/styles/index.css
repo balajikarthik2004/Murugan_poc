@@ -1,0 +1,241 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* The five brand anchors, exposed for inline SVG and canvas work. */
+    --temple-green: #0b3026;
+    --warm-ivory: #faf7f1;
+    --saffron-gold: #d99628;
+    --critical-red: #e22e26;
+    --success-green: #16834a;
+
+    /* Derived */
+    --green-900: #06201a;
+    --green-700: #12463a;
+    --gold-600: #b87a1c;
+    --gold-300: #efc06b;
+    --ember: #db6a1e;
+    --ivory-hi: #fffdf9;
+    --ivory-lo: #f2ede2;
+    --line: #e6dfd1;
+    --ink: #16241e;
+    --ink-soft: #4a5b53;
+    --ink-mute: #76847d;
+
+    --font-scale: 1;
+  }
+
+  /* Large-text accessibility toggle. */
+  :root[data-text='large'] {
+    --font-scale: 1.15;
+  }
+
+  /* High-contrast toggle — deepens text and hardens every hairline. */
+  :root[data-contrast='high'] {
+    --ink: #000000;
+    --ink-soft: #1a1a1a;
+    --ink-mute: #333333;
+    --line: #8d8372;
+  }
+
+  html {
+    font-size: calc(100% * var(--font-scale));
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+    background-color: var(--warm-ivory);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    @apply bg-ivory font-sans text-ink antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+    text-rendering: optimizeLegibility;
+  }
+
+  :lang(ta) {
+    @apply font-tamil;
+  }
+
+  /* Display type carries the temple's formality; body type stays plain. */
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-temple-deep;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  /* Tamil has no serif display face here, so headings fall back to the Tamil
+     sans at a slightly heavier weight rather than rendering in a mismatched serif. */
+  :lang(ta) h1,
+  :lang(ta) h2,
+  :lang(ta) h3 {
+    @apply font-tamil font-bold;
+    letter-spacing: 0;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-temple-gold ring-offset-2 ring-offset-ivory;
+  }
+
+  ::selection {
+    background: rgba(217, 150, 40, 0.25);
+    color: var(--temple-green);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--ivory-lo);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #cfc5b1;
+    border-radius: 8px;
+    border: 2px solid var(--ivory-lo);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--gold-600);
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8;
+  }
+
+  .container-wide {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8;
+  }
+
+  /* ---------------------------------------------------------------- Cards */
+
+  .card {
+    @apply rounded-2xl border border-line bg-ivory-hi shadow-card transition-all duration-300;
+  }
+
+  .card-flat {
+    @apply rounded-2xl border border-line bg-ivory-hi;
+  }
+
+  .glass-card {
+    background: rgba(255, 253, 249, 0.86);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid rgba(230, 223, 209, 0.9);
+    box-shadow: 0 1px 2px rgba(11, 48, 38, 0.04), 0 12px 28px -16px rgba(11, 48, 38, 0.18);
+  }
+
+  .glass-panel {
+    background: rgba(250, 247, 241, 0.88);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
+  }
+
+  .hover-lift {
+    @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-lift;
+  }
+
+  /* ----------------------------------------------------------- Typography */
+
+  /* Small uppercase label above a section heading. */
+  .eyebrow {
+    @apply text-2xs font-bold uppercase tracking-eyebrow text-temple-gold-600;
+  }
+
+  .lede {
+    @apply text-base leading-relaxed text-ink-soft sm:text-lg;
+  }
+
+  .gold-text {
+    @apply bg-gold-gradient bg-clip-text text-transparent;
+  }
+
+  /* --------------------------------------------------------- Decorations */
+
+  /* Kolam-inspired dot lattice — the floor pattern drawn outside Tamil homes. */
+  .kolam-dots {
+    background-image: radial-gradient(rgba(217, 150, 40, 0.18) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  /* A single hairline rule with a gold diamond at its centre. */
+  .rule-ornament {
+    @apply relative h-px w-full bg-line;
+  }
+  .rule-ornament::after {
+    content: '';
+    @apply absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rotate-45 bg-temple-gold;
+  }
+
+  /* Gold hairline that fades out at both ends — used under section headings. */
+  .rule-fade {
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(217, 150, 40, 0.55) 25%,
+      rgba(217, 150, 40, 0.55) 75%,
+      transparent 100%
+    );
+  }
+
+  /* ------------------------------------------------------------- Loading */
+
+  .skeleton {
+    @apply relative overflow-hidden rounded-xl bg-ivory-lo;
+  }
+  .skeleton::after {
+    content: '';
+    @apply absolute inset-0 -translate-x-full animate-shimmer;
+    background-image: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0,
+      rgba(255, 255, 255, 0.8) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+  }
+
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100]
+      focus:rounded-lg focus:bg-temple-deep focus:px-4 focus:py-2 focus:text-ivory;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  /* Vertical rhythm for long-form page sections. */
+  .section-y {
+    @apply py-14 sm:py-20;
+  }
+}

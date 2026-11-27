@@ -1,0 +1,173 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* The five brand anchors, exposed for inline SVG and canvas work. */
+    --temple-green: #0b3026;
+    --warm-ivory: #faf7f1;
+    --saffron-gold: #d99628;
+    --critical-red: #e22e26;
+    --success-green: #16834a;
+
+    /* Derived */
+    --green-900: #06201a;
+    --green-700: #12463a;
+    --green-600: #1a5a49;
+    --gold-600: #b87a1c;
+    --ember: #db6a1e;
+    --surface: #ffffff;
+    --well: #f2ede2;
+    --line: #e6dfd1;
+    --ink: #16241e;
+    --ink-soft: #3f4f48;
+    --ink-mute: #6b7b74;
+
+    color-scheme: light;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    @apply bg-admin-navy font-sans text-sm text-ink-soft antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-ink;
+    letter-spacing: -0.015em;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-temple-gold ring-offset-2 ring-offset-admin-navy;
+  }
+
+  ::selection {
+    background: rgba(217, 150, 40, 0.25);
+    color: var(--temple-green);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--well);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #cfc5b1;
+    border-radius: 8px;
+    border: 2px solid var(--well);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--gold-600);
+  }
+
+  /* Scrollbars inside the dark rail and dark media panels. */
+  .scroll-dark::-webkit-scrollbar-track {
+    background: var(--green-900);
+  }
+  .scroll-dark::-webkit-scrollbar-thumb {
+    background: var(--green-600);
+    border-color: var(--green-900);
+  }
+}
+
+@layer components {
+  /* ----------------------------------------------------------- Containers */
+
+  .panel {
+    @apply rounded-xl border border-admin-border bg-admin-surface shadow-panel;
+  }
+
+  .panel-header {
+    @apply flex items-center justify-between gap-3 border-b border-admin-border px-4 py-3;
+  }
+
+  /* A panel that frames video or a map — dark, so footage stays readable. */
+  .panel-media {
+    @apply overflow-hidden rounded-xl border border-temple-deep-700 bg-admin-media;
+  }
+
+  /* Inset well for secondary content inside a white panel. */
+  .well {
+    @apply rounded-lg border border-admin-border bg-admin-navy;
+  }
+
+  /* --------------------------------------------------------------- Values */
+
+  .stat-value {
+    @apply font-mono text-2xl font-semibold tabular text-ink;
+    letter-spacing: -0.02em;
+  }
+
+  .stat-label {
+    @apply text-2xs font-semibold uppercase tracking-wider text-ink-mute;
+  }
+
+  /* ---------------------------------------------------------------- Table */
+
+  .data-table {
+    @apply w-full border-collapse text-xs;
+  }
+  .data-table thead th {
+    @apply sticky top-0 z-10 border-b border-admin-border bg-admin-navy px-3 py-2.5 text-left
+      text-2xs font-semibold uppercase tracking-wider text-ink-mute;
+  }
+  .data-table tbody td {
+    @apply border-b border-admin-border/70 px-3 py-2.5 align-middle text-ink-soft;
+  }
+  .data-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .data-table tbody tr {
+    @apply transition-colors;
+  }
+  .data-table tbody tr:hover {
+    @apply bg-admin-navy/70;
+  }
+
+  /* ------------------------------------------------------------- Loading */
+
+  .skeleton {
+    @apply relative overflow-hidden rounded-lg bg-admin-accent;
+  }
+  .skeleton::after {
+    content: '';
+    @apply absolute inset-0 -translate-x-full animate-shimmer;
+    background-image: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0,
+      rgba(255, 255, 255, 0.85) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  /* Infrared treatment for the night-vision toggle on CCTV tiles. */
+  .feed-night {
+    filter: grayscale(1) brightness(1.25) sepia(1) hue-rotate(75deg) saturate(2.6);
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Azhagan Murugan Temple, Hosur",
+  "short_name": "Azhagan Murugan",
+  "description": "Darshan tokens, live crowd status, sevas and donations for Azhagan Murugan Temple, Hosur.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF7F1",
+  "theme_color": "#0B3026",
+  "lang": "ta",
+  "icons": [
+    { "src": "/brand/logo-96.png", "sizes": "96x96", "type": "image/png" },
+    { "src": "/brand/logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
