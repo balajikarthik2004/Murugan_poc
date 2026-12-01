@@ -32,10 +32,10 @@ const ProfilePage = lazy(() => import('@/pages/account/ProfilePage'));
 const AlertPreferencesPage = lazy(() => import('@/pages/account/AlertPreferencesPage'));
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash, key } = useLocation();
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-  }, [pathname]);
+    if (!hash) window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [pathname, hash, key]);
   return null;
 }
 
@@ -50,6 +50,7 @@ function PageFallback() {
 
 export default function App() {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -143,7 +144,7 @@ export default function App() {
       </main>
 
       <Footer />
-      <MobileNav />
+      {pathname !== '/' && <MobileNav />}
       <Toaster
         position="top-center"
         richColors

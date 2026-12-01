@@ -6,7 +6,7 @@ export const ta: TranslationShape = {
   nav: {
     home: 'முகப்பு',
     darshan: 'தரிசனம்',
-    crowd: 'நேரடி கூட்டம்',
+    crowd: 'கூட்ட நிலை',
     events: 'திருவிழாக்கள்',
     seva: 'சேவைகள்',
     donate: 'நன்கொடை',
@@ -93,7 +93,7 @@ export const ta: TranslationShape = {
   },
 
   crowd: {
-    title: 'நேரடி கூட்ட நிலை',
+    title: 'கூட்ட நிலை',
     subtitle: 'கோயில் முழுவதும் பகுதிவாரி நெரிசல், சில வினாடிகளுக்கு ஒருமுறை புதுப்பிக்கப்படுகிறது',
     overall: 'மொத்த கூட்டம்',
     totalInside: 'வளாகத்தில் உள்ள பக்தர்கள்',
@@ -121,7 +121,7 @@ export const ta: TranslationShape = {
   darshan: {
     title: 'தரிசன டோக்கன் பதிவு',
     subtitle: 'நேரத்தை முன்பதிவு செய்து மலைப்படி வரிசையைத் தவிர்க்கவும்',
-    liveQueue: 'நேரடி வரிசை',
+    liveQueue: 'தரிசன வரிசை',
     waitingNow: 'காத்திருக்கிறார்கள்',
     stepSlot: 'நேரம் தேர்வு',
     stepDetails: 'உங்கள் விவரம்',

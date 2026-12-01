@@ -6,7 +6,7 @@ export const hi: TranslationShape = {
   nav: {
     home: 'मुख्य पृष्ठ',
     darshan: 'दर्शन',
-    crowd: 'लाइव भीड़',
+    crowd: 'भीड़ की स्थिति',
     events: 'त्योहार',
     seva: 'सेवाएँ',
     donate: 'दान',
@@ -93,7 +93,7 @@ export const hi: TranslationShape = {
   },
 
   crowd: {
-    title: 'लाइव भीड़ स्थिति',
+    title: 'भीड़ की स्थिति',
     subtitle: 'मंदिर में क्षेत्रवार घनत्व, हर कुछ सेकंड में अद्यतन',
     overall: 'कुल भीड़',
     totalInside: 'परिसर में भक्त',
@@ -121,7 +121,7 @@ export const hi: TranslationShape = {
   darshan: {
     title: 'दर्शन टोकन बुक करें',
     subtitle: 'समय आरक्षित करें और पहाड़ी सीढ़ी की कतार से बचें',
-    liveQueue: 'लाइव कतार',
+    liveQueue: 'दर्शन कतार',
     waitingNow: 'प्रतीक्षा में',
     stepSlot: 'समय चुनें',
     stepDetails: 'आपका विवरण',

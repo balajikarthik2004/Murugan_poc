@@ -22,7 +22,7 @@ import {
 } from '@shared/index';
 import { getBestTimes, getDailyCurve, getParkingSummary } from '@/lib/services';
 import { useLiveCrowd, useLocalisedField } from '@/hooks';
-import { Badge, Card, CardTitle, LiveBadge, Modal, ProgressBar } from '@/components/ui';
+import { Badge, Card, CardTitle, Modal, ProgressBar } from '@/components/ui';
 import { CrowdMeter, PageHeader, TrendArrow } from '@/components/common';
 import { TempleLayoutMap } from '@/components/temple/TempleLayoutMap';
 
@@ -42,8 +42,8 @@ export default function CrowdPage() {
     <>
       <PageHeader
         title={t('crowd.title')}
-        subtitle={t('crowd.subtitle')}
-        action={<LiveBadge label={t('common.live')} className="bg-ivory/10" />}
+        subtitle={t('landing.simulated')}
+        action={<Badge>{t('landing.demo')}</Badge>}
       />
 
       <div className="container-page space-y-8 py-8">

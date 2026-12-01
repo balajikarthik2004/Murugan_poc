@@ -1,13 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Clock, MapPin, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { TEMPLE } from '@shared/index';
-import { useLanguage, useLiveCrowd } from '@/hooks';
+import { useLocalisedField } from '@/hooks';
 import { cn } from '@/lib/cn';
 import { AccessibilityMenu, LanguageSwitcher, TempleLogo } from '@/components/common';
-import { ButtonLink, LiveBadge } from '@/components/ui';
+import { useDevoteeAuthStore } from '@/store/devoteeAuthStore';
 import { AccountButton } from './AccountButton';
 
 const PRIMARY_LINKS = [
@@ -15,11 +14,15 @@ const PRIMARY_LINKS = [
   { to: '/crowd', key: 'nav.crowd' },
   { to: '/events', key: 'nav.events' },
   { to: '/seva', key: 'nav.seva' },
-  { to: '/donate', key: 'nav.donate' },
 ];
 
-const SECONDARY_LINKS = [
-  { to: '/temple', key: 'nav.temple' },
+const ABOUT_LINK = { to: '/temple', key: 'landing.aboutNav' };
+const DONATE_LINK = { to: '/donate', key: 'nav.donate' };
+
+const ALL_LINKS = [
+  ...PRIMARY_LINKS,
+  ABOUT_LINK,
+  DONATE_LINK,
   { to: '/annadanam', key: 'nav.annadanam' },
   { to: '/gallery', key: 'nav.gallery' },
   { to: '/notifications', key: 'nav.notifications' },
@@ -28,168 +31,94 @@ const SECONDARY_LINKS = [
 
 export function Header() {
   const { t } = useTranslation();
-  const { language } = useLanguage();
-  const { snapshot } = useLiveCrowd();
-  const [scrolled, setScrolled] = useState(false);
+  const localised = useLocalisedField();
+  const signedIn = useDevoteeAuthStore((state) => state.profile !== null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const location = useLocation();
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  const landing = location.pathname === '/';
 
   useEffect(() => setMenuOpen(false), [location.pathname]);
 
-  const templeName = language === 'ta' ? TEMPLE.nameTA : language === 'hi' ? TEMPLE.nameHI : TEMPLE.name;
-
   return (
     <header
-      className={cn(
-        'sticky top-0 z-40 border-b transition-all duration-300',
-        scrolled
-          ? 'border-line bg-ivory/90 shadow-card backdrop-blur-xl'
-          : 'border-transparent bg-ivory',
-      )}
+      className={cn('sticky top-0 z-40 border-b border-line/65 bg-ivory', landing && 'bg-[#f9f2e7]')}
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || !menuOpen || event.defaultPrevented) return;
+        setMenuOpen(false);
+        menuButton.current?.focus();
+      }}
     >
-      {/* Utility strip — timings and language, above the main bar. */}
-      <div className="hidden bg-temple-deep text-ivory lg:block">
-        <div className="container-wide flex h-9 items-center justify-between gap-4 text-2xs">
-          <span className="flex items-center gap-4">
-            <span className="inline-flex items-center gap-1.5 text-slate-rail">
-              <Clock className="h-3 w-3 text-temple-gold" aria-hidden />
-              {TEMPLE.timings.morning.open} – {TEMPLE.timings.morning.close} ·{' '}
-              {TEMPLE.timings.evening.open} – {TEMPLE.timings.evening.close}
+      <div className="mx-auto flex min-h-16 w-full max-w-[100rem] items-center justify-between gap-2 px-3.5 py-2 sm:px-7 lg:min-h-[4.375rem] lg:gap-6 lg:px-[4%]">
+        <Link to="/" className="flex min-w-0 items-center gap-2 lg:gap-5 [&>picture]:shrink-0" onClick={() => setMenuOpen(false)}>
+          <TempleLogo size="lg" rounded="rounded-full" className="h-10 w-10 ring-1 ring-temple-gold/40 max-[360px]:h-9 max-[360px]:w-9 lg:h-12 lg:w-12" />
+          <span className="min-w-0 leading-tight">
+            <span className="block break-words font-display text-[.84rem] font-bold tracking-tight text-ink max-[360px]:text-xs sm:text-lg">
+              {localised(TEMPLE, 'name')}
             </span>
-            <span className="inline-flex items-center gap-1.5 text-slate-rail">
-              <MapPin className="h-3 w-3 text-temple-gold" aria-hidden />
-              {TEMPLE.address.line2} · {TEMPLE.address.pincode}
-            </span>
-          </span>
-          <span className="flex items-center gap-2">
-            <LanguageSwitcher compact />
-            <AccessibilityMenu />
-          </span>
-        </div>
-      </div>
-
-      <div className="container-wide flex min-h-16 items-center justify-between gap-3 py-2 lg:min-h-[4.5rem]">
-        <Link to="/" className="group flex shrink-0 items-center gap-3">
-          <TempleLogo
-            size="md"
-            className="shadow-card ring-1 ring-temple-gold/40 transition-transform duration-300 group-hover:scale-105"
-          />
-          <span className="flex max-w-[10rem] flex-col leading-tight sm:max-w-[15rem] xl:max-w-[18rem]">
-            <span className="line-clamp-2 font-display text-sm font-bold leading-snug tracking-tight text-temple-deep sm:text-base xl:text-lg">
-              {templeName}
-            </span>
-            <span className="hidden whitespace-nowrap text-[0.625rem] font-bold uppercase tracking-[0.16em] text-temple-gold-700 sm:block">
-              Hosur · Hilltop Shrine
+            <span className="block text-[.59rem] font-bold uppercase tracking-[0.2em] text-[#a64c00] lg:text-xs">
+              {t('landing.city')}
             </span>
           </span>
         </Link>
 
-        <nav className="hidden min-w-0 items-center gap-0.5 xl:flex" aria-label="Primary">
-          {PRIMARY_LINKS.map((link) => (
+        <nav className="hidden min-w-0 flex-1 items-center justify-center gap-1 border-s border-temple-gold/55 ps-4 xl:flex 2xl:gap-4" aria-label={t('landing.navigate')}>
+          {[...PRIMARY_LINKS, landing ? ABOUT_LINK : DONATE_LINK].map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
-              className={({ isActive }) =>
-                cn(
-                  'relative whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-semibold transition-colors',
-                  isActive
-                    ? 'text-temple-deep'
-                    : 'text-ink-soft hover:bg-temple-deep/[0.05] hover:text-temple-deep',
-                )
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  {t(link.key)}
-                  {/* Gold underline marks the current page — the single
-                      selected-navigation accent, matching the admin rail. */}
-                  <span
-                    className={cn(
-                      'absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-temple-gold transition-opacity',
-                      isActive ? 'opacity-100' : 'opacity-0',
-                    )}
-                    aria-hidden
-                  />
-                </>
+              className={({ isActive }) => cn(
+                'rounded-md px-2.5 py-2 text-center text-sm font-semibold text-temple-deep hover:bg-temple-deep/5',
+                isActive && 'underline decoration-temple-gold underline-offset-8',
               )}
+            >
+              {t(link.key)}
             </NavLink>
           ))}
         </nav>
 
-        <div className="flex items-center gap-1.5">
-          <Link
-            to="/crowd"
-            className="hidden 2xl:block"
-            aria-label={`${t('crowd.overall')}: ${t(`density.${snapshot.overallDensity}`)}`}
-          >
-            <LiveBadge label={t(`density.${snapshot.overallDensity}`)} />
-          </Link>
-
-          <ButtonLink to="/darshan" size="sm" variant="secondary" className="hidden md:inline-flex">
-            {t('nav.darshan')}
-          </ButtonLink>
-
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+          <LanguageSwitcher inline={landing} />
+          {!landing && <AccessibilityMenu />}
           <AccountButton />
-
-          <span className="lg:hidden">
-            <LanguageSwitcher compact />
-          </span>
-          <span className="lg:hidden">
-            <AccessibilityMenu />
-          </span>
-
           <button
+            ref={menuButton}
             type="button"
-            onClick={() => setMenuOpen((v) => !v)}
+            onClick={() => setMenuOpen((value) => !value)}
             aria-label={menuOpen ? t('a11y.closeMenu') : t('a11y.openMenu')}
             aria-expanded={menuOpen}
-            className="rounded-lg p-2 text-temple-deep transition-colors hover:bg-temple-deep/[0.06]"
+            aria-controls="temple-site-menu"
+            className="grid h-11 w-10 place-items-center rounded-lg text-temple-deep hover:bg-temple-deep/5"
           >
-            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {menuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
           </button>
         </div>
       </div>
 
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden border-t border-line bg-ivory-hi"
-          >
-            <nav
-              className="container-wide grid grid-cols-2 gap-1 py-4 sm:grid-cols-3"
-              aria-label="All pages"
+      <nav id="temple-site-menu" hidden={!menuOpen} aria-label={t('a11y.openMenu')} className="max-h-[75dvh] overflow-auto border-t border-line bg-ivory-hi">
+        <div className="container-wide grid grid-cols-2 gap-1 py-3 sm:grid-cols-3 lg:grid-cols-5">
+          {ALL_LINKS.map((link) => (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              onClick={() => setMenuOpen(false)}
+              className={({ isActive }) => cn(
+                'rounded-lg px-3 py-2.5 text-sm font-semibold text-temple-deep hover:bg-ivory-lo',
+                isActive && 'bg-temple-gold-100',
+              )}
             >
-              {[...PRIMARY_LINKS, ...SECONDARY_LINKS].map((link) => (
-                <NavLink
-                  key={link.to}
-                  to={link.to}
-                  className={({ isActive }) =>
-                    cn(
-                      'rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors',
-                      isActive
-                        ? 'bg-temple-gold-100 text-temple-gold-700'
-                        : 'text-ink-soft hover:bg-ivory-lo hover:text-temple-deep',
-                    )
-                  }
-                >
-                  {t(link.key)}
-                </NavLink>
-              ))}
-            </nav>
-          </motion.div>
+              {t(link.key)}
+            </NavLink>
+          ))}
+          {!signedIn && <Link to="/signin" className="rounded-lg px-3 py-2.5 text-sm font-semibold text-temple-deep hover:bg-ivory-lo sm:hidden">{t('account.signIn')}</Link>}
+        </div>
+        {landing && (
+          <div className="container-wide flex gap-2 pb-3">
+            <LanguageSwitcher compact />
+            <AccessibilityMenu />
+          </div>
         )}
-      </AnimatePresence>
+      </nav>
     </header>
   );
 }

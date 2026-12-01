@@ -45,9 +45,10 @@ export default function EventsPage() {
 
   return (
     <>
-      <PageHeader title={t('events.title')} subtitle={t('events.subtitle')} />
+      <PageHeader title={t('events.title')} subtitle={t('events.subtitle')} action={<Badge>{t('landing.demo')}</Badge>} />
 
       <div className="container-page py-8">
+        <p className="mb-4 text-sm text-ink-soft">{t('landing.programme')} · {t('landing.confirm')}</p>
         <Tabs defaultValue="all">
           <TabList>
             {FILTERS.map((filter) => (

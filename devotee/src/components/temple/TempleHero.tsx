@@ -1,229 +1,99 @@
-import { useMemo } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { Ticket, Users } from 'lucide-react';
-import { useReducedMotion } from '@/hooks';
-import { ButtonLink } from '@/components/ui';
-import { TempleLogo } from '@/components/common';
+import { ArrowRight, CalendarDays, MapPin, Play, X } from 'lucide-react';
+import { TEMPLE } from '@shared/index';
+import { GopuramIcon, VelIcon } from '@/components/common';
+import { useLocalisedField } from '@/hooks';
 
-/**
- * Hero for the 92-ft statue.
- *
- * Deliberately spare: the temple's name, one line about it, and the two things
- * most devotees come here to do. The facts and figures live further down the
- * page, where they can actually be read.
- *
- * The scene behind is drawn in SVG — a dawn sky over Temple Green hills with
- * the temple's own Murugan artwork framed beside the copy — so the prototype
- * needs no photography. Swap the framed panel for a hilltop photograph when
- * assets arrive; everything else can stay.
- */
+export const TEMPLE_ASSETS = '/assets/temple/';
+
+export function TempleRule() {
+  return <div className="temple-rule" aria-hidden="true"><VelIcon /></div>;
+}
+
+export function TempleDialog({
+  title, trigger, children, wide = false,
+}: {
+  title: string;
+  trigger: (open: () => void) => ReactNode;
+  children: ReactNode;
+  wide?: boolean;
+}) {
+  const { t } = useTranslation();
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  return (
+    <>
+      {trigger(() => dialog.current?.showModal())}
+      <dialog
+        ref={dialog}
+        className={wide ? 'temple-dialog temple-dialog-wide' : 'temple-dialog'}
+        aria-label={title}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+        onClose={(event) => event.currentTarget.querySelector('video')?.pause()}
+      >
+        <div className="temple-dialog-panel">
+          <div className="temple-dialog-heading">
+            <h2>{title}</h2>
+            <form method="dialog">
+              <button type="submit" aria-label={t('common.close')} autoFocus><X aria-hidden="true" /></button>
+            </form>
+          </div>
+          {children}
+        </div>
+      </dialog>
+    </>
+  );
+}
+
 export function TempleHero() {
   const { t } = useTranslation();
-  const reduced = useReducedMotion();
-  const { scrollY } = useScroll();
-
-  // Parallax: far layers move least, the foreground most.
-  const skyY = useTransform(scrollY, [0, 600], [0, reduced ? 0 : 70]);
-  const statueY = useTransform(scrollY, [0, 600], [0, reduced ? 0 : 120]);
-  const hillsY = useTransform(scrollY, [0, 600], [0, reduced ? 0 : 190]);
-  const contentOpacity = useTransform(scrollY, [0, 340], [1, reduced ? 1 : 0]);
+  const localised = useLocalisedField();
 
   return (
-    <section className="relative isolate h-[100svh] min-h-[600px] overflow-hidden bg-temple-deep-900">
-      {/* ---------------------------------------------------------- Sky --- */}
-      <motion.div className="absolute inset-0" style={{ y: skyY }} aria-hidden>
-        {/* Night at the top, dawn gold at the horizon. */}
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,#04150F_0%,#06201A_26%,#0B3026_48%,#12463A_66%,#8A5A1E_86%,#D99628_100%)]" />
-        {/* The sun, just breaking over the hill line. */}
-        <div className="absolute bottom-[26%] left-1/2 h-[26rem] w-[26rem] -translate-x-1/2 rounded-full bg-temple-gold/25 blur-[90px]" />
-        <div className="absolute bottom-[29%] left-1/2 h-40 w-40 -translate-x-1/2 rounded-full bg-temple-gold-300/40 blur-3xl" />
-        {/* Faint starfield, fading out toward the horizon. */}
-        <Stars />
-      </motion.div>
-
-      {!reduced && <OmParticles />}
-
-      {/* ------------------------------------------------------- Deity --- */}
-      {/* The temple's own Murugan artwork, framed and lit like a sannadhi
-          panel. On phones it sits low and dimmed behind the copy; from lg it
-          moves into its own column beside the headline. */}
-      <motion.div
-        className="absolute inset-x-0 bottom-[14%] flex justify-center lg:inset-y-0 lg:left-auto lg:right-[6%] lg:items-center"
-        style={{ y: statueY }}
-        aria-hidden
-      >
-        <motion.div
-          className="relative"
-          initial={{ opacity: 0, scale: 0.94 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
-        >
-          {/* Prabhavali glow behind the panel. */}
-          <div className="absolute inset-0 -z-10 scale-[1.45] rounded-[2.5rem] bg-temple-gold/30 blur-[70px]" />
-          <div className="h-[32vh] max-h-[20rem] w-[32vh] max-w-[20rem] overflow-hidden rounded-[1.75rem] opacity-30 shadow-float ring-1 ring-temple-gold/50 lg:h-[62vh] lg:max-h-[38rem] lg:w-[62vh] lg:max-w-[38rem] lg:rounded-[2.25rem] lg:opacity-100 lg:ring-2">
-            <TempleLogo size="xl" rounded="rounded-none" />
-          </div>
-        </motion.div>
-      </motion.div>
-
-      {/* -------------------------------------------------------- Hills --- */}
-      <motion.div className="absolute inset-x-0 bottom-0" style={{ y: hillsY }} aria-hidden>
-        <svg viewBox="0 0 1440 340" className="h-[30vh] w-full" preserveAspectRatio="none">
-          <path
-            d="M0 186 L220 94 L420 172 L640 70 L880 152 L1120 88 L1440 174 L1440 340 L0 340 Z"
-            fill="#0B3026"
-            opacity="0.92"
-          />
-          <path
-            d="M0 248 L260 172 L520 238 L760 164 L1040 232 L1260 182 L1440 242 L1440 340 L0 340 Z"
-            fill="#06201A"
-          />
-          <path
-            d="M0 300 L300 258 L620 296 L900 254 L1200 294 L1440 262 L1440 340 L0 340 Z"
-            fill="#04150F"
-          />
-        </svg>
-      </motion.div>
-
-      {/* A soft ivory fade at the very bottom, so the hero resolves into the
-          page instead of ending on a hard line. */}
-      <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-ivory to-transparent"
-        aria-hidden
+    <section className="temple-hero" aria-labelledby="temple-title">
+      <img
+        className="temple-hero-image"
+        src={`${TEMPLE_ASSETS}hero-temple.png`}
+        alt={t('landing.heroAlt')}
+        fetchPriority="high"
       />
-
-      {/* A soft radial scrim under the copy — the statue can sit bright
-          behind it without ever costing the headline its contrast. */}
-      <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(4,21,15,0.72)_0%,rgba(4,21,15,0.45)_42%,transparent_72%)] lg:bg-[radial-gradient(ellipse_at_28%_center,rgba(4,21,15,0.82)_0%,rgba(4,21,15,0.5)_38%,transparent_68%)]"
-        aria-hidden
-      />
-
-      {/* --------------------------------------------------------- Copy --- */}
-      <motion.div
-        className="container-wide relative z-10 flex h-full flex-col items-center justify-center pb-16 text-center lg:items-start lg:pb-10 lg:text-left"
-        style={{ opacity: contentOpacity }}
-      >
-        <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-5 inline-flex items-center gap-2.5 rounded-full border border-temple-gold/35 bg-temple-deep-900/40 px-4 py-1.5 text-2xs font-bold uppercase tracking-[0.2em] text-temple-gold-300 backdrop-blur-md sm:text-xs"
+      <div className="temple-hero-inner">
+        <h1 id="temple-title">{localised(TEMPLE, 'name')}</h1>
+        <p className="temple-hero-tagline">{t('landing.tagline')}</p>
+        <TempleRule />
+        <p className="temple-hero-location"><MapPin aria-hidden="true" />{t('landing.location')}</p>
+        <div className="temple-hero-actions">
+          <a href="#visit" className="temple-button temple-button-gold">
+            <CalendarDays aria-hidden="true" />{t('landing.plan')}<ArrowRight aria-hidden="true" />
+          </a>
+          <a href="#about" className="temple-button temple-button-outline">
+            <GopuramIcon />{t('landing.explore')}
+          </a>
+        </div>
+        <TempleDialog
+          title={t('landing.watch')}
+          wide
+          trigger={(open) => (
+            <button type="button" className="temple-watch" onClick={open}>
+              <span><Play aria-hidden="true" fill="currentColor" /></span>{t('landing.watch')}
+            </button>
+          )}
         >
-          <span className="relative flex h-1.5 w-1.5">
-            <span className="absolute inline-flex h-full w-full animate-pulse-ring rounded-full bg-temple-gold" />
-            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-temple-gold" />
-          </span>
-          {t('home.heroEyebrow')}
-        </motion.p>
-
-        <motion.h1
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="max-w-[18ch] text-balance font-display text-4xl font-bold leading-[1.08] tracking-tight text-ivory drop-shadow-[0_2px_24px_rgba(4,21,15,0.75)] sm:text-6xl lg:text-[4.25rem]"
-        >
-          {t('home.heroTitle')}
-        </motion.h1>
-
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-5 max-w-[46ch] text-pretty text-sm leading-relaxed text-ivory/80 sm:text-base"
-        >
-          {t('home.heroSubtitle')}
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row"
-        >
-          <ButtonLink to="/darshan" size="lg" variant="secondary" leftIcon={<Ticket className="h-5 w-5" />}>
-            {t('home.heroCtaPrimary')}
-          </ButtonLink>
-          <ButtonLink
-            to="/crowd"
-            size="lg"
-            variant="outline"
-            className="border-ivory/30 bg-ivory/10 text-ivory backdrop-blur-md hover:border-ivory/60 hover:bg-ivory/20"
-            leftIcon={<Users className="h-5 w-5" />}
+          <video
+            aria-label={t('landing.watch')}
+            controls
+            playsInline
+            preload="none"
+            poster={`${TEMPLE_ASSETS}visit-complex.jpg`}
           >
-            {t('home.heroCtaSecondary')}
-          </ButtonLink>
-        </motion.div>
-
-      </motion.div>
-
+            <source src={`${TEMPLE_ASSETS}temple-video.mp4`} type="video/mp4" />
+            <a href={`${TEMPLE_ASSETS}temple-video.mp4`}>{t('landing.videoFallback')}</a>
+          </video>
+        </TempleDialog>
+      </div>
     </section>
-  );
-}
-
-/** Sparse starfield for the upper sky. Deterministic, so it never reflows. */
-function Stars() {
-  const stars = useMemo(
-    () =>
-      Array.from({ length: 40 }, (_, i) => ({
-        id: i,
-        left: `${(i * 2531) % 100}%`,
-        top: `${((i * 977) % 46) + 2}%`,
-        size: i % 7 === 0 ? 2 : 1,
-        opacity: 0.18 + ((i * 13) % 30) / 100,
-      })),
-    [],
-  );
-
-  return (
-    <div className="absolute inset-0 overflow-hidden">
-      {stars.map((s) => (
-        <span
-          key={s.id}
-          className="absolute rounded-full bg-ivory"
-          style={{
-            left: s.left,
-            top: s.top,
-            width: s.size,
-            height: s.size,
-            opacity: s.opacity,
-          }}
-        />
-      ))}
-    </div>
-  );
-}
-
-/** Drifting Om glyphs — the "divine particles" of the brief. */
-function OmParticles() {
-  const particles = useMemo(
-    () =>
-      Array.from({ length: 14 }, (_, i) => ({
-        id: i,
-        left: `${(i * 37 + 11) % 96}%`,
-        delay: (i % 7) * 1.4,
-        duration: 15 + (i % 5) * 3,
-        size: 12 + (i % 4) * 7,
-        opacity: 0.1 + (i % 3) * 0.06,
-      })),
-    [],
-  );
-
-  return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-      {particles.map((p) => (
-        <motion.span
-          key={p.id}
-          className="absolute font-tamil text-temple-gold-300"
-          style={{ left: p.left, fontSize: p.size, opacity: p.opacity }}
-          initial={{ y: '105vh' }}
-          animate={{ y: '-15vh' }}
-          transition={{ repeat: Infinity, duration: p.duration, delay: p.delay, ease: 'linear' }}
-        >
-          ௐ
-        </motion.span>
-      ))}
-    </div>
   );
 }

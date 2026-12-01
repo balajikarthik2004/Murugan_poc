@@ -14,11 +14,41 @@ export * from './TempleLogo';
 
 /* ------------------------------------------------------- LanguageSwitcher */
 
-export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
+export function LanguageSwitcher({
+  compact = false,
+  className,
+  inline = false,
+}: {
+  compact?: boolean;
+  className?: string;
+  inline?: boolean;
+} = {}) {
   const { t } = useTranslation();
   const { language, setLanguage } = useLanguage();
   const [open, setOpen] = useState(false);
   const current = LANGUAGES.find((l) => l.code === language) ?? LANGUAGES[0];
+
+  if (inline && language !== 'hi') {
+    return (
+      <div role="group" aria-label={t('a11y.language')} className="flex items-center gap-0.5 rounded-full border border-temple-gold/35 bg-ivory-hi p-0.5">
+        {LANGUAGES.filter(({ code }) => code !== 'hi').map(({ code, nativeLabel }) => (
+          <button
+            key={code}
+            type="button"
+            lang={code}
+            aria-pressed={language === code}
+            onClick={() => setLanguage(code)}
+            className={cn(
+              'rounded-full px-2 py-2 text-xs font-bold leading-none sm:px-3.5 sm:text-sm',
+              language === code ? 'bg-[#073c2b] text-white' : 'text-temple-deep hover:bg-ivory-lo',
+            )}
+          >
+            {nativeLabel}
+          </button>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className="relative">
@@ -29,13 +59,14 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
         aria-expanded={open}
         aria-label={t('a11y.language')}
         className={cn(
-          'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold',
-          'text-ivory/90 transition-colors hover:bg-ivory/10',
-          compact && 'px-2',
+          'inline-flex items-center gap-1.5 rounded-xl border border-line bg-white/80 px-2.5 py-1.5 text-xs font-semibold',
+          'text-temple-deep transition-all hover:bg-ivory-lo hover:border-temple-gold/40 shadow-2xs',
+          compact && 'px-2 py-1.5',
+          className,
         )}
       >
-        <Globe className="h-4 w-4" aria-hidden />
-        {!compact && current.nativeLabel}
+        <Globe className="h-4 w-4 text-temple-gold-700" aria-hidden />
+        {!compact && <span className="hidden sm:inline">{current.nativeLabel}</span>}
       </button>
 
       {open && (
@@ -44,7 +75,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
           <ul
             role="listbox"
             aria-label={t('a11y.language')}
-            className="absolute right-0 z-20 mt-1 w-40 overflow-hidden rounded-lg bg-white py-1 shadow-lift"
+            className="absolute right-0 z-20 mt-1 w-40 overflow-hidden rounded-xl border border-line bg-white py-1 shadow-lift"
           >
             {LANGUAGES.map((lang) => (
               <li key={lang.code}>
@@ -74,7 +105,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
 
 /* ---------------------------------------------------- AccessibilityMenu */
 
-export function AccessibilityMenu() {
+export function AccessibilityMenu({ className }: { className?: string } = {}) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const highContrast = usePrefsStore((s) => s.highContrast);
@@ -90,15 +121,18 @@ export function AccessibilityMenu() {
         aria-haspopup="true"
         aria-expanded={open}
         aria-label={t('a11y.accessibility')}
-        className="inline-flex items-center rounded-lg px-2.5 py-2 text-ivory/90 transition-colors hover:bg-ivory/10"
+        className={cn(
+          'inline-flex items-center rounded-xl border border-line bg-white/80 p-2 text-temple-deep transition-all hover:bg-ivory-lo hover:border-temple-gold/40 shadow-2xs',
+          className,
+        )}
       >
-        <Accessibility className="h-4 w-4" aria-hidden />
+        <Accessibility className="h-4 w-4 text-temple-deep" aria-hidden />
       </button>
 
       {open && (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} aria-hidden />
-          <div className="absolute right-0 z-20 mt-1 w-56 rounded-lg bg-white p-2 shadow-lift">
+          <div className="absolute right-0 z-20 mt-1 w-56 rounded-xl border border-line bg-white p-2 shadow-lift">
             <ToggleRow
               label={t('a11y.highContrast')}
               checked={highContrast}

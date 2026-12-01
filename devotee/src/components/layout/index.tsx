@@ -1,4 +1,4 @@
-import { NavLink, Link } from 'react-router-dom';
+import { NavLink, Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   CalendarDays,
@@ -9,6 +9,7 @@ import {
   Ticket,
   Users,
   HeartHandshake,
+  Info,
   UserRound,
 } from 'lucide-react';
 import { TEMPLE } from '@shared/index';
@@ -16,6 +17,7 @@ import { useLanguage } from '@/hooks';
 import { useDevoteeAuthStore } from '@/store/devoteeAuthStore';
 import { cn } from '@/lib/cn';
 import { KolamDivider, TempleLogo } from '@/components/common';
+import { TempleRule } from '@/components/temple/TempleHero';
 
 export { Header } from './Header';
 
@@ -98,8 +100,45 @@ const FOOTER_LINKS = [
 export function Footer() {
   const { t } = useTranslation();
   const { language } = useLanguage();
+  const { pathname } = useLocation();
   const templeName =
     language === 'ta' ? TEMPLE.nameTA : language === 'hi' ? TEMPLE.nameHI : TEMPLE.name;
+
+  if (pathname === '/') {
+    return (
+      <footer className="temple-landing-footer bg-[#073b2b] px-[4%] py-6 text-ivory lg:py-5">
+        <div className="mx-auto max-w-[94rem]">
+          <div className="grid gap-6 pb-4 sm:grid-cols-[1.25fr_0.75fr_1.45fr] lg:gap-10">
+            <div>
+              <Link to="/" className="inline-flex items-center gap-4 font-semibold lg:text-lg">
+                <TempleLogo size="lg" rounded="rounded-full" className="h-14 w-14 ring-1 ring-temple-gold/70" />
+                <span>{templeName}<br />{t('landing.city')}</span>
+              </Link>
+              <div className="ml-12 mt-2 w-32 lg:ml-20 lg:w-44"><TempleRule /></div>
+            </div>
+            <div>
+              <h2 className="mb-1 font-sans text-base font-bold text-temple-gold-300">{t('landing.navigate')}</h2>
+              <ul className="text-sm leading-snug">
+                {[...FOOTER_LINKS.slice(0, 4), { to: '/temple', key: 'landing.aboutNav' }].map(({ to, key }) => (
+                  <li key={to}><Link className="inline-block rounded-sm py-1 hover:underline sm:py-0" to={to}>{t(key)}</Link></li>
+                ))}
+              </ul>
+            </div>
+            <div className="sm:border-s sm:border-temple-gold/45 sm:ps-[14%]">
+              <h2 className="mb-2 font-sans text-base font-bold text-temple-gold-300">{t('nav.contact')}</h2>
+              <Link to="/contact" className="inline-flex items-start gap-2 rounded-sm text-sm hover:underline">
+                <Info size={19} className="shrink-0 text-temple-gold-300" aria-hidden="true" />{t('landing.contactPending')}
+              </Link>
+            </div>
+          </div>
+          <div className="border-t border-temple-gold/50 pt-2 text-center">
+            <p className="font-semibold text-temple-gold-300 lg:text-lg">{t('landing.om')}</p>
+            <p className="mt-2 text-xs lg:text-sm">© {t('landing.rights')}</p>
+          </div>
+        </div>
+      </footer>
+    );
+  }
 
   return (
     <footer className="relative mt-20 overflow-hidden bg-green-gradient pb-24 text-ivory lg:pb-0">

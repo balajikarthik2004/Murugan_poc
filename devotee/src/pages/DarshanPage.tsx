@@ -21,7 +21,6 @@ import {
   Card,
   CardTitle,
   Input,
-  LiveBadge,
   Select,
   Skeleton,
 } from '@/components/ui';
@@ -451,7 +450,7 @@ function QueueSidebar() {
       <Card className="space-y-4">
         <div className="flex items-center justify-between">
           <CardTitle>{t('darshan.liveQueue')}</CardTitle>
-          <LiveBadge label={t('common.live')} />
+          <Badge>{t('landing.demo')}</Badge>
         </div>
 
         <div className="flex items-center gap-3 rounded-lg bg-ivory p-3">

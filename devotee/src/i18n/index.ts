@@ -4,6 +4,7 @@ import type { Language } from '@shared/index';
 import { en } from './en';
 import { ta } from './ta';
 import { hi } from './hi';
+import { landingEn, landingHi, landingTa } from './landing';
 
 export const LANGUAGES: Array<{ code: Language; label: string; nativeLabel: string }> = [
   { code: 'ta', label: 'Tamil', nativeLabel: 'தமிழ்' },
@@ -33,9 +34,9 @@ export function persistLanguage(lang: Language): void {
 
 void i18n.use(initReactI18next).init({
   resources: {
-    en: { translation: en },
-    ta: { translation: ta },
-    hi: { translation: hi },
+    en: { translation: { ...en, landing: landingEn } },
+    ta: { translation: { ...ta, landing: landingTa } },
+    hi: { translation: { ...hi, landing: landingHi } },
   },
   lng: storedLanguage(),
   fallbackLng: 'en',

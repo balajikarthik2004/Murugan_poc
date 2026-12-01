@@ -4,7 +4,7 @@ export const en = {
   nav: {
     home: 'Home',
     darshan: 'Darshan',
-    crowd: 'Live Crowd',
+    crowd: 'Crowd Status',
     events: 'Festivals',
     seva: 'Sevas',
     donate: 'Donate',
@@ -91,7 +91,7 @@ export const en = {
   },
 
   crowd: {
-    title: 'Live Crowd Status',
+    title: 'Crowd Status',
     subtitle: 'Zone-by-zone density across the temple, updated every few seconds',
     overall: 'Overall crowd',
     totalInside: 'Devotees on the premises',
@@ -119,7 +119,7 @@ export const en = {
   darshan: {
     title: 'Book Darshan Token',
     subtitle: 'Reserve a time slot and skip the hill-step queue',
-    liveQueue: 'Live queue',
+    liveQueue: 'Darshan queue',
     waitingNow: 'waiting now',
     stepSlot: 'Choose slot',
     stepDetails: 'Your details',
