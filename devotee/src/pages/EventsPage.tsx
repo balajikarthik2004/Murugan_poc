@@ -1,13 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { motion } from 'framer-motion';
-import { Bell, BellRing, CalendarDays, Clock, Users } from 'lucide-react';
+import { ArrowRight, Bell, BellRing, CalendarDays, Clock, Info, Users } from 'lucide-react';
 import type { EventType, TempleEvent } from '@shared/index';
 import { daysBetween } from '@shared/index';
 import { getUpcomingEvents } from '@/lib/services';
 import { useCountdown, useLocalisedField } from '@/hooks';
 import { Badge, Button, Modal, Tab, TabList, TabPanel, Tabs } from '@/components/ui';
-import { GopuramIcon, PageHeader } from '@/components/common';
+import { PageHeader } from '@/components/common';
 import { cn } from '@/lib/cn';
 import { dateLocale } from '@/i18n';
 
@@ -28,6 +27,32 @@ const TYPE_LABEL_KEY: Record<TempleEvent['type'], string> = {
   maintenance: 'events.filterMaintenance',
 };
 
+const DEFAULT_ARTWORK = '/assets/temple/festival-card-lamp.png';
+const ARTWORK_POSITION: Record<string, string> = {
+  'kandha-sashti-vel.png': 'object-[center_5%]',
+  'shrine-ganapathi-illustration.png': 'object-[center_40%]',
+  'visit-complex.jpg': 'object-[center_60%]',
+};
+
+function EventArtwork({ url, eager = false }: { url: string; eager?: boolean }) {
+  const { t } = useTranslation();
+  const [failed, setFailed] = useState(false);
+  const src = failed || !url ? DEFAULT_ARTWORK : url;
+  const filename = src.split('/').pop() ?? '';
+  const subject = filename.replace(/\.[^.]+$/, '');
+
+  return (
+    <img
+      src={src}
+      alt={t(`events.artwork.${subject}`, { defaultValue: t('events.artwork.default') })}
+      className={cn('absolute inset-0 h-full w-full object-cover', ARTWORK_POSITION[filename])}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      onError={src === DEFAULT_ARTWORK ? undefined : () => setFailed(true)}
+    />
+  );
+}
+
 export default function EventsPage() {
   const { t } = useTranslation();
   const [selected, setSelected] = useState<TempleEvent | null>(null);
@@ -45,12 +70,19 @@ export default function EventsPage() {
 
   return (
     <>
-      <PageHeader title={t('events.title')} subtitle={t('events.subtitle')} action={<Badge>{t('landing.demo')}</Badge>} />
+      <PageHeader
+        title={t('events.title')}
+        subtitle={t('events.subtitle')}
+        action={<Badge className="self-start sm:self-auto">{t('landing.demo')}</Badge>}
+      />
 
-      <div className="container-page py-8">
-        <p className="mb-4 text-sm text-ink-soft">{t('landing.programme')} · {t('landing.confirm')}</p>
+      <div className="container-page py-6 sm:py-8">
+        <p className="mb-5 flex items-start gap-2 rounded-xl border border-line bg-ivory-hi px-3.5 py-3 text-sm leading-relaxed text-ink-soft">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-temple-gold-700" aria-hidden />
+          {t('events.calendarNote')}
+        </p>
         <Tabs defaultValue="all">
-          <TabList>
+          <TabList className="flex-wrap overflow-x-visible">
             {FILTERS.map((filter) => (
               <Tab key={filter.id} value={filter.id}>
                 {t(filter.labelKey)}
@@ -63,18 +95,24 @@ export default function EventsPage() {
               filter.id === 'all' ? events : events.filter((e) => e.type === filter.id);
             return (
               <TabPanel key={filter.id} value={filter.id}>
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                  {list.map((event, index) => (
-                    <EventCard
-                      key={event.id}
-                      event={event}
-                      index={index}
-                      hasReminder={reminders.has(event.id)}
-                      onToggleReminder={() => toggleReminder(event.id)}
-                      onOpen={() => setSelected(event)}
-                    />
-                  ))}
-                </div>
+                {list.length ? (
+                  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    {list.map((event, index) => (
+                      <EventCard
+                        key={event.id}
+                        event={event}
+                        eager={index === 0}
+                        hasReminder={reminders.has(event.id)}
+                        onToggleReminder={() => toggleReminder(event.id)}
+                        onOpen={() => setSelected(event)}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <p className="rounded-xl border border-line bg-ivory-hi p-5 text-sm text-ink-soft">
+                    {t('events.emptyCalendar')}
+                  </p>
+                )}
               </TabPanel>
             );
           })}
@@ -103,13 +141,13 @@ const TYPE_TONE: Record<EventType, 'gold' | 'saffron' | 'green' | 'crimson' | 'n
 
 function EventCard({
   event,
-  index,
+  eager,
   hasReminder,
   onToggleReminder,
   onOpen,
 }: {
   event: TempleEvent;
-  index: number;
+  eager: boolean;
   hasReminder: boolean;
   onToggleReminder: () => void;
   onOpen: () => void;
@@ -120,27 +158,12 @@ function EventCard({
   const isLive = days <= 0 && (event.endDate ?? event.date) >= new Date();
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-50px' }}
-      transition={{ delay: Math.min(index * 0.05, 0.25) }}
-      className="card flex flex-col overflow-hidden p-0"
-    >
-      {/* Image placeholder — swap for event.imageUrl when photography arrives */}
-      <div
-        className={cn(
-          'relative grid h-32 place-items-center',
-          event.type === 'festival'
-            ? 'bg-[linear-gradient(135deg,#0B3026,#D99628)]'
-            : event.type === 'annadanam'
-              ? 'bg-[linear-gradient(135deg,#1A5A49,#16834A)]'
-              : 'bg-[linear-gradient(135deg,#B87A1C,#D99628)]',
-        )}
-      >
-        <GopuramIcon className="h-14 w-14 text-ivory/35" />
-        <div className="absolute left-3 top-3">
-          <Badge tone={TYPE_TONE[event.type]} className="bg-white/90">
+    <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-ivory-hi shadow-card transition-shadow hover:shadow-lift">
+      <div className="relative aspect-video overflow-hidden border-b border-line bg-temple-deep">
+        <EventArtwork key={event.imageUrl} url={event.imageUrl} eager={eager} />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/35 to-transparent" aria-hidden />
+        <div className="absolute left-3 top-3 max-w-[70%]">
+          <Badge tone={TYPE_TONE[event.type]} className="whitespace-normal bg-ivory-hi shadow-sm">
             {t(TYPE_LABEL_KEY[event.type])}
           </Badge>
         </div>
@@ -149,7 +172,7 @@ function EventCard({
           onClick={onToggleReminder}
           aria-pressed={hasReminder}
           aria-label={t('events.notifyMe')}
-          className="absolute right-3 top-3 rounded-full bg-white/90 p-2 text-maroon transition-colors hover:bg-white"
+          className="absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full bg-ivory-hi text-temple-deep shadow-sm transition-colors hover:bg-white"
         >
           {hasReminder ? (
             <BellRing className="h-4 w-4 text-temple-saffron" aria-hidden />
@@ -159,38 +182,38 @@ function EventCard({
         </button>
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 p-5">
+      <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
         <div>
-          <h2 className="font-display text-lg text-maroon">{localised(event, 'name')}</h2>
-          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate">
-            <CalendarDays className="h-3.5 w-3.5" aria-hidden />
+          <h2 className="font-display text-lg font-semibold text-temple-deep [overflow-wrap:anywhere] [text-wrap:wrap]">{localised(event, 'name')}</h2>
+          <time dateTime={event.date.toISOString()} className="mt-1.5 flex items-start gap-2 text-sm text-ink-soft">
+            <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-temple-gold-700" aria-hidden />
             {event.date.toLocaleDateString(dateLocale, {
               weekday: 'short',
               day: 'numeric',
               month: 'long',
               year: 'numeric',
             })}
-          </p>
+          </time>
         </div>
 
         <p className="line-clamp-3 flex-1 text-sm leading-relaxed text-slate">
           {localised(event, 'description')}
         </p>
 
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
           {isLive ? (
             <Badge tone="crimson">{t('events.happeningNow')}</Badge>
           ) : (
-            <span className="text-xs font-semibold text-temple-saffron">
-              {t('events.countdownTo')} {days} {t('common.days')}
+            <span className="text-xs font-semibold text-temple-gold-700">
+              {t('events.startsInDays', { count: days })}
             </span>
           )}
-          <Button size="sm" variant="ghost" onClick={onOpen}>
+          <Button size="sm" variant="ghost" onClick={onOpen} rightIcon={<ArrowRight className="h-4 w-4" aria-hidden />}>
             {t('common.viewDetails')}
           </Button>
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 }
 
@@ -212,6 +235,9 @@ function EventModal({
   return (
     <Modal open onClose={onClose} title={localised(event, 'name')} closeLabel={t('common.close')}>
       <div className="space-y-4">
+        <div className="relative aspect-video overflow-hidden rounded-xl bg-temple-deep">
+          <EventArtwork key={event.imageUrl} url={event.imageUrl} eager />
+        </div>
         <EventCountdown target={event.date} />
 
         <p className="text-sm leading-relaxed text-charcoal">{localised(event, 'description')}</p>

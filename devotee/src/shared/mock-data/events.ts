@@ -10,6 +10,7 @@ import type { TempleEvent } from '../types';
  */
 
 const img = (name: string) => `/images/events/${name}.jpg`;
+const templeImg = (name: string) => `/assets/temple/${name}`;
 
 export const TEMPLE_EVENTS: TempleEvent[] = [
   /* ------------------------------------------------------------- Past 2026 */
@@ -28,7 +29,7 @@ export const TEMPLE_EVENTS: TempleEvent[] = [
     expectedCrowd: 'extreme',
     crowdMultiplier: 3.2,
     specialTimings: { open: '04:00', close: '23:00' },
-    imageUrl: img('skanda-sashti'),
+    imageUrl: templeImg('kandha-sashti-vel.png'),
     volunteersNeeded: 180,
     volunteersAssigned: 180,
   },
@@ -48,7 +49,7 @@ export const TEMPLE_EVENTS: TempleEvent[] = [
     expectedCrowd: 'extreme',
     crowdMultiplier: 3.0,
     specialTimings: { open: '04:30', close: '23:30' },
-    imageUrl: img('karthikai-deepam'),
+    imageUrl: templeImg('festival-card-lamp.png'),
     volunteersNeeded: 160,
     volunteersAssigned: 124,
   },
@@ -66,7 +67,7 @@ export const TEMPLE_EVENTS: TempleEvent[] = [
     expectedCrowd: 'very-high',
     crowdMultiplier: 2.1,
     specialTimings: { open: '05:00', close: '22:00' },
-    imageUrl: img('krithigai'),
+    imageUrl: templeImg('kandha-sashti-vel.png'),
     volunteersNeeded: 60,
     volunteersAssigned: 48,
   },
@@ -206,7 +207,7 @@ export const TEMPLE_EVENTS: TempleEvent[] = [
       '92 அடி முருகன் சிலை பிரதிஷ்டையின் இரண்டாம் ஆண்டு நிறைவு. அந்தி வேளையில் சிறப்பு மகா தீபாராதனை.',
     expectedCrowd: 'very-high',
     crowdMultiplier: 2.3,
-    imageUrl: img('statue-anniversary'),
+    imageUrl: templeImg('festival-lamps.png'),
     volunteersNeeded: 100,
     volunteersAssigned: 0,
   },
@@ -224,7 +225,7 @@ export const TEMPLE_EVENTS: TempleEvent[] = [
     expectedCrowd: 'extreme',
     crowdMultiplier: 2.9,
     specialTimings: { open: '04:00', close: '22:30' },
-    imageUrl: img('aadi-krithigai'),
+    imageUrl: img('thaipusam'),
     volunteersNeeded: 170,
     volunteersAssigned: 0,
   },
@@ -241,7 +242,7 @@ export const TEMPLE_EVENTS: TempleEvent[] = [
       'மலைப்படி அடிவாரத்தில் உள்ள விநாயகர் சன்னதியில் சிறப்பு பூஜைகள் மற்றும் கொழுக்கட்டை நைவேத்தியம்.',
     expectedCrowd: 'high',
     crowdMultiplier: 1.7,
-    imageUrl: img('vinayaka-chaturthi'),
+    imageUrl: templeImg('shrine-ganapathi-illustration.png'),
     volunteersNeeded: 60,
     volunteersAssigned: 0,
   },
@@ -276,7 +277,7 @@ export const TEMPLE_EVENTS: TempleEvent[] = [
       '3 நவம்பர் 2025 அன்று நடைபெற்ற மகா கும்பாபிஷேகத்தின் ஆண்டு நிறைவை முன்னிட்டு மண்டல அபிஷேகம்.',
     expectedCrowd: 'very-high',
     crowdMultiplier: 2.2,
-    imageUrl: img('kumbhabhishekam'),
+    imageUrl: img('vaikasi-visakam'),
     volunteersNeeded: 130,
     volunteersAssigned: 0,
   },
@@ -294,7 +295,7 @@ export const TEMPLE_EVENTS: TempleEvent[] = [
       'மலைப்படியில் கைப்பிடி மற்றும் வழுக்கல் தடுப்புப் பணி. பக்தர்கள் சாய்வுப் பாதை வழியாக அனுப்பப்படுவர்.',
     expectedCrowd: 'normal',
     crowdMultiplier: 0.7,
-    imageUrl: img('maintenance'),
+    imageUrl: templeImg('visit-complex.jpg'),
   },
   {
     id: 'evt-cultural-dec-2026',

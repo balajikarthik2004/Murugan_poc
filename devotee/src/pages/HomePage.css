@@ -72,8 +72,8 @@
 .temple-card-arrow svg { width: 62%; }
 
 .temple-visit { display: grid; grid-template-columns: 50.75% 1fr; background: radial-gradient(ellipse at 100% 75%, #0a4736, #073727 70%); color: var(--l-ivory); }
-.temple-visit-media, .temple-festival-media { position: relative; min-width: 0; }
-.temple-visit-media img, .temple-festival-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.temple-visit-media { position: relative; min-width: 0; }
+.temple-visit-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .temple-visit-copy { align-self: center; max-width: 46rem; padding: clamp(1.4rem, 2.85vw, 2.65rem) clamp(1.3rem, 3vw, 3rem); }
 .temple-visit-copy > .temple-rule { max-width: 10rem; margin-bottom: .55rem; }
 .temple-visit h2 { color: var(--l-ivory); }
@@ -84,24 +84,50 @@
 .temple-visit dt { font: 700 clamp(1.05rem, 1.4vw, 1.3rem)/1.15 theme('fontFamily.display'); }
 .temple-visit dd { margin-top: .15rem; font-size: clamp(.93rem, 1.15vw, 1.08rem); line-height: 1.35; }
 
-.temple-festivals { display: grid; grid-template-columns: 42.5% 1fr; background: linear-gradient(128deg, #f8ecd9, #fff9ef 60%, #f7ead7); }
-.temple-festival-media { mask-image: linear-gradient(90deg, #000 66%, transparent); }
-.temple-festival-media img { object-position: left center; }
-.temple-festival-copy { align-self: center; min-width: 0; max-width: 48rem; overflow-wrap: anywhere; padding: clamp(1.35rem, 3.1vw, 2.85rem) clamp(1rem, 3vw, 2.85rem) clamp(1.4rem, 2.4vw, 2.2rem) 0; }
-.temple-festival-copy > h2, .temple-festival-copy > p { margin-inline-start: clamp(0rem, 3.2vw, 2.9rem); }
+.temple-festivals {
+  display: grid;
+  grid-template-columns: minmax(0, 30%) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.25rem, 4vw, 3.75rem);
+  width: min(calc(100% - 2rem), 67rem);
+  margin: clamp(1.75rem, 4vw, 3.5rem) auto clamp(1rem, 2.8vw, 2.5rem);
+  padding: clamp(1.25rem, 3.1vw, 2.75rem);
+  border: 1px solid var(--l-border);
+  border-radius: 1.25rem;
+  background: radial-gradient(ellipse at 0 100%, #f7ead7, #fffbf5 65%);
+}
+.temple-festival-media {
+  overflow: hidden;
+  border: 1px solid #e7d2af;
+  border-radius: 1rem;
+  box-shadow: 0 .5rem 1rem #62431413;
+}
+.temple-festival-media img { width: 100%; aspect-ratio: 15 / 17; object-fit: cover; }
+.temple-festival-copy { min-width: 0; overflow-wrap: anywhere; }
 .temple-eyebrow { color: var(--l-orange); font-size: clamp(.8rem, 1.06vw, .97rem); font-weight: 750; text-transform: uppercase; letter-spacing: .2em; }
 .temple-festivals h2, .temple-about h2 { color: #141816; }
 .temple-festival-copy h2, .temple-about h2 { margin-top: .17em; }
-.temple-festival-copy > p:not(.temple-eyebrow), .temple-about p:not(.temple-eyebrow) { margin-top: .6em; font-size: clamp(.94rem, 1.18vw, 1.12rem); }
-.temple-festival-copy > p:not(.temple-eyebrow) { max-width: 36rem; }
-.temple-festival-card { display: grid; grid-template-columns: minmax(6rem, 26%) 1fr; align-items: center; gap: clamp(.8rem, 2.2vw, 2rem); margin-top: clamp(.9rem, 1.9vw, 1.7rem); padding: clamp(.7rem, 1.7vw, 1.55rem); border: 1px solid var(--l-border); border-radius: 1.35rem; background: #faf1e3a3; box-shadow: 0 .3rem .7rem #6243140b; }
-.temple-festival-card img { width: 100%; aspect-ratio: .73; border-radius: .85rem; object-fit: cover; }
-.temple-festival-card h3 { font-size: clamp(1.2rem, 2.05vw, 1.9rem); font-weight: 700; }
+.temple-festival-copy > .temple-festival-intro, .temple-about p:not(.temple-eyebrow) { margin-top: .6em; font-size: clamp(.94rem, 1.18vw, 1.12rem); }
+.temple-festival-intro { max-width: 54ch; color: var(--ink-soft); }
+.temple-festival-card {
+  display: grid;
+  grid-template-columns: clamp(4.25rem, 8.5vw, 6.75rem) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(.75rem, 1.65vw, 1.4rem);
+  margin-top: clamp(1rem, 2vw, 1.65rem);
+  padding: clamp(.8rem, 1.4vw, 1.2rem);
+  border: 1px solid var(--l-border);
+  border-radius: 1rem;
+  background: #fffdf8;
+}
+.temple-festival-card img { width: 100%; aspect-ratio: .73; border-radius: .65rem; object-fit: cover; }
+.temple-festival-card h3 { margin-bottom: .3em; font-size: clamp(1.2rem, 1.8vw, 1.65rem); font-weight: 700; text-wrap: initial; }
 .temple-festival-card p { font-size: clamp(.94rem, 1.12vw, 1.06rem); }
-.temple-programme { display: flex; align-items: center; gap: .65rem; margin-top: .9rem; padding: .55rem .8rem; border-radius: .7rem; background: #f7e7cc; color: #773600; font-size: clamp(.94rem, 1.2vw, 1.1rem); }
-.temple-programme svg { flex: none; }
-.temple-programme p { color: #2a2720; font-size: .86em; }
-.temple-button-green { display: flex; width: fit-content; margin: clamp(1rem, 1.9vw, 1.75rem) auto 0; border-radius: 2rem; background-color: var(--l-green); color: var(--l-ivory); min-height: clamp(2.75rem, 3.2vw, 3rem); }
+.temple-programme { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: .55rem; padding-top: .65rem; border-top: 1px solid var(--l-border); color: #773600; font-size: .875rem; }
+.temple-programme svg { flex: none; width: 1.1rem; height: 1.1rem; margin-top: .125rem; }
+.temple-programme > div { display: flex; flex-wrap: wrap; gap: .15rem .8rem; }
+.temple-programme p { color: var(--ink-soft); font-size: .875rem; }
+.temple-button-green { width: fit-content; margin-top: clamp(.95rem, 1.55vw, 1.35rem); border-radius: 2rem; background-color: var(--l-green); color: var(--l-ivory); }
 .temple-button-green:hover { background-color: #17533c; }
 .temple-button-green svg { color: var(--l-gold); }
 
@@ -157,7 +183,6 @@ body:has(.temple-dialog[open]) { overflow: hidden; }
 
 @media (min-width: 761px) {
   .temple-visit { grid-template-rows: minmax(clamp(22rem, 37vw, 34rem), auto); }
-  .temple-festivals { grid-template-rows: minmax(clamp(23rem, 39vw, 36rem), auto); }
 }
 
 @media (min-width: 761px) and (max-width: 1100px) {
@@ -196,11 +221,10 @@ body:has(.temple-dialog[open]) { overflow: hidden; }
   .temple-feature-copy { padding: .8rem 1rem .9rem; }
   .temple-visit-media { height: min(61vw, 17rem); }
   .temple-visit-copy { padding: 1.2rem 1.2rem 1.45rem; }
-  .temple-festival-media { height: min(53vw, 16rem); mask-image: linear-gradient(#000 72%, transparent); }
-  .temple-festival-media img { object-position: center 43%; }
-  .temple-festival-copy { padding: 0 1rem 1.55rem; }
-  .temple-festival-copy > h2, .temple-festival-copy > p { margin-inline: 0; }
-  .temple-festival-card { grid-template-columns: minmax(4.2rem, 25%) minmax(0, 1fr); }
+  .temple-festivals { max-width: 34rem; padding: clamp(.9rem, 3vw, 1.4rem); }
+  .temple-festival-media { width: min(100%, 21rem); justify-self: center; }
+  .temple-festival-media img { aspect-ratio: 2 / 1; object-position: center 37%; }
+  .temple-festival-card h3 { margin-bottom: .35em; }
   .temple-about > img { max-height: 17rem; aspect-ratio: 1.72; }
   .temple-about > div { padding-block: 0 .65rem; }
   .temple-shrine-card { grid-template-columns: 5rem minmax(0, 1fr); }

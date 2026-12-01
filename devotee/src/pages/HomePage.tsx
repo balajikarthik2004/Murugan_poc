@@ -129,18 +129,18 @@ export default function HomePage() {
         <div className="temple-festival-copy">
           <p className="temple-eyebrow">{t('nav.events')}</p>
           <h2 id="temple-festival-title">{t('landing.specialWorship')}</h2>
-          <p>{t('landing.worshipText')}</p>
-          <div className="temple-festival-card">
+          <p className="temple-festival-intro">{t('landing.worshipText')}</p>
+          <article className="temple-festival-card" aria-labelledby="temple-sashti-title">
             <TempleImage image="kandha-sashti-vel.png" alt={t('landing.velAlt')} />
             <div>
-              <h3>{t('landing.sashti')}</h3>
+              <h3 id="temple-sashti-title">{t('landing.sashti')}</h3>
               <p>{t('landing.sashtiText')}</p>
-              <div className="temple-programme">
-                <CalendarDays aria-hidden="true" />
-                <div><strong>{t('landing.programme')}</strong><p>{t('landing.confirm')}</p></div>
-              </div>
             </div>
-          </div>
+            <div className="temple-programme">
+              <CalendarDays aria-hidden="true" />
+              <div><strong>{t('landing.programme')}</strong><p>{t('landing.confirm')}</p></div>
+            </div>
+          </article>
           <Link to="/events" className="temple-button temple-button-green">
             <CalendarDays aria-hidden="true" />{t('landing.schedule')}<ArrowRight aria-hidden="true" />
           </Link>
