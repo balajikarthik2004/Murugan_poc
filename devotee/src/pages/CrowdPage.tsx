@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -10,7 +10,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { AlertTriangle, Car, Clock, Info, Users } from 'lucide-react';
+import { AlertTriangle, ArrowUpRight, Car, Clock, Info, Users } from 'lucide-react';
 import {
   DENSITY_COLORS,
   PARKING_CONFIG,
@@ -25,28 +25,38 @@ import { useLiveCrowd, useLocalisedField } from '@/hooks';
 import { Badge, Card, CardTitle, Modal, ProgressBar } from '@/components/ui';
 import { CrowdMeter, PageHeader, TrendArrow } from '@/components/common';
 import { TempleLayoutMap } from '@/components/temple/TempleLayoutMap';
+import { dateLocale } from '@/i18n';
 
 export default function CrowdPage() {
   const { t } = useTranslation();
 
   const { snapshot, trend } = useLiveCrowd();
-  const [selected, setSelected] = useState<Zone | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selected = snapshot.zones.find((zone) => zone.id === selectedId) ?? null;
+  const closeZone = useCallback(() => setSelectedId(null), []);
 
   const curve = useMemo(() => getDailyCurve(), []);
   const bestTimes = useMemo(() => getBestTimes(), []);
   const parking = useMemo(() => getParkingSummary(snapshot.takenAt), [snapshot.takenAt]);
 
   const isBusy = densityRank(snapshot.overallDensity) >= 2;
+  const updated = new Intl.DateTimeFormat(dateLocale, {
+    hour: 'numeric',
+    minute: '2-digit',
+    second: '2-digit',
+    timeZone: 'Asia/Kolkata',
+    timeZoneName: 'short',
+  }).format(snapshot.takenAt);
 
   return (
     <>
       <PageHeader
         title={t('crowd.title')}
         subtitle={t('landing.simulated')}
-        action={<Badge>{t('landing.demo')}</Badge>}
+        action={<Badge tone="gold" className="self-start sm:self-auto">{t('landing.demo')}</Badge>}
       />
 
-      <div className="container-page space-y-8 py-8">
+      <div className="container-page space-y-8 py-6 sm:py-8">
         {/* Headline numbers */}
         <div className="grid gap-4 sm:grid-cols-3">
           <Card className="flex flex-col gap-2">
@@ -54,7 +64,7 @@ export default function CrowdPage() {
               <Users className="h-4 w-4" aria-hidden />
               <span className="text-sm">{t('crowd.totalInside')}</span>
             </div>
-            <p className="font-display text-3xl text-maroon">
+            <p className="font-display text-3xl font-semibold tabular-nums text-temple-deep" data-crowd-total={snapshot.totalCount}>
               {formatNumber(snapshot.totalCount)}
             </p>
             <TrendArrow trend={trend} />
@@ -70,12 +80,18 @@ export default function CrowdPage() {
               <Clock className="h-4 w-4" aria-hidden />
               <span className="text-sm">{t('crowd.waitTime')}</span>
             </div>
-            <p className="font-display text-3xl text-maroon">
+            <p className="font-display text-3xl font-semibold tabular-nums text-temple-deep">
               ~{snapshot.estimatedWaitMin}
               <span className="ml-1 text-base font-normal text-slate">{t('common.minutes')}</span>
             </p>
           </Card>
         </div>
+
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-soft">
+          <Clock className="h-4 w-4 shrink-0 text-temple-gold-700" aria-hidden />
+          {t('landing.updated')}
+          <time className="font-medium tabular-nums text-temple-deep" dateTime={snapshot.takenAt.toISOString()}>{updated}</time>
+        </p>
 
         {/* Advisory */}
         <div
@@ -93,29 +109,23 @@ export default function CrowdPage() {
           </div>
         </div>
 
-        {/* Layout map */}
-        <section className="space-y-3">
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <h2 className="font-display text-xl text-maroon">{t('crowd.mapTitle')}</h2>
-              <p className="text-sm text-slate">{t('crowd.mapHint')}</p>
-            </div>
-            <Legend />
-          </div>
-          <TempleLayoutMap
-            zones={snapshot.zones}
-            selectedId={selected?.id}
-            onSelect={setSelected}
-            className="aspect-[10/7] w-full"
-          />
+        <section className="space-y-4" aria-labelledby="crowd-layout-heading">
+          <h2 id="crowd-layout-heading" className="font-display text-2xl font-semibold text-temple-deep">{t('crowd.mapTitle')}</h2>
+          <TempleLayoutMap />
         </section>
 
         {/* Zone cards */}
-        <section className="space-y-4">
-          <h2 className="font-display text-xl text-maroon">{t('crowd.zonesTitle')}</h2>
+        <section className="space-y-4" aria-labelledby="crowd-zones-heading">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 id="crowd-zones-heading" className="font-display text-xl font-semibold text-temple-deep">{t('crowd.zonesTitle')}</h2>
+              <p className="mt-1 text-sm text-ink-soft">{t('crowd.mapHint')}</p>
+            </div>
+            <Legend />
+          </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {snapshot.zones.map((zone) => (
-              <ZoneCard key={zone.id} zone={zone} onOpen={() => setSelected(zone)} />
+              <ZoneCard key={zone.id} zone={zone} onOpen={() => setSelectedId(zone.id)} />
             ))}
           </div>
         </section>
@@ -210,7 +220,7 @@ export default function CrowdPage() {
         </section>
       </div>
 
-      <ZoneModal zone={selected} onClose={() => setSelected(null)} />
+      <ZoneModal zone={selected} onClose={closeZone} />
     </>
   );
 }
@@ -219,10 +229,10 @@ export default function CrowdPage() {
 
 function cnAdvisory(isBusy: boolean) {
   return [
-    'flex items-start gap-3 rounded-2xl p-4.5 border transition-colors',
+    'flex items-start gap-3 rounded-xl border px-4 py-3 transition-colors',
     isBusy
-      ? 'bg-[#FDECEA] border-[#F8D4D1] text-[#E22E26]'
-      : 'bg-[#E9F4EE] border-[#CFE7DA] text-[#16834A]',
+      ? 'bg-[#FDECEA] border-[#F8D4D1] text-[#97322c]'
+      : 'bg-[#E9F4EE] border-[#CFE7DA] text-[#20553e]',
   ].join(' ');
 }
 
@@ -230,7 +240,7 @@ function Legend() {
   const { t } = useTranslation();
   const levels = ['low', 'moderate', 'high', 'critical'] as const;
   return (
-    <ul className="hidden flex-wrap items-center gap-3 sm:flex">
+    <ul className="flex flex-wrap items-center gap-3">
       {levels.map((level) => (
         <li key={level} className="flex items-center gap-1.5 text-xs text-slate">
           <span
@@ -255,13 +265,14 @@ function ZoneCard({ zone, onOpen }: { zone: Zone; onOpen: () => void }) {
     <button
       type="button"
       onClick={onOpen}
-      className="card flex flex-col gap-3 p-5 text-left transition-all hover:-translate-y-0.5 hover:shadow-lift"
+      className="card flex min-w-0 flex-col gap-3 p-4 text-start transition-shadow hover:shadow-lift"
     >
       <div className="flex items-start justify-between gap-2">
-        <h3 className="font-display text-base text-maroon">{localised(zone, 'name')}</h3>
+        <h3 className="min-w-0 break-words font-display text-base font-semibold text-temple-deep [text-wrap:wrap]">{localised(zone, 'name')}</h3>
         {zone.isGateControlled && !zone.gateOpen && (
           <Badge tone="crimson">{t('crowd.gateClosed')}</Badge>
         )}
+        <ArrowUpRight className="h-4 w-4 shrink-0 text-temple-gold-700" aria-hidden />
       </div>
 
       <CrowdMeter level={zone.densityLevel} count={zone.currentCount} />
@@ -311,7 +322,7 @@ function ZoneModal({ zone, onClose }: { zone: Zone | null; onClose: () => void }
             label={t('crowd.clearIn')}
             value={`${timeToClearMin(zone)} ${t('common.minutes')}`}
           />
-          <Stat label="Throughput" value={`${zone.throughputPerMin}/min`} />
+          <Stat label={t('crowd.throughput')} value={`${zone.throughputPerMin} / ${t('common.minutes')}`} />
         </dl>
       </div>
     </Modal>

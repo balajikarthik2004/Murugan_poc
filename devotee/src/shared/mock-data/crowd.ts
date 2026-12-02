@@ -28,8 +28,10 @@ const ZONE_SHARE: Record<string, number> = {
   'annadanam-hall': 0.05,
 };
 
-/** Peak simultaneous occupancy of the whole temple on an ordinary day. */
-const BASE_PEAK_POPULATION = 1850;
+/** Demo occupancy on an ordinary day, with festival peaks kept in the hundreds. */
+const BASE_PEAK_POPULATION = 620;
+// Leave room for the per-zone jitter so the displayed total stays below 1,000.
+const MAX_MODEL_POPULATION = 880;
 
 let drift = 0;
 let driftTarget = 0;
@@ -50,7 +52,7 @@ export function totalPopulationAt(date: Date, noise = 0): number {
   const dow = dayOfWeekFactor(date.getDay());
   const festival = crowdMultiplierForDay(date);
   const raw = BASE_PEAK_POPULATION * factor * dow * festival * (1 + noise);
-  return Math.max(0, Math.round(raw));
+  return Math.min(MAX_MODEL_POPULATION, Math.max(0, Math.round(raw)));
 }
 
 /**

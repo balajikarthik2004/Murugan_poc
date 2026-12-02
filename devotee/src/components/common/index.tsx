@@ -39,7 +39,7 @@ export function LanguageSwitcher({
             aria-pressed={language === code}
             onClick={() => setLanguage(code)}
             className={cn(
-              'rounded-full px-2 py-2 text-xs font-bold leading-none sm:px-3.5 sm:text-sm',
+              'rounded-full px-2 py-2 text-xs font-bold leading-[1.35] sm:px-3.5 sm:text-sm',
               language === code ? 'bg-[#073c2b] text-white' : 'text-temple-deep hover:bg-ivory-lo',
             )}
           >

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
-import { Check, Download, Loader2, ShieldCheck } from 'lucide-react';
+import { BookOpen, Check, Download, HandHeart, Landmark, ShieldCheck, Utensils } from 'lucide-react';
 import {
   DONATION_CAUSES,
   DONATION_PRESETS,
@@ -18,7 +18,8 @@ import { submitDonation } from '@/lib/services';
 import { useLocalisedField } from '@/hooks';
 import { useBookingStore } from '@/store/bookingStore';
 import { Badge, Button, Card, CardTitle, Input, ProgressBar } from '@/components/ui';
-import { KolamDivider, PageHeader, PrototypeNote, ToggleRow } from '@/components/common';
+import { KolamDivider, ToggleRow } from '@/components/common';
+import { OfferingHeader } from '@/components/temple/OfferingHeader';
 import { cn } from '@/lib/cn';
 import { dateLocale } from '@/i18n';
 
@@ -28,6 +29,8 @@ interface FormValues {
   email: string;
   panNumber: string;
 }
+
+const CAUSE_ICONS = { construction: Landmark, annadanam: Utensils, education: BookOpen, hundi: HandHeart };
 
 export default function DonatePage() {
   const { t } = useTranslation();
@@ -46,7 +49,28 @@ export default function DonatePage() {
     defaultValues: { donorName: '', phone: '', email: '', panNumber: '' },
   });
 
-  const effectiveAmount = customAmount ? Number(customAmount) : amount;
+  const enteredAmount = customAmount ? Number(customAmount) : amount;
+  const effectiveAmount = Number.isSafeInteger(enteredAmount) && enteredAmount > 0 ? enteredAmount : 0;
+  const activeCause = DONATION_CAUSES.find((item) => item.id === cause);
+
+  function downloadReceipt(donation: Donation) {
+    const details = [
+      t('offering.demoReceipt'),
+      TEMPLE.name,
+      `${t('donate.receiptNo')}: ${donation.receiptNumber}`,
+      `${t('offering.total')}: ${formatINR(donation.amount)}`,
+      `${t('donate.name')}: ${donation.donorName}`,
+      `${t('seva.selectDate')}: ${donation.date.toLocaleDateString(dateLocale)}`,
+      `${t('offering.selectedCause')}: ${activeCause ? localised(activeCause, 'name') : donation.type}`,
+      t('offering.donateComplete'),
+    ];
+    const url = URL.createObjectURL(new Blob([details.join('\n')], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `demo-donation-${donation.receiptNumber}.txt`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 
   async function onSubmit(values: FormValues) {
     if (!effectiveAmount || effectiveAmount < 1) {
@@ -68,6 +92,8 @@ export default function DonatePage() {
       setDonation(result);
       setReceipt(result);
       toast.success(t('donate.success'));
+    } catch {
+      toast.error(t('offering.failed'));
     } finally {
       setProcessing(false);
     }
@@ -76,7 +102,7 @@ export default function DonatePage() {
   if (receipt) {
     return (
       <>
-        <PageHeader title={t('donate.title')} subtitle={t('donate.subtitle')} />
+        <OfferingHeader kind="donate" />
         <div className="container-page max-w-xl py-10">
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
             <Card className="space-y-5">
@@ -85,7 +111,7 @@ export default function DonatePage() {
                   <Check className="h-7 w-7" aria-hidden />
                 </div>
                 <CardTitle className="text-xl">{t('donate.success')}</CardTitle>
-                <p className="mt-1 text-sm text-slate">{t('donate.successBody')}</p>
+                <p className="mt-1 text-sm text-ink-soft">{t('offering.donateComplete')}</p>
               </div>
 
               <Receipt donation={receipt} />
@@ -95,7 +121,7 @@ export default function DonatePage() {
                   variant="outline"
                   fullWidth
                   leftIcon={<Download className="h-4 w-4" />}
-                  onClick={() => toast.info(t('common.prototypeNotice'))}
+                  onClick={() => downloadReceipt(receipt)}
                 >
                   {t('donate.downloadReceipt')}
                 </Button>
@@ -119,16 +145,17 @@ export default function DonatePage() {
 
   return (
     <>
-      <PageHeader title={t('donate.title')} subtitle={t('donate.subtitle')} />
+      <OfferingHeader kind="donate" />
 
-      <div className="container-page grid gap-8 py-8 lg:grid-cols-[1fr_22rem]">
-        <div className="space-y-8">
+      <div className="container-page grid items-start gap-6 py-6 sm:py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+        <div className="min-w-0 space-y-6">
           {/* Causes */}
           <section className="space-y-4">
             <h2 className="font-display text-xl text-maroon">{t('donate.chooseCause')}</h2>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2">
               {DONATION_CAUSES.map((item) => {
                 const active = cause === item.id;
+                const Icon = CAUSE_ICONS[item.id];
                 const pct = item.goal > 0 ? Math.round((item.raised / item.goal) * 100) : 100;
                 return (
                   <button
@@ -137,11 +164,15 @@ export default function DonatePage() {
                     onClick={() => setCause(item.id as DonationType)}
                     aria-pressed={active}
                     className={cn(
-                      'card flex flex-col gap-3 p-5 text-left transition-all hover:-translate-y-0.5 hover:shadow-lift',
-                      active && 'ring-2 ring-temple-gold',
+                      'card flex min-w-0 flex-col gap-3 p-4 text-start transition-shadow hover:shadow-lift [overflow-wrap:anywhere]',
+                      active && 'border-temple-gold-600 bg-temple-gold-100/50 ring-1 ring-temple-gold-600',
                     )}
                   >
-                    <h3 className="font-display text-base font-semibold text-temple-deep">
+                    <div className="flex w-full items-center justify-between">
+                      <span className="grid h-9 w-9 place-items-center rounded-lg bg-temple-gold-100 text-temple-gold-700"><Icon size={18} aria-hidden /></span>
+                      {active && <Check size={18} className="text-temple-deep" aria-hidden />}
+                    </div>
+                    <h3 className="font-display text-base font-semibold text-temple-deep [text-wrap:wrap]">
                       {localised(item, 'name')}
                     </h3>
                     <p className="flex-1 text-sm leading-relaxed text-ink-soft">
@@ -169,7 +200,7 @@ export default function DonatePage() {
           </section>
 
           {/* Amount */}
-          <section className="space-y-4">
+          <section className="card space-y-4 p-4 sm:p-5">
             <h2 className="font-display text-xl text-maroon">{t('donate.chooseAmount')}</h2>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {DONATION_PRESETS.map((preset) => {
@@ -206,9 +237,13 @@ export default function DonatePage() {
         </div>
 
         {/* Donor form */}
-        <aside>
-          <Card className="sticky top-20 space-y-4">
-            <CardTitle>{t('donate.donorDetails')}</CardTitle>
+        <aside className="min-w-0">
+          <Card className="space-y-4 lg:sticky lg:top-24">
+            <h2 className="text-lg font-semibold">{t('donate.donorDetails')}</h2>
+            {activeCause && <div className="rounded-xl border border-line bg-ivory px-3.5 py-3">
+              <p className="text-xs text-ink-soft">{t('offering.selectedCause')}</p>
+              <p className="mt-1 text-sm font-semibold text-temple-deep">{localised(activeCause, 'name')}</p>
+            </div>}
 
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
               <Input
@@ -245,7 +280,7 @@ export default function DonatePage() {
               {want80G && (
                 <Input
                   label={t('donate.pan')}
-                  hint={t('donate.panHint')}
+                  hint={t('offering.samplePan')}
                   required
                   error={form.formState.errors.panNumber?.message}
                   {...form.register('panNumber', {
@@ -286,28 +321,20 @@ export default function DonatePage() {
               </div>
 
               <div className="flex items-baseline justify-between rounded-lg bg-maroon-gradient p-3 text-ivory">
-                <span className="text-sm text-ivory/70">Total</span>
+                <span className="text-sm text-ivory/85">{t('offering.total')}</span>
                 <span className="font-display text-xl text-temple-gold">
                   {formatINR(effectiveAmount || 0)}
                 </span>
               </div>
 
-              <Button type="submit" fullWidth loading={processing}>
-                {processing ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-                    {t('donate.processing')}
-                  </>
-                ) : (
-                  t('donate.proceed')
-                )}
+              <Button type="submit" fullWidth loading={processing} className="h-auto min-h-11 whitespace-normal py-2">
+                {processing ? t('donate.processing') : t('offering.payDemo')}
               </Button>
 
               <p className="flex items-start gap-1.5 text-xs text-slate">
                 <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-temple-green" aria-hidden />
-                {t('donate.taxNote')}
+                {t('offering.sampleTax')}
               </p>
-              <PrototypeNote />
             </form>
           </Card>
         </aside>
@@ -323,6 +350,7 @@ function Receipt({ donation }: { donation: Donation }) {
   return (
     <div className="rounded-xl border border-maroon/15 bg-white p-5">
       <div className="mb-3 text-center">
+        <p className="mb-1 text-xs font-semibold text-temple-gold-700">{t('offering.demoReceipt')}</p>
         <p className="font-display text-base text-maroon">{TEMPLE.name}</p>
         <p className="text-xs text-slate">
           {TEMPLE.address.line2} — {TEMPLE.address.pincode}
@@ -347,7 +375,7 @@ function Receipt({ donation }: { donation: Donation }) {
       </dl>
 
       <div className="mt-4 flex items-baseline justify-between border-t border-maroon/10 pt-3">
-        <span className="text-sm text-slate">Amount</span>
+        <span className="text-sm text-slate">{t('offering.total')}</span>
         <span className="font-display text-2xl text-maroon">{formatINR(donation.amount)}</span>
       </div>
 

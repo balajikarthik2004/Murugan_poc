@@ -107,13 +107,14 @@ export const en = {
     bestTimeSubtitle: 'Quietest open hours, based on the current day pattern',
     parkingTitle: 'Parking availability',
     slotsFree: 'free',
-    mapTitle: 'Temple layout',
-    mapHint: 'Tap a zone for details',
+    mapTitle: 'Temple grounds',
+    mapHint: 'Select a zone to view its demo count and capacity.',
+    layoutCaption: 'Aerial view of Azhagan Murugan Temple and the hill approach.',
+    throughput: 'Throughput',
     gateClosed: 'Entry held',
     advisory: 'Crowd advisory',
-    advisoryHigh:
-      'Heavy crowd right now. If you can, come after 2 PM or use a booked darshan token.',
-    advisoryLow: 'Comfortable crowd right now — a good time to visit.',
+    advisoryHigh: 'The demo estimates show a higher crowd level. Check the predicted quieter times below.',
+    advisoryLow: 'The demo estimates show a lighter crowd.',
   },
 
   darshan: {

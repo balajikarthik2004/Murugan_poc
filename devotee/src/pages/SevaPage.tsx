@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { motion } from 'framer-motion';
@@ -16,7 +16,8 @@ import { bookSeva } from '@/lib/services';
 import { useLocalisedField } from '@/hooks';
 import { useBookingStore } from '@/store/bookingStore';
 import { Badge, Button, Card, CardTitle, Input, Select } from '@/components/ui';
-import { LotusIcon, PageHeader, PrototypeNote } from '@/components/common';
+import { LotusIcon } from '@/components/common';
+import { OfferingHeader } from '@/components/temple/OfferingHeader';
 import { cn } from '@/lib/cn';
 import { dateLocale } from '@/i18n';
 
@@ -39,12 +40,23 @@ export default function SevaPage() {
   const [date, setDate] = useState(() => new Date());
   const [submitting, setSubmitting] = useState(false);
   const [booked, setBooked] = useState<SevaBooking | null>(null);
+  const bookingHeading = useRef<HTMLHeadingElement>(null);
 
   const form = useForm<FormValues>({
     defaultValues: { name: '', phone: '', gothram: '', nakshatram: '', timeSlot: '06:00' },
   });
 
   const dates = Array.from({ length: 10 }, (_, i) => addDays(new Date(), i));
+
+  function selectSeva(seva: SevaDefinition) {
+    setSelected(seva);
+    if (window.matchMedia('(max-width: 1023px)').matches) {
+      requestAnimationFrame(() => {
+        bookingHeading.current?.scrollIntoView({ block: 'start' });
+        bookingHeading.current?.focus({ preventScroll: true });
+      });
+    }
+  }
 
   async function onSubmit(values: FormValues) {
     if (!selected) return;
@@ -61,7 +73,9 @@ export default function SevaPage() {
       });
       setSeva(result);
       setBooked(result);
-      toast.success(t('seva.booked'));
+      toast.success(t('offering.sevaSaved'));
+    } catch {
+      toast.error(t('offering.failed'));
     } finally {
       setSubmitting(false);
     }
@@ -70,7 +84,7 @@ export default function SevaPage() {
   if (booked) {
     return (
       <>
-        <PageHeader title={t('seva.title')} subtitle={t('seva.subtitle')} />
+        <OfferingHeader kind="seva" />
         <div className="container-page max-w-xl py-10">
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
             <Card className="space-y-5 text-center">
@@ -78,11 +92,11 @@ export default function SevaPage() {
                 <Check className="h-7 w-7" aria-hidden />
               </div>
               <div>
-                <CardTitle className="text-xl">{t('seva.booked')}</CardTitle>
-                <p className="mt-1 text-sm text-slate">{t('seva.bookedBody')}</p>
+                <CardTitle className="text-xl">{t('offering.sevaSaved')}</CardTitle>
+                <p className="mt-1 text-sm text-ink-soft">{t('offering.sevaComplete')}</p>
               </div>
               <dl className="grid grid-cols-2 gap-3 text-left">
-                <Field label={t('seva.selectSeva')} value={booked.sevaType} />
+                <Field label={t('seva.selectSeva')} value={selected ? localised(selected, 'name') : booked.sevaType} />
                 <Field label={t('seva.receipt')} value={booked.receiptNumber} mono />
                 <Field
                   label={t('seva.selectDate')}
@@ -93,11 +107,11 @@ export default function SevaPage() {
                 />
                 <Field label={t('seva.selectTime')} value={booked.timeSlot} mono />
                 <Field label={t('darshan.name')} value={booked.devotee.name} />
-                <Field label="Amount" value={formatINR(booked.amount)} mono />
-                <Field
+                <Field label={t('offering.total')} value={formatINR(booked.amount)} mono />
+                {booked.priestAssigned && <Field
                   label={t('seva.priest')}
-                  value={booked.priestAssigned ?? t('seva.priestLater')}
-                />
+                  value={booked.priestAssigned}
+                />}
               </dl>
               <Button
                 fullWidth
@@ -109,7 +123,6 @@ export default function SevaPage() {
               >
                 {t('common.bookNow')}
               </Button>
-              <PrototypeNote />
             </Card>
           </motion.div>
         </div>
@@ -119,39 +132,35 @@ export default function SevaPage() {
 
   return (
     <>
-      <PageHeader title={t('seva.title')} subtitle={t('seva.subtitle')} />
+      <OfferingHeader kind="seva" />
 
-      <div className="container-page grid gap-8 py-8 lg:grid-cols-[1fr_22rem]">
+      <div className="container-page grid items-start gap-6 py-6 sm:py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         {/* Seva grid */}
-        <section className="space-y-4">
+        <section id="seva-options" className="min-w-0 scroll-mt-32 space-y-4">
           <h2 className="font-display text-xl text-maroon">{t('seva.selectSeva')}</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {SEVAS.map((seva, index) => {
+          <div className="grid gap-3 sm:grid-cols-2">
+            {SEVAS.map((seva) => {
               const active = selected?.id === seva.id;
               return (
-                <motion.button
+                <button
                   key={seva.id}
                   type="button"
-                  onClick={() => setSelected(seva)}
+                  onClick={() => selectSeva(seva)}
                   aria-pressed={active}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-50px' }}
-                  transition={{ delay: Math.min(index * 0.04, 0.2) }}
                   className={cn(
-                    'card flex flex-col gap-3 p-5 text-left transition-all hover:-translate-y-0.5 hover:shadow-lift',
-                    active && 'ring-2 ring-temple-gold',
+                    'card flex min-w-0 flex-col gap-3 p-4 text-start transition-shadow hover:shadow-lift [overflow-wrap:anywhere]',
+                    active && 'border-temple-gold-600 bg-temple-gold-100/50 ring-1 ring-temple-gold-600',
                   )}
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="grid h-11 w-11 place-items-center rounded-xl bg-gold-gradient text-maroon-dark">
-                      <LotusIcon className="h-6 w-6" />
+                  <div className="flex w-full flex-wrap items-center justify-between gap-2">
+                    <span className="grid h-9 w-9 place-items-center rounded-lg bg-temple-gold-100 text-temple-gold-700">
+                      {active ? <Check className="h-5 w-5" aria-hidden /> : <LotusIcon className="h-5 w-5" />}
                     </span>
-                    <span className="font-display text-lg text-maroon">
+                    <span className="rounded-full bg-ivory-lo px-2.5 py-1 text-sm font-semibold text-temple-deep">
                       {formatINR(seva.amount)}
                     </span>
                   </div>
-                  <h3 className="font-display text-base text-maroon">{localised(seva, 'name')}</h3>
+                  <h3 className="font-display text-base font-semibold text-temple-deep [text-wrap:wrap]">{localised(seva, 'name')}</h3>
                   <p className="flex-1 text-sm leading-relaxed text-slate">
                     {localised(seva, 'description')}
                   </p>
@@ -165,16 +174,20 @@ export default function SevaPage() {
                       {seva.dailyCapacity} {t('seva.perDay')}
                     </Badge>
                   </div>
-                </motion.button>
+                </button>
               );
             })}
           </div>
         </section>
 
         {/* Booking form */}
-        <aside>
-          <Card className="sticky top-20 space-y-5">
-            <CardTitle>{selected ? localised(selected, 'name') : t('seva.selectSeva')}</CardTitle>
+        <aside className="min-w-0">
+          <Card className="space-y-4 lg:sticky lg:top-24">
+            <h2 ref={bookingHeading} tabIndex={-1} className="scroll-mt-32 text-lg font-semibold">{t('offering.bookingDetails')}</h2>
+            {selected && <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-ivory p-3 text-sm">
+              <span className="font-semibold text-temple-deep">{localised(selected, 'name')}</span>
+              <a href="#seva-options" className="text-temple-deep underline underline-offset-2 lg:hidden">{t('offering.changeSeva')}</a>
+            </div>}
 
             {!selected && (
               <p className="rounded-lg bg-ivory p-4 text-sm text-slate">{t('seva.selectSeva')}</p>
@@ -184,7 +197,7 @@ export default function SevaPage() {
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
                 <div>
                   <p className="mb-2 text-sm font-semibold text-charcoal">{t('seva.selectDate')}</p>
-                  <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+                  <div className="grid grid-cols-5 gap-1.5">
                     {dates.map((d) => {
                       const active = d.toDateString() === date.toDateString();
                       return (
@@ -192,14 +205,16 @@ export default function SevaPage() {
                           key={d.toISOString()}
                           type="button"
                           onClick={() => setDate(d)}
+                          aria-pressed={active}
+                          aria-label={d.toLocaleDateString(dateLocale, { dateStyle: 'full' })}
                           className={cn(
-                            'flex min-w-[3.5rem] flex-col items-center rounded-lg border-2 px-2 py-1.5 transition-colors',
+                            'flex min-h-11 min-w-0 flex-col items-center justify-center rounded-lg border px-0.5 py-1 transition-colors',
                             active
-                              ? 'border-temple-gold bg-temple-gold/10'
+                              ? 'border-temple-gold-600 bg-temple-gold-100'
                               : 'border-maroon/10 hover:border-temple-gold/50',
                           )}
                         >
-                          <span className="text-[0.6rem] uppercase text-slate">
+                          <span className="max-w-full text-center text-[0.65rem] leading-normal text-ink-soft [overflow-wrap:anywhere]">
                             {d.toLocaleDateString(dateLocale, { weekday: 'short' })}
                           </span>
                           <span className="font-display text-base text-maroon">{d.getDate()}</span>
@@ -251,16 +266,15 @@ export default function SevaPage() {
                 </Select>
 
                 <div className="flex items-baseline justify-between rounded-lg bg-ivory p-3">
-                  <span className="text-sm text-slate">Total</span>
+                  <span className="text-sm text-ink-soft">{t('offering.total')}</span>
                   <span className="font-display text-xl text-maroon">
                     {formatINR(selected.amount)}
                   </span>
                 </div>
 
-                <Button type="submit" fullWidth loading={submitting}>
-                  {t('seva.bookSeva')}
+                <Button type="submit" fullWidth loading={submitting} className="h-auto min-h-11 whitespace-normal py-2">
+                  {t('offering.bookDemo')}
                 </Button>
-                <PrototypeNote />
               </form>
             )}
           </Card>

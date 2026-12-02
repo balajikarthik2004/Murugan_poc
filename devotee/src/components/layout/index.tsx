@@ -16,7 +16,7 @@ import { TEMPLE } from '@shared/index';
 import { useLanguage } from '@/hooks';
 import { useDevoteeAuthStore } from '@/store/devoteeAuthStore';
 import { cn } from '@/lib/cn';
-import { KolamDivider, TempleLogo } from '@/components/common';
+import { TempleLogo } from '@/components/common';
 import { TempleRule } from '@/components/temple/TempleHero';
 
 export { Header } from './Header';
@@ -58,7 +58,7 @@ export function MobileNav() {
               end={end}
               className={({ isActive }) =>
                 cn(
-                  'flex flex-col items-center gap-1 py-2 text-[0.625rem] font-semibold transition-all',
+                  'flex min-w-0 flex-col items-center gap-1 px-0.5 py-2 text-[0.625rem] font-semibold transition-all',
                   isActive ? 'text-temple-deep' : 'text-ink-mute',
                 )
               }
@@ -75,7 +75,7 @@ export function MobileNav() {
                   >
                     <Icon className="h-5 w-5" aria-hidden />
                   </span>
-                  {t(key)}
+                  <span className="w-full text-center leading-[1.4] [overflow-wrap:anywhere]">{t(key)}</span>
                 </>
               )}
             </NavLink>
@@ -95,6 +95,7 @@ const FOOTER_LINKS = [
   { to: '/seva', key: 'nav.seva' },
   { to: '/annadanam', key: 'nav.annadanam' },
   { to: '/gallery', key: 'nav.gallery' },
+  { to: '/marriage', key: 'marriage.title' },
 ];
 
 export function Footer() {
@@ -119,7 +120,7 @@ export function Footer() {
             <div>
               <h2 className="mb-1 font-sans text-base font-bold text-temple-gold-300">{t('landing.navigate')}</h2>
               <ul className="text-sm leading-snug">
-                {[...FOOTER_LINKS.slice(0, 4), { to: '/temple', key: 'landing.aboutNav' }].map(({ to, key }) => (
+                {[...FOOTER_LINKS.slice(0, 4), { to: '/marriage', key: 'marriage.title' }, { to: '/temple', key: 'landing.aboutNav' }].map(({ to, key }) => (
                   <li key={to}><Link className="inline-block rounded-sm py-1 hover:underline sm:py-0" to={to}>{t(key)}</Link></li>
                 ))}
               </ul>
@@ -134,6 +135,7 @@ export function Footer() {
           <div className="border-t border-temple-gold/50 pt-2 text-center">
             <p className="font-semibold text-temple-gold-300 lg:text-lg">{t('landing.om')}</p>
             <p className="mt-2 text-xs lg:text-sm">© {t('landing.rights')}</p>
+            <p className="mt-1 text-xs text-ivory/85">Powered by <strong className="font-semibold text-temple-gold-300">GWCDATA.AI</strong></p>
           </div>
         </div>
       </footer>
@@ -141,34 +143,29 @@ export function Footer() {
   }
 
   return (
-    <footer className="relative mt-20 overflow-hidden bg-green-gradient pb-24 text-ivory lg:pb-0">
+    <footer className="relative mt-6 overflow-hidden bg-green-gradient pb-[calc(4.5rem+env(safe-area-inset-bottom))] text-ivory lg:pb-0">
       {/* Kolam lattice, barely visible — the pattern drawn at a threshold. */}
       <div className="kolam-dots pointer-events-none absolute inset-0 opacity-40" aria-hidden />
 
-      <div className="container-wide relative py-14">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <TempleLogo size="md" className="ring-1 ring-temple-gold/40" />
-              <span className="font-display text-base font-semibold text-ivory">{templeName}</span>
+      <div className="container-wide relative py-4 sm:py-5">
+        <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-x-4 gap-y-3 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-x-6">
+          <div className="col-span-2 lg:col-span-1">
+            <div className="flex items-center gap-2.5 [&>picture]:shrink-0">
+              <TempleLogo size="sm" rounded="rounded-full" className="ring-1 ring-temple-gold/40" />
+              <span className="min-w-0 break-words font-display text-sm font-semibold text-ivory">{templeName}</span>
             </div>
-            <p className="text-sm leading-relaxed text-ivory/65">
-              {TEMPLE.address.line1}, {TEMPLE.address.line2} — {TEMPLE.address.pincode},{' '}
-              {TEMPLE.address.state}
-            </p>
-            <KolamDivider className="h-4 w-24 text-temple-gold/70" />
           </div>
 
           <div>
-            <h2 className="mb-4 text-2xs font-bold uppercase tracking-[0.16em] text-temple-gold-300">
+            <h2 className="mb-1.5 text-xs font-bold text-temple-gold-300">
               {t('footer.quickLinks')}
             </h2>
-            <ul className="space-y-2">
+            <ul className="flex flex-wrap gap-x-2.5 gap-y-1 text-sm sm:grid sm:grid-cols-2 sm:gap-x-2">
               {FOOTER_LINKS.map((link) => (
                 <li key={link.to}>
                   <Link
                     to={link.to}
-                    className="text-sm text-ivory/70 transition-colors hover:text-temple-gold-300"
+                    className="inline-block break-words text-sm text-ivory/80 transition-colors hover:text-temple-gold-300"
                   >
                     {t(link.key)}
                   </Link>
@@ -178,44 +175,38 @@ export function Footer() {
           </div>
 
           <div>
-            <h2 className="mb-4 text-2xs font-bold uppercase tracking-[0.16em] text-temple-gold-300">
+            <h2 className="mb-1.5 text-xs font-bold text-temple-gold-300">
               {t('footer.timings')}
             </h2>
-            <dl className="space-y-2.5 text-sm text-ivory/75">
+            <dl className="space-y-1 text-xs leading-relaxed text-ivory/80">
               <div>
-                <dt className="text-2xs uppercase tracking-wider text-ivory/45">{t('home.morningDarshan')}</dt>
-                <dd>
+                <dt className="inline">{t('home.morningDarshan')} </dt>
+                <dd className="inline-block">
                   {TEMPLE.timings.morning.open} – {TEMPLE.timings.morning.close}
                 </dd>
               </div>
               <div>
-                <dt className="text-2xs uppercase tracking-wider text-ivory/45">{t('home.eveningDarshan')}</dt>
-                <dd>
+                <dt className="inline">{t('home.eveningDarshan')} </dt>
+                <dd className="inline-block">
                   {TEMPLE.timings.evening.open} – {TEMPLE.timings.evening.close}
                 </dd>
               </div>
               <div>
-                <dt className="text-2xs uppercase tracking-wider text-ivory/45">{t('home.deeparadhanaiAt')}</dt>
-                <dd>{TEMPLE.timings.deeparadhanai}</dd>
+                <dt className="inline">{t('home.deeparadhanaiAt')} </dt>
+                <dd className="inline-block">{TEMPLE.timings.deeparadhanai}</dd>
               </div>
             </dl>
           </div>
 
-          <div>
-            <h2 className="mb-4 text-2xs font-bold uppercase tracking-[0.16em] text-temple-gold-300">
+          <div className="col-span-2 lg:col-span-1">
+            <h2 className="mb-1.5 text-xs font-bold text-temple-gold-300">
               {t('footer.contactUs')}
             </h2>
-            <ul className="space-y-3 text-sm text-ivory/75">
+            <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-ivory/80 lg:flex-col">
               <li className="flex items-start gap-2">
                 <Phone className="mt-0.5 h-4 w-4 shrink-0 text-temple-gold" aria-hidden />
                 <a href={`tel:${TEMPLE.phone.replace(/\s/g, '')}`} className="transition-colors hover:text-temple-gold-300">
                   {TEMPLE.phone}
-                </a>
-              </li>
-              <li className="flex items-start gap-2">
-                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-temple-gold" aria-hidden />
-                <a href={`mailto:${TEMPLE.email}`} className="transition-colors hover:text-temple-gold-300">
-                  {TEMPLE.email}
                 </a>
               </li>
               <li className="flex items-start gap-2">
@@ -224,17 +215,21 @@ export function Footer() {
                   {t('contact.directionsTitle')}
                 </Link>
               </li>
+              <li className="flex items-start gap-2">
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-temple-gold" aria-hidden />
+                <a href={`mailto:${TEMPLE.email}`} className="min-w-0 break-words transition-colors hover:text-temple-gold-300">
+                  {TEMPLE.email}
+                </a>
+              </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center gap-3 border-t border-ivory/10 pt-8 text-center">
-          <div className="rule-fade w-40" aria-hidden />
-          <p className="font-tamil text-base text-temple-gold-300">{t('footer.om')}</p>
-          <p className="text-xs text-ivory/55">
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 border-t border-ivory/20 pt-3 text-center text-xs text-ivory/75 sm:justify-between">
+          <p>
             © {new Date().getFullYear()} {t('footer.rights')}
           </p>
-          <p className="text-2xs text-ivory/35">{t('footer.builtNote')}</p>
+          <p>Powered by <strong className="font-semibold text-temple-gold-300">GWCDATA.AI</strong></p>
         </div>
       </div>
     </footer>
