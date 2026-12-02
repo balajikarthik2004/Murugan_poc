@@ -1,0 +1,47 @@
+export const aboutTemple = {
+  en: {
+    history: [
+      ['The hill site', 'The temple committee began preparing the hillside on Bagalur Road, opposite the municipal offices.'],
+      ['Construction begins', 'Work began on the Murugan temple and its hilltop complex.'],
+      ['Murugan statue consecrated', 'The 92-foot statue of Lord Murugan was consecrated on the hilltop.'],
+      ['Maha Kumbhabhishekam', 'The temple marked its consecration with the Maha Kumbhabhishekam.'],
+    ],
+    architecture: 'From the colourful gopuram to the hill steps and shrine buildings, the temple’s layout follows the slope of the hill. The aerial view shows how the approach connects the different levels.',
+    height: 'Statue height',
+    feet: 'ft',
+    location: 'Location',
+    hilltop: 'Bagalur Road, Hosur',
+    bagalurArea: 'Bagalur Road, Brindavan Nagar',
+    kilometre: 'km',
+  },
+  ta: {
+    history: [
+      ['மலைத்தளம்', 'பாகலூர் சாலையில் மாநகராட்சி அலுவலகத்துக்கு எதிரே உள்ள மலைத்தளத்தைக் கோயில் குழு தயார் செய்யத் தொடங்கியது.'],
+      ['கட்டுமானப் பணிகள் தொடங்கின', 'முருகன் கோயிலுக்கும் மலைமேல் உள்ள கோயில் வளாகத்துக்கும் கட்டுமானப் பணிகள் தொடங்கின.'],
+      ['முருகப்பெருமான் சிலை பிரதிஷ்டை', 'மலையுச்சியில் 92 அடி உயரமுள்ள முருகப்பெருமான் சிலை பிரதிஷ்டை செய்யப்பட்டது.'],
+      ['மகா கும்பாபிஷேகம்', 'கோயிலின் பிரதிஷ்டையை ஒட்டி மகா கும்பாபிஷேகம் நடைபெற்றது.'],
+    ],
+    architecture: 'வண்ணக் கோபுரம், மலைப்படிகள், சன்னதிகள் ஆகியவை மலையின் சரிவுக்கு ஏற்றவாறு அமைந்துள்ளன. வளாகத்தின் வெவ்வேறு நிலைகளை மலைப்பாதை எவ்வாறு இணைக்கிறது என்பதை மேலிருந்து எடுத்த காட்சியில் காணலாம்.',
+    height: 'சிலையின் உயரம்',
+    feet: 'அடி',
+    location: 'அமைவிடம்',
+    hilltop: 'பாகலூர் சாலை, ஓசூர்',
+    bagalurArea: 'பாகலூர் சாலை, பிருந்தாவன் நகர்',
+    kilometre: 'கி.மீ.',
+  },
+  hi: {
+    history: [
+      ['पहाड़ी स्थल', 'मंदिर समिति ने बागलूर रोड पर नगर निगम कार्यालय के सामने पहाड़ी स्थल तैयार करना शुरू किया।'],
+      ['निर्माण शुरू हुआ', 'मुरुगन मंदिर और उसके पहाड़ी परिसर का निर्माण शुरू हुआ।'],
+      ['मुरुगन प्रतिमा की प्रतिष्ठा', 'पहाड़ी की चोटी पर भगवान मुरुगन की 92 फुट की प्रतिमा प्रतिष्ठित की गई।'],
+      ['महा कुंभाभिषेक', 'मंदिर की प्रतिष्ठा के अवसर पर महा कुंभाभिषेक हुआ।'],
+    ],
+    architecture: 'रंगीन गोपुरम, पहाड़ी सीढ़ियाँ और देवस्थान ढलान के अनुरूप बने हैं। ऊपर से देखने पर रास्ता परिसर के अलग-अलग स्तरों को जोड़ता दिखाई देता है।',
+    height: 'प्रतिमा की ऊँचाई',
+    feet: 'फुट',
+    location: 'स्थान',
+    hilltop: 'बागलूर रोड, होसुर',
+    bagalurArea: 'बागलूर रोड, वृंदावन नगर',
+    kilometre: 'किमी',
+  },
+};

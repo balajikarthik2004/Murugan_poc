@@ -1,260 +1,168 @@
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { motion } from 'framer-motion';
-import { Clock, Compass, Play, Shirt, Sparkles } from 'lucide-react';
-import { toast } from 'sonner';
-import {
-  DEITIES,
-  DRESS_CODE,
-  NEARBY_TEMPLES,
-  TEMPLE,
-  TEMPLE_RULES,
-} from '@shared/index';
-import { useLanguage, useLocalisedField } from '@/hooks';
-import { Badge, Button, Card, CardTitle } from '@/components/ui';
-import {
-  GopuramIcon,
-  KolamDivider,
-  PageHeader,
-  SectionTitle,
-  VelIcon,
-} from '@/components/common';
+import { ArrowUpRight, Clock, Compass, MapPin, Play, Shirt } from 'lucide-react';
+import { DEITIES, DRESS_CODE, NEARBY_TEMPLES, TEMPLE, TEMPLE_RULES } from '@shared/index';
+import { useDateFormat, useLanguage, useLocalisedField } from '@/hooks';
+import { Badge, ButtonLink, Card } from '@/components/ui';
+import { VelIcon } from '@/components/common';
+import { TEMPLE_ASSETS } from '@/components/temple/TempleHero';
+import { aboutTemple } from '@/i18n/aboutTemple';
 
-const TIMELINE = [
-  {
-    year: '2022',
-    title: 'Hill site consecrated for the project',
-    body: 'The temple committee secured the hillside on Bagalur Road, opposite the new Municipality, and began levelling work.',
-  },
-  {
-    year: '2023',
-    title: 'Construction begins',
-    body: 'A ₹4 crore build commenced — the first Murugan temple raised on a hill in Hosur, joining the Shivan and Venkateshwara hill temples.',
-  },
-  {
-    year: '8 June 2025',
-    title: '92-foot statue consecrated',
-    body: 'The 92-foot Lord Muruga was consecrated on the summit and drew attention as one of the tallest Murugan statues anywhere.',
-  },
-  {
-    year: '3 November 2025',
-    title: 'Maha Kumbhabhishekam',
-    body: 'Thousands of devotees from Hosur and the surrounding districts attended the Maha Kumbhabhishekam.',
-  },
-  {
-    year: 'Today',
-    title: 'A living hill shrine',
-    body: 'Daily poojas, annadanam for every visitor, and a festival calendar anchored on Sashti, Thaipusam and Karthikai Deepam.',
-  },
-];
+const MILESTONES = ['2022', '2023', TEMPLE.statueConsecration, TEMPLE.kumbhabhishekam];
 
 export default function TemplePage() {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const localised = useLocalisedField();
+  const { date, locale } = useDateFormat();
+  const copy = aboutTemple[language];
+  const number = new Intl.NumberFormat(locale);
+  const timingRows = [
+    [t('home.morningDarshan'), `${TEMPLE.timings.morning.open} – ${TEMPLE.timings.morning.close}`],
+    [t('home.eveningDarshan'), `${TEMPLE.timings.evening.open} – ${TEMPLE.timings.evening.close}`],
+    [t('home.abhishekamAt'), TEMPLE.timings.abhishekam],
+    [t('home.deeparadhanaiAt'), TEMPLE.timings.deeparadhanai],
+  ];
 
   return (
-    <>
-      <PageHeader title={t('temple.title')} subtitle={t('temple.subtitle')} />
-
-      <div className="container-page space-y-14 py-10">
-        {/* Virtual tour */}
-        <section className="overflow-hidden rounded-xl bg-maroon-gradient">
-          <div className="grid items-center gap-6 p-8 lg:grid-cols-2">
-            <div className="space-y-4 text-ivory">
-              <Badge tone="gold">{t('temple.tourTitle')}</Badge>
-              <h2 className="font-display text-2xl sm:text-3xl">{t('temple.tourTitle')}</h2>
-              <p className="text-sm text-ivory/75">{t('temple.tourBody')}</p>
-              <Button
-                leftIcon={<Play className="h-4 w-4" />}
-                onClick={() => toast.info(t('temple.tourComingSoon'))}
-              >
-                {t('temple.tourCta')}
-              </Button>
-            </div>
-            <div className="relative grid aspect-video place-items-center rounded-xl bg-maroon-dark/60 ring-1 ring-temple-gold/20">
-              <GopuramIcon className="h-20 w-20 text-temple-gold/40" />
-              <span className="absolute bottom-3 text-xs text-ivory/50">
-                {t('temple.tourComingSoon')}
-              </span>
+    <div className="[overflow-wrap:anywhere] [&_h1]:leading-[1.35] [&_h1]:[text-wrap:wrap] [&_h2]:leading-[1.4] [&_h2]:[text-wrap:wrap] [&_h3]:leading-[1.45] [&_h3]:[text-wrap:wrap] [&_p]:leading-relaxed">
+      <section className="border-b border-temple-gold/35 bg-green-gradient text-ivory">
+        <div className="container-page grid min-w-0 items-center gap-5 py-6 sm:py-8 lg:grid-cols-2 lg:gap-8">
+          <div className="min-w-0 space-y-3">
+            <p className="text-sm font-semibold text-temple-gold-300">{localised(TEMPLE, 'name')}</p>
+            <h1 className="text-3xl font-bold text-ivory sm:text-4xl">{t('temple.title')}</h1>
+            <p className="text-sm text-ivory/85 sm:text-base">{t('landing.aboutText')}</p>
+            <div className="flex flex-wrap gap-2 pt-2">
+              <a href="#temple-film" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-ivory/50 px-3 py-2 text-sm font-semibold text-ivory hover:bg-ivory/10">
+                <Play className="h-4 w-4 shrink-0" aria-hidden />{t('landing.watch')}
+              </a>
+              <ButtonLink to="/contact" variant="secondary" className="h-auto min-h-11 py-2" leftIcon={<MapPin className="h-4 w-4 shrink-0" aria-hidden />}>
+                {t('landing.directions')}
+              </ButtonLink>
             </div>
           </div>
-        </section>
+          <div className="overflow-hidden rounded-2xl border border-temple-gold/35">
+            <img src={`${TEMPLE_ASSETS}about-temple-aerial.jpg`} alt={t('landing.aboutAlt')} className="aspect-[1.7] w-full object-cover object-[center_42%]" fetchPriority="high" />
+          </div>
+        </div>
+      </section>
 
-        {/* History */}
-        <section className="space-y-8">
-          <SectionTitle title={t('temple.historyTitle')} />
-          <ol className="relative mx-auto max-w-3xl space-y-8 border-l-2 border-temple-gold/30 pl-6">
-            {TIMELINE.map((item, index) => (
-              <motion.li
-                key={item.year}
-                initial={{ opacity: 0, x: -16 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{ delay: Math.min(index * 0.08, 0.3) }}
-                className="relative"
-              >
-                <span className="absolute -left-[1.9rem] top-1 grid h-5 w-5 place-items-center rounded-full bg-gold-gradient">
-                  <span className="h-1.5 w-1.5 rounded-full bg-maroon-dark" />
-                </span>
-                <p className="font-mono text-xs font-bold uppercase tracking-wider text-temple-saffron">
-                  {item.year}
+      <div className="container-page space-y-10 py-7 sm:space-y-12 sm:py-9">
+        <section className="space-y-4" aria-labelledby="temple-history">
+          <h2 className="text-2xl font-semibold" id="temple-history">{t('temple.historyTitle')}</h2>
+          <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {MILESTONES.map((milestone, index) => (
+              <li key={index} className="min-w-0 rounded-xl border border-line border-t-2 border-t-temple-gold bg-ivory-hi p-4">
+                <p className="text-xs font-bold text-temple-gold-700">
+                  {typeof milestone === 'string' ? milestone : date(milestone, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' })}
                 </p>
-                <h3 className="font-display text-lg text-maroon">{item.title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-slate">{item.body}</p>
-              </motion.li>
+                <h3 className="mt-1.5 text-base font-semibold">{copy.history[index][0]}</h3>
+                <p className="mt-1 text-sm text-ink-soft">{copy.history[index][1]}</p>
+              </li>
             ))}
           </ol>
         </section>
 
-        {/* Deities */}
-        <section className="space-y-8">
-          <SectionTitle title={t('temple.deitiesTitle')} />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {DEITIES.map((deity, index) => (
-              <motion.article
-                key={deity.id}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-50px' }}
-                transition={{ delay: Math.min(index * 0.05, 0.25) }}
-                className="card flex flex-col gap-3 p-5"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-gold-gradient text-maroon-dark">
-                    <VelIcon className="h-6 w-6" />
+        <section id="temple-film" className="grid scroll-mt-32 items-center gap-5 rounded-2xl border border-line bg-ivory-hi p-4 sm:p-6 lg:grid-cols-2 lg:gap-7" aria-labelledby="temple-architecture">
+          <div className="min-w-0 space-y-3">
+            <h2 id="temple-architecture" className="text-2xl font-semibold">{t('temple.architectureTitle')}</h2>
+            <p className="text-sm text-ink-soft">{copy.architecture}</p>
+            <dl className="grid grid-cols-2 gap-2">
+              <Fact label={copy.height} value={`${number.format(TEMPLE.statueHeightFt)} ${copy.feet}`} />
+              <Fact label={copy.location} value={copy.hilltop} />
+            </dl>
+          </div>
+          <figure className="min-w-0">
+            <video className="aspect-video w-full rounded-xl bg-temple-deep object-cover" controls playsInline preload="none"
+              aria-label={t('landing.watch')} poster={`${TEMPLE_ASSETS}visit-complex.jpg`}>
+              <source src={`${TEMPLE_ASSETS}temple-video.mp4`} type="video/mp4" />
+              <a href={`${TEMPLE_ASSETS}temple-video.mp4`}>{t('landing.videoFallback')}</a>
+            </video>
+            <figcaption className="mt-2 text-sm text-ink-soft">{t('landing.watch')}</figcaption>
+          </figure>
+        </section>
+
+        <section className="space-y-4" aria-labelledby="temple-deities">
+          <h2 id="temple-deities" className="text-2xl font-semibold">{t('temple.deitiesTitle')}</h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {DEITIES.map((deity) => (
+              <Card key={deity.id} className="min-w-0 space-y-2 p-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-temple-gold-100 text-temple-gold-700">
+                    <VelIcon className="h-5 w-5" />
                   </span>
-                  {deity.isPrimary && <Badge tone="crimson">{t('temple.primaryDeity')}</Badge>}
+                  {deity.isPrimary && <Badge tone="gold" className="whitespace-normal leading-relaxed">{t('temple.primaryDeity')}</Badge>}
                 </div>
                 <div>
-                  <h3 className="font-display text-lg text-maroon">{localised(deity, 'name')}</h3>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-temple-saffron">
-                    {localised(deity, 'role')}
-                  </p>
+                  <h3 className="text-base font-semibold">{localised(deity, 'name')}</h3>
+                  {!deity.isPrimary && <p className="text-xs font-medium text-temple-gold-700">{localised(deity, 'role')}</p>}
                 </div>
-                <p className="text-sm leading-relaxed text-slate">
-                  {localised(deity, 'description')}
-                </p>
-              </motion.article>
+                <p className="text-sm text-ink-soft">{localised(deity, 'description')}</p>
+              </Card>
             ))}
           </div>
         </section>
 
-        {/* Architecture */}
-        <section className="grid items-center gap-8 lg:grid-cols-2">
-          <div className="space-y-4">
-            <SectionTitle title={t('temple.architectureTitle')} align="left" />
-            <p className="leading-relaxed text-slate">
-              The complex follows traditional Tamil temple grammar adapted to a hillside: a
-              gopuram-marked entry at the base, a stepped ascent, a prakaram ringed with parivara
-              sannadhis, and the moolasthanam at the summit beneath the 92-foot statue. Modern
-              amenities — wide stairways with handrails, restrooms, spacious parking and a
-              dedicated annadanam hall — are built into the plan rather than added later.
-            </p>
-            <dl className="grid grid-cols-2 gap-3">
-              <Spec label="Statue height" value={`${TEMPLE.statueHeightFt} ft`} />
-              <Spec label="Sannadhis" value="9" />
-              <Spec label="Investment" value="₹4 Cr" />
-              <Spec label="Elevation" value="Hilltop" />
-            </dl>
+        <section className="space-y-4" aria-labelledby="temple-visit-info">
+          <h2 id="temple-visit-info" className="text-2xl font-semibold">{t('landing.essentials')}</h2>
+          <div className="grid gap-3 lg:grid-cols-3">
+            <Card className="min-w-0 space-y-3 p-4">
+              <h3 className="flex items-start gap-2 text-base font-semibold"><Clock className="mt-0.5 h-5 w-5 shrink-0 text-temple-gold-700" aria-hidden />{t('temple.timingsTitle')}</h3>
+              <dl className="divide-y divide-line">
+                {timingRows.map(([label, value]) => (
+                  <div key={label} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-2 text-sm">
+                    <dt className="min-w-0 leading-relaxed text-ink-soft">{label}</dt>
+                    <dd className="shrink-0 whitespace-nowrap font-semibold tabular-nums text-temple-deep">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <Link to="/contact" className="inline-flex items-start gap-1.5 text-sm font-medium text-temple-deep underline underline-offset-2">
+                {t('landing.confirm')}<ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+              </Link>
+            </Card>
+            {[
+              { title: t('temple.dressCodeTitle'), rules: DRESS_CODE, Icon: Shirt },
+              { title: t('temple.rulesTitle'), rules: TEMPLE_RULES, Icon: Compass },
+            ].map(({ title, rules, Icon }) => (
+              <Card key={title} className="min-w-0 space-y-3 p-4">
+                <h3 className="flex items-start gap-2 text-base font-semibold"><Icon className="mt-0.5 h-5 w-5 shrink-0 text-temple-gold-700" aria-hidden />{title}</h3>
+                <ul className="space-y-2.5">
+                  {rules.map((rule) => (
+                    <li key={rule.en} lang={language === 'ta' ? 'ta' : 'en'} className="flex items-start gap-2 text-sm leading-relaxed text-ink-soft">
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-temple-gold" aria-hidden />
+                      <span className="min-w-0">{language === 'ta' ? rule.ta : rule.en}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            ))}
           </div>
-          <Card className="bg-ivory">
-            <div className="grid aspect-square place-items-center">
-              <GopuramIcon className="h-40 w-40 text-temple-gold/50" />
-            </div>
-            <KolamDivider className="mt-2 h-4 w-full text-temple-gold/40" />
-          </Card>
         </section>
 
-        {/* Timings, dress code, rules */}
-        <section className="grid gap-5 lg:grid-cols-3">
-          <Card className="space-y-4">
-            <div className="flex items-center gap-2">
-              <Clock className="h-5 w-5 text-temple-gold" aria-hidden />
-              <CardTitle>{t('temple.timingsTitle')}</CardTitle>
-            </div>
-            <dl className="divide-y divide-maroon/10">
-              <TimingRow
-                label={t('home.morningDarshan')}
-                value={`${TEMPLE.timings.morning.open} – ${TEMPLE.timings.morning.close}`}
-              />
-              <TimingRow
-                label={t('home.eveningDarshan')}
-                value={`${TEMPLE.timings.evening.open} – ${TEMPLE.timings.evening.close}`}
-              />
-              <TimingRow label={t('home.abhishekamAt')} value={TEMPLE.timings.abhishekam} />
-              <TimingRow label={t('home.deeparadhanaiAt')} value={TEMPLE.timings.deeparadhanai} />
-            </dl>
-          </Card>
-
-          <Card className="space-y-4">
-            <div className="flex items-center gap-2">
-              <Shirt className="h-5 w-5 text-temple-gold" aria-hidden />
-              <CardTitle>{t('temple.dressCodeTitle')}</CardTitle>
-            </div>
-            <ul className="space-y-2.5">
-              {DRESS_CODE.map((rule) => (
-                <li key={rule.en} className="flex gap-2 text-sm text-slate">
-                  <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-temple-saffron" aria-hidden />
-                  {language === 'ta' ? rule.ta : rule.en}
-                </li>
-              ))}
-            </ul>
-          </Card>
-
-          <Card className="space-y-4">
-            <div className="flex items-center gap-2">
-              <Compass className="h-5 w-5 text-temple-gold" aria-hidden />
-              <CardTitle>{t('temple.rulesTitle')}</CardTitle>
-            </div>
-            <ul className="space-y-2.5">
-              {TEMPLE_RULES.map((rule) => (
-                <li key={rule.en} className="flex gap-2 text-sm text-slate">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-temple-gold" aria-hidden />
-                  {language === 'ta' ? rule.ta : rule.en}
-                </li>
-              ))}
-            </ul>
-          </Card>
-        </section>
-
-        {/* Nearby */}
-        <section className="space-y-5">
-          <SectionTitle title={t('temple.nearbyTitle')} />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <section className="space-y-4" aria-labelledby="temple-nearby">
+          <h2 id="temple-nearby" className="text-2xl font-semibold">{t('temple.nearbyTitle')}</h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {NEARBY_TEMPLES.map((item) => (
-              <Card key={item.name} className="flex items-center justify-between gap-3 bg-ivory">
-                <div>
-                  <p className="font-display text-base text-maroon">
-                    {localised(item, 'name')}
-                  </p>
-                  <p className="text-xs text-slate">{item.area}</p>
+              <Card key={item.name} className="flex min-w-0 flex-wrap items-start justify-between gap-2 p-4">
+                <div className="min-w-0">
+                  <h3 className="text-base font-semibold">{localised(item, 'name')}</h3>
+                  <p className="mt-1 text-xs text-ink-soft">{item.area === 'Hosur' ? t('landing.city') : copy.bagalurArea}</p>
                 </div>
-                <Badge tone="neutral" className="shrink-0 font-mono">
-                  {item.distanceKm} km
-                </Badge>
+                <Badge tone="neutral" className="shrink-0">{number.format(item.distanceKm)} {copy.kilometre}</Badge>
               </Card>
             ))}
           </div>
         </section>
       </div>
-    </>
-  );
-}
-
-function Spec({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-lg border border-maroon/10 bg-ivory p-3">
-      <dt className="text-xs text-slate">{label}</dt>
-      <dd className="font-display text-base text-maroon">{value}</dd>
     </div>
   );
 }
 
-function TimingRow({ label, value }: { label: string; value: string }) {
+function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between py-2.5">
-      <dt className="text-sm text-slate">{label}</dt>
-      <dd className="font-mono text-sm font-semibold text-maroon">{value}</dd>
+    <div className="min-w-0 rounded-lg bg-ivory-lo p-3">
+      <dt className="text-xs leading-relaxed text-ink-soft">{label}</dt>
+      <dd className="mt-1 text-sm font-semibold leading-relaxed text-temple-deep">{value}</dd>
     </div>
   );
 }
