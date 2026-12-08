@@ -21,7 +21,9 @@ export const TEMPLE = {
     pincode: '635109',
     country: 'India',
   },
-  coordinates: { lat: 12.724, lng: 77.825 },
+  coordinates: { lat: 12.757917, lng: 77.8411693 },
+  mapsUrl:
+    'https://www.google.com/maps/search/azhagan+murugar+Azhagan+Malai+Murugan+Temple+Hosur/@12.757917,77.8411693,87126m/data=!3m1!1e3?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D',
   phone: '+91 97890 45678',
   altPhone: '+91 94430 12345',
   email: 'info@azhaganmurugan.org',

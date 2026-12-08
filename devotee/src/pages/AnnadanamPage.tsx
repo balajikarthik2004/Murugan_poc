@@ -58,7 +58,7 @@ export default function AnnadanamPage() {
                   <Users className="h-3 w-3" aria-hidden />
                   {t('annadanam.volunteers')}
                 </dt>
-                <dd className="font-mono text-sm font-semibold text-maroon">{today.volunteers}</dd>
+                <dd className="num text-sm font-semibold text-maroon">{today.volunteers}</dd>
               </div>
             </dl>
 
@@ -133,7 +133,7 @@ export default function AnnadanamPage() {
                         {day.date.toLocaleDateString(dateLocale, { weekday: 'short' })}
                       </span>
                     </td>
-                    <td className="px-4 py-3 font-mono text-maroon">
+                    <td className="px-4 py-3 num text-maroon">
                       {formatNumber(day.plannedMeals)}
                     </td>
                     <td className="hidden px-4 py-3 text-slate sm:table-cell">

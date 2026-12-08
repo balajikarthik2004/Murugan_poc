@@ -94,12 +94,24 @@ export default {
         sand: '#E6DFD1',
       },
 
+      /**
+       * Two families carry the site, and a third is kept for machine strings.
+       *
+       *   Lora      display — warm, calligraphic, holds up from 14px to 80px
+       *   Inter     everything else, including every figure the devotee reads
+       *   JetBrains only identifiers: token numbers, receipts, order refs
+       *
+       * Figures used to be set in the display serif or in the monospace, which
+       * is what made amounts sit badly beside their labels. They are Inter now,
+       * with tabular lining numerals, so columns of money line up.
+       */
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        display: ['"Playfair Display"', 'Georgia', 'serif'],
-        serif: ['"Playfair Display"', 'serif'],
+        display: ['Lora', 'Georgia', 'serif'],
+        serif: ['Lora', 'Georgia', 'serif'],
         tamil: ['"Noto Sans Tamil"', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+        num: ['Inter', 'system-ui', 'sans-serif'],
       },
 
       fontSize: {

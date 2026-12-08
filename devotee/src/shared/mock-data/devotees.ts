@@ -235,7 +235,7 @@ export const DEMO_DEVOTEES: Array<DevoteeProfile & { demoNote: string }> = (() =
   };
 
   return [
-    make(1, 'Lakshmi Narayanan', '98430 11204', 'lakshmi@example.com', 'kavadi', 8,
+    make(1, 'Santhosh Kumar', '98430 11204', 'santhosh@example.com', 'kavadi', 8,
       'Kavadi Patron · full history'),
     make(2, 'Meenakshi Sundaram', '94870 55311', 'meenakshi@example.com', 'bhakta', 11,
       'Bhakta · renewal due soon'),

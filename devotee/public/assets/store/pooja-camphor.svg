@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="100%" stop-color="#EFE8D8"/>
+    </radialGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9E6319"/>
+      <stop offset="35%" stop-color="#F7DA84"/>
+      <stop offset="70%" stop-color="#C48437"/>
+      <stop offset="100%" stop-color="#875210"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0B2F25" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0B2F25" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <ellipse cx="200" cy="238" rx="124" ry="18" fill="url(#shadow)"/>
+  <!-- Engraved Brass Plate -->
+  <ellipse cx="200" cy="202" rx="122" ry="36" fill="url(#brass)"/>
+  <ellipse cx="200" cy="198" rx="108" ry="29" fill="#F6D884" stroke="#B37622" stroke-width="1.5"/>
+  <!-- Camphor Cubes -->
+  <rect x="122" y="152" width="32" height="28" rx="5" fill="#FFFFFF" stroke="#E5E0D5" stroke-width="1.5"/>
+  <rect x="150" y="162" width="32" height="28" rx="5" fill="#F9F8F5" stroke="#E5E0D5" stroke-width="1.5"/>
+  <rect x="136" y="130" width="30" height="26" rx="5" fill="#FFFFFF" stroke="#E5E0D5" stroke-width="1.5"/>
+  <!-- Cotton Wicks -->
+  <path d="M214 190 Q232 150 248 188" fill="none" stroke="#FFFDF8" stroke-width="8" stroke-linecap="round"/>
+  <path d="M236 196 Q256 154 272 192" fill="none" stroke="#FAF6EB" stroke-width="8" stroke-linecap="round"/>
+  <path d="M226 198 Q244 160 262 196" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+  <!-- Lit Tiny Diya Accent -->
+  <ellipse cx="200" cy="176" rx="18" ry="8" fill="#B37622"/>
+  <path d="M200 144 C208 156 206 168 200 172 C194 168 192 156 200 144 Z" fill="#F59E0B"/>
+  <path d="M200 153 C204 160 203 168 200 170 C197 168 196 160 200 153 Z" fill="#FEF08A"/>
+</svg>

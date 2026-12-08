@@ -6,3 +6,4 @@ export * from './donations';
 export * from './parking';
 export * from './operations';
 export * from './devotees';
+export * from './store';

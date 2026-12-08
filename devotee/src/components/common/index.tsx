@@ -30,7 +30,14 @@ export function LanguageSwitcher({
 
   if (inline && language !== 'hi') {
     return (
-      <div role="group" aria-label={t('a11y.language')} className="flex items-center gap-0.5 rounded-full border border-temple-gold/35 bg-ivory-hi p-0.5">
+      <div
+        role="group"
+        aria-label={t('a11y.language')}
+        className={cn(
+          'inline-flex items-center gap-0.5 rounded-full border border-[#E6DCCB] bg-[#FBF6EE] p-0.5 shadow-2xs',
+          className,
+        )}
+      >
         {LANGUAGES.filter(({ code }) => code !== 'hi').map(({ code, nativeLabel }) => (
           <button
             key={code}
@@ -39,11 +46,13 @@ export function LanguageSwitcher({
             aria-pressed={language === code}
             onClick={() => setLanguage(code)}
             className={cn(
-              'rounded-full px-2 py-2 text-xs font-bold leading-[1.35] sm:px-3.5 sm:text-sm',
-              language === code ? 'bg-[#073c2b] text-white' : 'text-temple-deep hover:bg-ivory-lo',
+              'rounded-full px-3 py-1 text-xs font-bold leading-[1.3] transition-colors',
+              language === code
+                ? 'bg-[#042A20] text-[#FFF9EE]'
+                : 'text-[#102E27] hover:bg-[#F6E5DD]/60',
             )}
           >
-            {nativeLabel}
+            {code === 'en' ? 'EN' : nativeLabel}
           </button>
         ))}
       </div>

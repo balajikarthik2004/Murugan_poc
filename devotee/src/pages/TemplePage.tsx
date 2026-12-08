@@ -112,7 +112,7 @@ export default function TemplePage() {
                 {timingRows.map(([label, value]) => (
                   <div key={label} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-2 text-sm">
                     <dt className="min-w-0 leading-relaxed text-ink-soft">{label}</dt>
-                    <dd className="shrink-0 whitespace-nowrap font-semibold tabular-nums text-temple-deep">{value}</dd>
+                    <dd className="num shrink-0 whitespace-nowrap font-semibold text-temple-deep">{value}</dd>
                   </div>
                 ))}
               </dl>

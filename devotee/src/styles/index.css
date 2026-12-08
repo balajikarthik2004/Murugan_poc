@@ -5,31 +5,48 @@
 @layer base {
   :root {
     /* The five brand anchors, exposed for inline SVG and canvas work. */
-    --temple-green: #0b3026;
-    --warm-ivory: #faf7f1;
-    --saffron-gold: #d99628;
+    --temple-green: #042a20;
+    --warm-ivory: #faf5ed;
+    --saffron-gold: #f0be60;
     --critical-red: #e22e26;
     --success-green: #16834a;
 
     /* Derived */
-    --green-900: #06201a;
-    --green-700: #12463a;
-    --gold-600: #b87a1c;
-    --gold-300: #efc06b;
-    --ember: #db6a1e;
-    --ivory-hi: #fffdf9;
-    --ivory-lo: #f2ede2;
-    --line: #e6dfd1;
-    --ink: #16241e;
-    --ink-soft: #4a5b53;
-    --ink-mute: #76847d;
+    --green-900: #042a20;
+    --green-700: #0c4435;
+    --gold-600: #bf8128;
+    --gold-300: #f0be60;
+    --ember: #b54b2d;
+    --ivory-hi: #fbf6ee;
+    --ivory-lo: #f6e5dd;
+    --line: #e6dccb;
+    --ink: #102e27;
+    --ink-soft: #3c564f;
+    --ink-mute: #657c75;
 
+    /* Root type scale. Phones stay at the browser's own 100% so that form
+       controls keep their 16px minimum and iOS does not zoom on focus; from
+       tablet up the whole interface sits at 0.9, which is the density the
+       design was drawn for (it matches Chrome's 90% zoom at default settings). */
     --font-scale: 1;
   }
 
-  /* Large-text accessibility toggle. */
+  @media (min-width: 768px) {
+    :root {
+      --font-scale: 0.9;
+    }
+  }
+
+  /* Large-text accessibility toggle — a ~15% lift over whatever the
+     viewport's base scale happens to be. */
   :root[data-text='large'] {
     --font-scale: 1.15;
+  }
+
+  @media (min-width: 768px) {
+    :root[data-text='large'] {
+      --font-scale: 1.04;
+    }
   }
 
   /* High-contrast toggle — deepens text and hardens every hairline. */
@@ -62,8 +79,20 @@
 
   body {
     @apply bg-ivory font-sans text-ink antialiased;
-    font-feature-settings: 'cv11', 'ss01';
+    /* Inter's round quotes and commas; no letterform alternates, so body copy
+       keeps the shapes readers expect beside the serif headings. */
+    font-feature-settings: 'ss03';
     text-rendering: optimizeLegibility;
+  }
+
+  /* Touch keyboards zoom the page when a focused field is under 16px.
+     Pin the controls regardless of the root scale. */
+  @media (pointer: coarse) {
+    input,
+    select,
+    textarea {
+      font-size: max(1rem, 16px);
+    }
   }
 
   :lang(ta) {
@@ -75,7 +104,7 @@
   h2,
   h3 {
     @apply font-display text-temple-deep;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.011em;
     text-wrap: balance;
   }
 
@@ -227,6 +256,25 @@
   .tabular {
     font-variant-numeric: tabular-nums;
   }
+  /* Figures.
+     Every amount, count, percentage, distance and clock time in the app wears
+     this. Inter's lining tabular numerals: one width per digit, so a live
+     counter does not jitter as it ticks and a column of rupees lines up on the
+     decimal. Set in the body face rather than the serif, because serif figures
+     beside sans labels were the single biggest source of visual noise. */
+  .num {
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings: 'tnum' 1, 'lnum' 1, 'ss03' 1;
+    letter-spacing: -0.005em;
+  }
+  /* Machine strings only — token numbers, receipt and order references,
+     devotee IDs. Anything a devotee may have to read aloud or type back. */
+  .code {
+    font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+  }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
@@ -249,4 +297,522 @@
     -webkit-line-clamp: 2;
     overflow: hidden;
   }
+}
+
+/* ===================================================================== */
+/*  Sannidhi — the 2026 redesign layer.                                   */
+/*                                                                        */
+/*  One motif carries the whole portal: the gopuram niche. Every image,    */
+/*  every feature tile and every section marker is an arch, drawn with     */
+/*  the same curve, so the site reads as temple architecture rather than   */
+/*  as a product dashboard wearing temple colours. Palette is unchanged —  */
+/*  Temple Green, Warm Ivory, Saffron Gold, Critical Red, Success Green.   */
+/* ===================================================================== */
+
+@layer components {
+  /* ------------------------------------------------------------ Arches */
+
+  /* The niche: flat-bottomed, round-shouldered — a sanctum doorway. */
+  .arch {
+    border-radius: 999px 999px 18px 18px / 46% 46% 18px 18px;
+    overflow: hidden;
+  }
+
+  /* A shallower arch for wide images, where a full half-circle would dominate. */
+  .arch-wide {
+    border-radius: 999px 999px 20px 20px / 32% 32% 20px 20px;
+    overflow: hidden;
+  }
+
+  /* Arch with a hairline gold frame set just inside the edge. */
+  .arch-framed {
+    position: relative;
+  }
+  .arch-framed::after {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    border: 1px solid rgba(217, 150, 40, 0.55);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  /* ---------------------------------------------------------- Ornament */
+
+  /* Gold hairline with a diamond at the centre — the section marker. */
+  .ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    color: rgba(217, 150, 40, 0.85);
+  }
+  .ornament::before,
+  .ornament::after {
+    content: '';
+    height: 1px;
+    flex: 1 1 0;
+    max-width: 5.5rem;
+    background: linear-gradient(90deg, transparent, currentColor);
+  }
+  .ornament::after {
+    transform: scaleX(-1);
+  }
+  .ornament-start {
+    justify-content: flex-start;
+  }
+  .ornament-start::before {
+    display: none;
+  }
+  .ornament-start::after {
+    max-width: 4rem;
+    transform: none;
+  }
+
+  /* --------------------------------------------------------- Surfaces */
+
+  /* The dark sanctum ground: deep green, kolam lattice, gold vignette. */
+  .sanctum {
+    position: relative;
+    isolation: isolate;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(191, 129, 40, 0.14), transparent 70%),
+      #042a20;
+    color: #fff9ee;
+  }
+  .sanctum::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(rgba(240, 190, 96, 0.12) 1px, transparent 1px);
+    background-size: 26px 26px;
+    opacity: 0.55;
+  }
+  .sanctum :is(h1, h2, h3) {
+    color: #fff9ee;
+  }
+
+  /* Raised ivory panel with a gold capital line — the light counterpart. */
+  .leaf {
+    position: relative;
+    border: 1px solid theme('colors.line.DEFAULT');
+    border-radius: 18px;
+    background: linear-gradient(170deg, #fffdf9 0%, #faf7f1 100%);
+    box-shadow:
+      0 1px 2px rgba(11, 48, 38, 0.04),
+      0 14px 34px -22px rgba(11, 48, 38, 0.3);
+  }
+  .leaf-crowned::before {
+    content: '';
+    position: absolute;
+    inset: 0 18% auto;
+    height: 2px;
+    border-radius: 0 0 4px 4px;
+    background: linear-gradient(90deg, transparent, rgba(217, 150, 40, 0.9), transparent);
+  }
+
+  /* An interactive leaf — lifts and warms its border on hover. */
+  .leaf-link {
+    transition:
+      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+  .leaf-link:hover {
+    transform: translateY(-3px);
+    border-color: rgba(217, 150, 40, 0.6);
+    box-shadow:
+      0 1px 2px rgba(11, 48, 38, 0.04),
+      0 22px 44px -24px rgba(11, 48, 38, 0.42);
+  }
+
+  /* ------------------------------------------------------- Typography */
+
+  .eyebrow-gold {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #b87a1c;
+  }
+  .sanctum .eyebrow-gold {
+    color: #efc06b;
+  }
+  :lang(ta) .eyebrow-gold {
+    letter-spacing: 0.06em;
+  }
+
+  /* Section heading scale — one step larger than the body rhythm. */
+  /* Sized for Lora, which sets wider than a Didone at the same point size:
+     the hero line now breaks in two rather than three on a laptop. */
+  .display-xl {
+    font-size: clamp(2.05rem, 4.5vw, 3.6rem);
+    line-height: 1.07;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+  }
+  .display-lg {
+    font-size: clamp(1.55rem, 3vw, 2.45rem);
+    line-height: 1.15;
+    letter-spacing: -0.016em;
+    font-weight: 600;
+  }
+  .display-md {
+    font-size: clamp(1.18rem, 1.9vw, 1.55rem);
+    line-height: 1.22;
+    letter-spacing: -0.012em;
+    font-weight: 600;
+  }
+  :lang(ta) :is(.display-xl, .display-lg, .display-md) {
+    letter-spacing: 0;
+    line-height: 1.3;
+    font-weight: 700;
+  }
+  :lang(ta) .display-xl {
+    font-size: clamp(1.7rem, 4.2vw, 3.3rem);
+  }
+
+  /* ------------------------------------------------------------ Tiles */
+
+  /* Tinted square that holds an icon at the head of a card. */
+  .glyph {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 14px;
+    flex: none;
+  }
+  .glyph-gold {
+    background: linear-gradient(145deg, #fbeed6, #f2dcb0);
+    color: #9c6413;
+    box-shadow: inset 0 0 0 1px rgba(217, 150, 40, 0.3);
+  }
+  .glyph-green {
+    background: linear-gradient(145deg, #e9f4ee, #d8ebe0);
+    color: #10663a;
+    box-shadow: inset 0 0 0 1px rgba(22, 131, 74, 0.22);
+  }
+  .glyph-deep {
+    background: linear-gradient(145deg, #12463a, #06201a);
+    color: #efc06b;
+  }
+  .glyph-ember {
+    background: linear-gradient(145deg, #fae3ce, #f3d2b2);
+    color: #a8500f;
+    box-shadow: inset 0 0 0 1px rgba(219, 106, 30, 0.26);
+  }
+
+  /* ------------------------------------------------------- Hub chrome */
+  /*
+   * The signed-in hub follows the pattern the committee already approved on
+   * the OMG Devi portal: a dark-green rail on the left, a cream topbar, and
+   * every rail entry carrying a label with one line of description under it.
+   * The colours are this temple's own — Temple Green and Saffron Gold — so
+   * the pattern transfers without the other temple's palette coming with it.
+   */
+
+  .hub-rail {
+    background: linear-gradient(180deg, #0b3026 0%, #082620 100%);
+    color: #faf7f1;
+  }
+
+  /* Rail entry: icon, label, and a description line that fades on hover. */
+  .rail-link {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    border-radius: 12px;
+    padding: 0.58rem 0.7rem;
+    color: rgba(250, 247, 241, 0.72);
+    transition:
+      background-color 0.18s ease,
+      color 0.18s ease;
+  }
+  .rail-link:hover {
+    background: #0f4337;
+    color: #faf7f1;
+  }
+  .rail-link[aria-current='page'] {
+    background: #0f4337;
+    color: #faf7f1;
+    box-shadow: inset 0 0 0 1px rgba(217, 150, 40, 0.3);
+  }
+  .rail-link[aria-current='page']::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    top: 50%;
+    height: 1.45rem;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: #d99628;
+    transform: translateY(-50%);
+  }
+  .rail-link[aria-current='page'] .rail-icon {
+    color: #efc06b;
+  }
+  .rail-icon {
+    margin-top: 0.1rem;
+    flex: none;
+    color: rgba(239, 192, 107, 0.7);
+    transition: color 0.18s ease;
+  }
+  .rail-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 650;
+    line-height: 1.3;
+  }
+  /* One line, always. A wrapping description makes one rail row twice the
+     height of its neighbours, which is what made the sidebar look uneven. */
+  .rail-desc {
+    display: block;
+    margin-top: 0.1rem;
+    overflow: hidden;
+    font-size: 0.6875rem;
+    line-height: 1.35;
+    color: rgba(250, 247, 241, 0.52);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .rail-link[aria-current='page'] .rail-desc,
+  .rail-link:hover .rail-desc {
+    color: rgba(250, 247, 241, 0.72);
+  }
+
+  .rail-group {
+    margin: 1.15rem 0 0.4rem;
+    padding-inline: 0.7rem;
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(239, 192, 107, 0.68);
+  }
+  :lang(ta) .rail-group {
+    letter-spacing: 0.04em;
+  }
+
+  /* Cream topbar above the hub content — 64px, hairline, blurred. */
+  .hub-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 4rem;
+    padding-inline: clamp(1rem, 2.5vw, 1.75rem);
+    border-bottom: 1px solid theme('colors.line.DEFAULT');
+    background: rgba(250, 247, 241, 0.92);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  /* Quick-action tile: icon, label, description — the reference's idiom. */
+  /* Two to a row on a phone, stacked icon over label; from 480px up they turn
+     back into horizontal rows with a description at the sm breakpoint. Eight
+     full-width rows pushed everything else below the fold on a handset. */
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+    border: 1px solid theme('colors.line.DEFAULT');
+    border-radius: 16px;
+    padding: 0.95rem;
+    background: #fff;
+    box-shadow:
+      0 1px 2px rgba(11, 48, 38, 0.04),
+      0 8px 24px -16px rgba(11, 48, 38, 0.25);
+    transition:
+      transform 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .tile:hover {
+    transform: translateY(-2px);
+    border-color: rgba(217, 150, 40, 0.55);
+    box-shadow:
+      0 1px 2px rgba(11, 48, 38, 0.04),
+      0 16px 32px -18px rgba(11, 48, 38, 0.4);
+  }
+  .tile-label {
+    display: block;
+    font-size: 0.925rem;
+    font-weight: 650;
+    line-height: 1.3;
+    color: theme('colors.temple.deep');
+  }
+  .tile-desc {
+    display: none;
+    margin-top: 0.15rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: theme('colors.ink.mute');
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 640px) {
+    .tile {
+      flex-direction: row;
+      gap: 0.8rem;
+    }
+    .tile-desc {
+      display: block;
+    }
+  }
+}
+
+@layer utilities {
+  /* Fade a long scroller at its trailing edge instead of a hard cut. */
+  .mask-fade-r {
+    -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 86%, transparent 100%);
+  }
+}
+
+/* ===================================================================== */
+/*  OMG Devotee Hub — signed-in portal design layer (/account/*).         */
+/* ===================================================================== */
+
+.omg-hub {
+  --omg-cream: #faf6f0;
+  --omg-cream-200: #f3ebdd;
+  --omg-green: #0b2f25;
+  --omg-green-800: #0d3b2e;
+  --omg-green-700: #165b43;
+  --omg-gold: #c48437;
+  --omg-gold-500: #d99628;
+  --omg-line: #e6decb;
+  --omg-ink: #1d212b;
+  --omg-mute: #6b645b;
+
+  background:
+    radial-gradient(circle at 92% 6%, rgba(240, 190, 96, 0.13), transparent 40%),
+    radial-gradient(circle at 12% 88%, rgba(22, 91, 67, 0.055), transparent 45%),
+    var(--omg-cream);
+  color: var(--omg-ink);
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+}
+
+.omg-hub :is(h1, h2, h3, .omg-heading) {
+  font-family: 'Montserrat', 'DM Sans', system-ui, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+:lang(ta) .omg-hub,
+:lang(ta) .omg-hub :is(h1, h2, h3, .omg-heading) {
+  font-family: 'Noto Sans Tamil', sans-serif;
+  letter-spacing: 0;
+}
+
+.omg-rail {
+  position: relative;
+  background: linear-gradient(180deg, #0e3d30 0%, #0b2f25 52%, #072019 100%);
+  color: #ffffff;
+  border-right: 1px solid rgba(217, 150, 40, 0.22);
+  box-shadow: 6px 0 28px rgba(7, 32, 25, 0.22);
+}
+
+.omg-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 40px;
+  padding: 0.5rem 0.875rem;
+  border-radius: 11px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.86);
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+
+.omg-nav-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.omg-nav-item[aria-current='page'] {
+  background: linear-gradient(135deg, #e09f32 0%, #c48437 60%, #b57024 100%);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow:
+    0 4px 14px -2px rgba(217, 150, 40, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.omg-nav-item[aria-current='page'] svg {
+  color: #ffffff;
+}
+
+.omg-card {
+  background: #ffffff;
+  border: 1px solid #e6decb;
+  border-radius: 15px;
+  box-shadow:
+    0 1px 2px rgba(11, 47, 37, 0.04),
+    0 10px 24px -14px rgba(11, 47, 37, 0.14);
+}
+
+.omg-card-lg {
+  background: #ffffff;
+  border: 1px solid #e6decb;
+  border-radius: 19px;
+  box-shadow:
+    0 1px 3px rgba(11, 47, 37, 0.04),
+    0 12px 28px -14px rgba(11, 47, 37, 0.16);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.omg-card-lg:hover {
+  border-color: rgba(217, 150, 40, 0.45);
+  box-shadow:
+    0 4px 12px -4px rgba(217, 150, 40, 0.14),
+    0 16px 32px -16px rgba(11, 47, 37, 0.18);
+}
+
+.omg-pill {
+  border: 1px solid #e6decb;
+  border-radius: 9999px;
+  background: #ffffff;
+  box-shadow: 0 2px 6px -2px rgba(11, 47, 37, 0.08);
+}
+
+.omg-bento-tile {
+  background: #ffffff;
+  border: 1px solid #e6decb;
+  border-radius: 15px;
+  box-shadow:
+    0 1px 2px rgba(11, 47, 37, 0.04),
+    0 6px 16px -12px rgba(11, 47, 37, 0.14);
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.omg-bento-tile:hover {
+  transform: translateY(-2px);
+  border-color: rgba(217, 150, 40, 0.6);
+  box-shadow:
+    0 10px 24px -12px rgba(196, 132, 55, 0.36),
+    0 4px 12px -6px rgba(11, 47, 37, 0.12);
+}
+
+.omg-alert-card {
+  background: linear-gradient(135deg, #fff6db 0%, #fef0c7 55%, #faf6f0 100%);
+  border: 1px solid rgba(217, 150, 40, 0.48);
+  border-radius: 15px;
+  box-shadow: 0 8px 20px -14px rgba(217, 150, 40, 0.35);
 }

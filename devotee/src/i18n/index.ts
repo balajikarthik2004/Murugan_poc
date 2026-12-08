@@ -7,10 +7,12 @@ import { hi } from './hi';
 import { landingEn, landingHi, landingTa } from './landing';
 import { marriageEn, marriageHi, marriageTa } from './marriage';
 import { offeringEn, offeringHi, offeringTa } from './offering';
+import { hubEn, hubHi, hubTa } from './hub';
 
+/** Switcher order; the first entry is also what a first-time visitor sees. */
 export const LANGUAGES: Array<{ code: Language; label: string; nativeLabel: string }> = [
-  { code: 'ta', label: 'Tamil', nativeLabel: 'தமிழ்' },
   { code: 'en', label: 'English', nativeLabel: 'English' },
+  { code: 'ta', label: 'Tamil', nativeLabel: 'தமிழ்' },
   { code: 'hi', label: 'Hindi', nativeLabel: 'हिन्दी' },
 ];
 
@@ -23,7 +25,10 @@ export function storedLanguage(): Language {
   } catch {
     // localStorage can be unavailable in private browsing — fall through.
   }
-  return 'ta';
+  // English on a first visit: it is the language the widest share of visitors
+  // — including Bangalore weekenders — can read. Tamil is one tap away in the
+  // switcher and the choice is remembered from then on.
+  return 'en';
 }
 
 export function persistLanguage(lang: Language): void {
@@ -36,9 +41,9 @@ export function persistLanguage(lang: Language): void {
 
 void i18n.use(initReactI18next).init({
   resources: {
-    en: { translation: { ...en, landing: landingEn, marriage: marriageEn, offering: offeringEn } },
-    ta: { translation: { ...ta, landing: landingTa, marriage: marriageTa, offering: offeringTa } },
-    hi: { translation: { ...hi, landing: landingHi, marriage: marriageHi, offering: offeringHi } },
+    en: { translation: { ...en, landing: landingEn, marriage: marriageEn, offering: offeringEn, hub: hubEn } },
+    ta: { translation: { ...ta, landing: landingTa, marriage: marriageTa, offering: offeringTa, hub: hubTa } },
+    hi: { translation: { ...hi, landing: landingHi, marriage: marriageHi, offering: offeringHi, hub: hubHi } },
   },
   lng: storedLanguage(),
   fallbackLng: 'en',

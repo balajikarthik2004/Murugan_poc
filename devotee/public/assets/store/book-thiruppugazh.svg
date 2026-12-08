@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="100%" stop-color="#F2E7D3"/>
+    </radialGradient>
+    <linearGradient id="maroon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7F1D1D"/>
+      <stop offset="100%" stop-color="#450A0A"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0B2F25" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#0B2F25" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <ellipse cx="200" cy="242" rx="115" ry="15" fill="url(#shadow)"/>
+  <!-- Bottom Stacked Book -->
+  <rect x="108" y="190" width="184" height="36" rx="6" fill="#0B2F25"/>
+  <rect x="116" y="196" width="168" height="24" rx="3" fill="#FAF6F0"/>
+  <!-- Hardcover Burgundy Book -->
+  <rect x="116" y="68" width="164" height="128" rx="8" fill="url(#maroon)"/>
+  <rect x="128" y="80" width="140" height="104" rx="4" fill="none" stroke="#F0BE60" stroke-width="1.5"/>
+  <circle cx="198" cy="122" r="22" fill="#F0BE60" fill-opacity="0.16" stroke="#F0BE60" stroke-width="1.5"/>
+  <path d="M198 106 L203 118 L198 138 L193 118 Z" fill="#F0BE60"/>
+  <rect x="162" y="158" width="72" height="4" rx="2" fill="#F0BE60"/>
+</svg>

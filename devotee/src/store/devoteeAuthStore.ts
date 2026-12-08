@@ -51,8 +51,16 @@ function reviveProfile(raw: unknown): DevoteeProfile | null {
   if (!raw || typeof raw !== 'object') return null;
   const p = raw as DevoteeProfile;
   try {
+    const isLegacyPrimary = p.id === 'dev-1' && p.name === 'Lakshmi Narayanan';
     return {
       ...p,
+      ...(isLegacyPrimary
+        ? {
+            name: 'Santhosh Kumar',
+            email: 'santhosh@example.com',
+            avatarInitials: 'SK',
+          }
+        : {}),
       joinedAt: new Date(p.joinedAt),
       lastSignInAt: new Date(p.lastSignInAt),
       dateOfBirth: p.dateOfBirth ? new Date(p.dateOfBirth) : undefined,

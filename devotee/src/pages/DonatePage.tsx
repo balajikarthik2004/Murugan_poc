@@ -392,7 +392,7 @@ function Line({ label, value, mono }: { label: string; value: string; mono?: boo
   return (
     <div className="flex items-baseline justify-between gap-3">
       <dt className="text-slate">{label}</dt>
-      <dd className={cn('font-medium capitalize text-charcoal', mono && 'font-mono normal-case')}>
+      <dd className={cn('num font-medium capitalize text-charcoal', mono && 'code normal-case')}>
         {value}
       </dd>
     </div>

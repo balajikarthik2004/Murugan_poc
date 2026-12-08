@@ -105,9 +105,9 @@ export default function SevaPage() {
                     month: 'long',
                   })}
                 />
-                <Field label={t('seva.selectTime')} value={booked.timeSlot} mono />
+                <Field label={t('seva.selectTime')} value={booked.timeSlot} />
                 <Field label={t('darshan.name')} value={booked.devotee.name} />
-                <Field label={t('offering.total')} value={formatINR(booked.amount)} mono />
+                <Field label={t('offering.total')} value={formatINR(booked.amount)} />
                 {booked.priestAssigned && <Field
                   label={t('seva.priest')}
                   value={booked.priestAssigned}
@@ -288,7 +288,7 @@ function Field({ label, value, mono }: { label: string; value: string; mono?: bo
   return (
     <div className="rounded-lg bg-ivory p-3">
       <dt className="text-xs text-slate">{label}</dt>
-      <dd className={cn('text-sm font-semibold text-maroon', mono && 'font-mono')}>{value}</dd>
+      <dd className={cn('num text-sm font-semibold text-maroon', mono && 'code')}>{value}</dd>
     </div>
   );
 }

@@ -1,10 +1,13 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { BellRing, Mail, MessageSquare, Smartphone } from 'lucide-react';
 import { getNotifications } from '@/lib/services';
 import { useDevoteeAuthStore } from '@/store/devoteeAuthStore';
-import { Badge, Card, CardTitle } from '@/components/ui';
+import { Badge } from '@/components/ui';
 import { ToggleRow } from '@/components/common';
+import { HubBanner } from '@/components/account/HubBanner';
 import { dateLocale } from '@/i18n';
 import { cn } from '@/lib/cn';
 
@@ -14,15 +17,20 @@ const CHANNELS = [
   { id: 'email', Icon: Mail, key: 'account.channelEmail' },
 ] as const;
 
-/** Which alerts this devotee receives, and where they are sent. */
 export default function AlertPreferencesPage() {
   const { t } = useTranslation();
   const profile = useDevoteeAuthStore((s) => s.profile)!;
   const updatePreferences = useDevoteeAuthStore((s) => s.updatePreferences);
   const prefs = profile.preferences;
-  const recent = getNotifications().slice(0, 6);
+  const [dismissed, setDismissed] = useState<string[]>([]);
+  const recent = getNotifications()
+    .slice(0, 6)
+    .filter((n) => !dismissed.includes(n.id));
 
-  function toggle(key: 'festivalAlerts' | 'crowdAdvisories' | 'sevaReminders' | 'donationReceipts', label: string) {
+  function toggle(
+    key: 'festivalAlerts' | 'crowdAdvisories' | 'sevaReminders' | 'donationReceipts',
+    label: string,
+  ) {
     const next = !prefs[key];
     updatePreferences({ [key]: next });
     toast.success(
@@ -31,12 +39,67 @@ export default function AlertPreferencesPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardTitle className="mb-1">{t('account.alertsTitle')}</CardTitle>
-        <p className="mb-5 text-sm text-ink-mute">{t('account.alertsBlurb')}</p>
+    <div className="mx-auto max-w-4xl space-y-6">
+      <HubBanner
+        eyebrow={t('hub.nav.alerts')}
+        title={t('account.alertsTitle')}
+        subtitle={t('account.alertsBlurb')}
+        backTo="/account"
+        backLabel={t('hub.nav.dashboard')}
+      />
 
-        <div className="divide-y divide-line">
+      {/* Alert cards with dark left accent bar (omg-devi /notifications style) */}
+      <section className="space-y-3">
+        <h2 className="omg-heading text-base font-bold text-[#0B2F25]">
+          {t('account.recentAlerts')}
+        </h2>
+        <div className="space-y-3">
+          {recent.map((item) => (
+            <div
+              key={item.id}
+              className="omg-card flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-[#0B2F25] p-4"
+            >
+              <div className="flex min-w-0 flex-1 items-start gap-3">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#FAF6F0] text-[#C48437]">
+                  <BellRing className="h-4 w-4" aria-hidden />
+                </span>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-sm font-bold text-[#0B2F25]">{item.title}</p>
+                    <Badge tone="neutral">
+                      {item.sentAt.toLocaleDateString(dateLocale, { day: 'numeric', month: 'short' })}
+                    </Badge>
+                  </div>
+                  <p className="mt-0.5 text-xs leading-relaxed text-[#756E65]">{item.body}</p>
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <Link
+                  to="/crowd"
+                  className="rounded-full bg-[#0B2F25] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0D3B2E]"
+                >
+                  {t('common.viewDetails')}
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setDismissed((d) => [...d, item.id])}
+                  className="rounded-full border border-[#E8E2D5] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#756E65] hover:border-[#0B2F25] hover:text-[#0B2F25]"
+                >
+                  {t('common.close')}
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="omg-card p-5">
+        <h2 className="omg-heading mb-1 text-base font-bold text-[#0B2F25]">
+          {t('account.alertsTitle')}
+        </h2>
+        <p className="mb-4 text-xs text-[#756E65]">{t('account.alertsBlurb')}</p>
+
+        <div className="divide-y divide-[#E8E2D5]">
           <ToggleRow
             label={t('account.prefFestivals')}
             description={t('account.prefFestivalsBody')}
@@ -62,11 +125,13 @@ export default function AlertPreferencesPage() {
             onChange={() => toggle('donationReceipts', t('account.prefReceipts'))}
           />
         </div>
-      </Card>
+      </section>
 
-      <Card>
-        <CardTitle className="mb-1">{t('account.channelTitle')}</CardTitle>
-        <p className="mb-4 text-sm text-ink-mute">{t('account.channelBlurb')}</p>
+      <section className="omg-card p-5">
+        <h2 className="omg-heading mb-1 text-base font-bold text-[#0B2F25]">
+          {t('account.channelTitle')}
+        </h2>
+        <p className="mb-4 text-xs text-[#756E65]">{t('account.channelBlurb')}</p>
         <div className="grid gap-3 sm:grid-cols-3">
           {CHANNELS.map((channel) => {
             const active = prefs.channel === channel.id;
@@ -79,50 +144,27 @@ export default function AlertPreferencesPage() {
                 className={cn(
                   'flex items-center gap-2.5 rounded-xl border p-3.5 text-left transition-all',
                   active
-                    ? 'border-temple-gold bg-temple-gold-100 ring-2 ring-temple-gold/25'
-                    : 'border-line bg-ivory-hi hover:border-line-strong',
+                    ? 'border-[#0B2F25] bg-[#FAF6F0] ring-1 ring-[#0B2F25]'
+                    : 'border-[#E8E2D5] bg-white hover:border-[#C48437]',
                 )}
               >
                 <channel.Icon
-                  className={cn(
-                    'h-4 w-4 shrink-0',
-                    active ? 'text-temple-gold-700' : 'text-ink-mute',
-                  )}
+                  className={cn('h-4 w-4 shrink-0', active ? 'text-[#C48437]' : 'text-[#756E65]')}
                   aria-hidden
                 />
-                <span className="text-sm font-semibold text-ink">{t(channel.key)}</span>
+                <span className="text-sm font-bold text-[#0B2F25]">{t(channel.key)}</span>
               </button>
             );
           })}
         </div>
-        <p className="mt-3 text-2xs text-ink-mute">
+        <p className="mt-3 text-xs text-[#756E65]">
           {prefs.channel === 'email' && !profile.email
             ? t('account.channelNeedsEmail')
             : t('account.channelSentTo', {
                 target: prefs.channel === 'email' ? profile.email : profile.phone,
               })}
         </p>
-      </Card>
-
-      <Card>
-        <CardTitle className="mb-4">{t('account.recentAlerts')}</CardTitle>
-        <ul className="divide-y divide-line">
-          {recent.map((item) => (
-            <li key={item.id} className="flex items-start gap-3 py-3.5 first:pt-0 last:pb-0">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ivory-lo text-temple-deep">
-                <BellRing className="h-3.5 w-3.5" aria-hidden />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-ink">{item.title}</span>
-                <span className="block text-xs leading-relaxed text-ink-soft">{item.body}</span>
-              </span>
-              <Badge tone="neutral" className="shrink-0">
-                {item.sentAt.toLocaleDateString(dateLocale, { day: 'numeric', month: 'short' })}
-              </Badge>
-            </li>
-          ))}
-        </ul>
-      </Card>
+      </section>
     </div>
   );
 }

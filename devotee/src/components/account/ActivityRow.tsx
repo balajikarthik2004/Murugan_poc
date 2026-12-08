@@ -37,12 +37,12 @@ export function ActivityRow({ item }: { item: DevoteeActivity }) {
         <span className="block truncate text-sm font-semibold text-ink">
           {localised(item, 'title')}
         </span>
-        <span className="block font-mono text-2xs text-ink-mute">{item.reference}</span>
+        <span className="block code text-2xs text-ink-mute">{item.reference}</span>
       </span>
 
       <span className="shrink-0 text-right">
         {item.amount !== undefined && (
-          <span className="block font-mono text-sm font-semibold tabular text-temple-deep">
+          <span className="block num text-sm font-semibold text-temple-deep">
             {formatINR(item.amount)}
           </span>
         )}

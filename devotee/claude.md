@@ -153,14 +153,33 @@ Class names stay stable across the codebase — `temple-deep` is the dark green,
 `temple-green` is the success green. Do not swap them.
 
 ### Typography
+
+Two faces carry the site; a third is kept for machine strings only.
+
+- **English display:** Lora — temple branding, section titles, card headings.
+  Warm and calligraphic, and unlike a Didone it stays readable down to 14px,
+  which matters because the hub sets a lot of small serif headings.
+- **Body:** Inter.
 - **Tamil display:** Noto Sans Tamil — headings, hero, deity names. Tamil has no
   serif display face here, so `:lang(ta)` headings fall back to the Tamil sans at
   a heavier weight rather than rendering in a mismatched serif.
-- **English display:** Playfair Display — temple branding, section titles
-- **Body:** Inter
+- **Figures:** the `.num` utility — Inter with tabular lining numerals. Every
+  amount, count, percentage, distance, clock time and calendar date wears it, so
+  columns of rupees align and live counters do not jitter as they tick. Never
+  set a figure in the display serif or the monospace.
+- **Machine strings:** the `.code` utility — JetBrains Mono. Token numbers,
+  receipt and order references, devotee IDs: anything a devotee reads aloud or
+  types back. Nothing else.
 - **Brand mark:** the temple's own Murugan artwork (`src/assets/logo.png`, 3 MB).
   Never ship that file to the browser — `public/brand/` holds pre-sized WebP and
   PNG derivatives, and `TempleLogo` picks the right one.
+
+### Root scale
+`--font-scale` in `styles/index.css` is `1` on phones and `0.9` from 768px up —
+the density the interface was drawn at, equivalent to Chrome's 90% zoom. The
+phone exception keeps form controls at 16px so iOS does not zoom on focus; a
+`@media (pointer: coarse)` rule pins them regardless. The large-text toggle
+lifts whichever base applies by roughly 15%.
 
 ### Principles
 Warm, spiritual, inviting. Gold gradient accents. Subtle lotus/kolam decorative
@@ -205,8 +224,11 @@ both `name` and `nameTA`.
 
 ## 8. i18n rules
 
-- Three locales: `ta` (primary), `en`, `hi`. Default to `ta` on first visit,
-  persist choice in `localStorage`.
+- Three locales: `en` (default), `ta`, `hi`. **English on a first visit** — it is
+  the language the widest share of visitors can read, including the Bangalore
+  weekend traffic — with Tamil one tap away in the switcher. The choice persists
+  in `localStorage` under `amt.language`; `index.html` ships `lang="en"` and
+  `prefsStore` rewrites `documentElement.lang` on every switch.
 - No hardcoded user-facing strings in components — everything through `t()`.
 - Keys namespaced by page: `home.hero.title`, `darshan.form.phone`, …
 - Numbers, dates and currency formatted per locale via `date-fns` and

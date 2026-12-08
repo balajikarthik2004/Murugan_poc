@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { Plus, Save, Trash2, UserRound } from 'lucide-react';
-import { GOTHRAMS, NAKSHATRAMS, type FamilyMember } from '@shared/index';
+import { GOTHRAMS, NAKSHATRAMS, activityFor, planFor, type FamilyMember } from '@shared/index';
 import { useDevoteeAuthStore } from '@/store/devoteeAuthStore';
-import { Badge, Button, Card, CardTitle, EmptyState, Input, Modal, Select } from '@/components/ui';
+import { useLocalisedField } from '@/hooks';
+import { Badge, Button, EmptyState, Input, Modal, Select } from '@/components/ui';
 import { dateLocale } from '@/i18n';
 
 interface ProfileForm {
@@ -26,15 +27,20 @@ interface FamilyForm {
   nakshatram: string;
 }
 
-/** Profile details, lineage, family members and PAN for 80G receipts. */
 export default function ProfilePage() {
   const { t } = useTranslation();
   const profile = useDevoteeAuthStore((s) => s.profile)!;
   const updateProfile = useDevoteeAuthStore((s) => s.updateProfile);
   const addFamilyMember = useDevoteeAuthStore((s) => s.addFamilyMember);
   const removeFamilyMember = useDevoteeAuthStore((s) => s.removeFamilyMember);
+  const localised = useLocalisedField();
 
   const [addingFamily, setAddingFamily] = useState(false);
+
+  const activity = useMemo(() => activityFor(profile.devoteeId), [profile.devoteeId]);
+  const darshanCount = activity.filter((a) => a.kind === 'darshan').length;
+  const sevaCount = activity.filter((a) => a.kind === 'seva').length;
+  const plan = planFor(profile.membership.tier);
 
   const form = useForm<ProfileForm>({
     defaultValues: {
@@ -81,10 +87,49 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="space-y-6">
-      <form onSubmit={form.handleSubmit(onSave)} className="space-y-6" noValidate>
-        <Card>
-          <CardTitle className="mb-5">{t('account.sectionYou')}</CardTitle>
+    <div className="mx-auto max-w-4xl space-y-6">
+      {/* omg-devi Profile Summary Card */}
+      <section className="omg-card flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
+        <div className="flex items-center gap-4">
+          <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#0B2F25] to-[#165B43] text-lg font-extrabold text-[#F0BE60] ring-2 ring-[#C48437]/60">
+            {profile.avatarInitials}
+          </span>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="omg-heading text-xl font-bold text-[#0B2F25]">{profile.name}</h1>
+              <Badge tone="gold">{localised(plan, 'name')}</Badge>
+            </div>
+            <p className="mt-0.5 code text-xs text-[#756E65]">
+              {profile.devoteeId} · {profile.phone}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-4 rounded-2xl bg-[#FAF6F0] px-4 py-2.5 text-center text-xs">
+          <div>
+            <span className="num block text-base font-extrabold text-[#0B2F25]">{darshanCount}</span>
+            <span className="text-[#756E65]">{t('hub.dash.darshans')}</span>
+          </div>
+          <span className="h-6 w-px bg-[#E8E2D5]" aria-hidden />
+          <div>
+            <span className="num block text-base font-extrabold text-[#0B2F25]">{sevaCount}</span>
+            <span className="text-[#756E65]">{t('hub.dash.poojas')}</span>
+          </div>
+          <span className="h-6 w-px bg-[#E8E2D5]" aria-hidden />
+          <div>
+            <span className="num block text-base font-extrabold text-[#0B2F25]">
+              {profile.family.length}
+            </span>
+            <span className="text-[#756E65]">{t('account.familyTitle')}</span>
+          </div>
+        </div>
+      </section>
+
+      <form onSubmit={form.handleSubmit(onSave)} className="space-y-5" noValidate>
+        <section className="omg-card p-5">
+          <h2 className="omg-heading mb-4 text-base font-bold text-[#0B2F25]">
+            {t('account.sectionYou')}
+          </h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <Input
               label={t('account.fullName')}
@@ -115,11 +160,13 @@ export default function ProfilePage() {
             <Input label={t('account.address')} className="sm:col-span-2" {...form.register('address')} />
             <Input label={t('account.pincode')} inputMode="numeric" {...form.register('pincode')} />
           </div>
-        </Card>
+        </section>
 
-        <Card>
-          <CardTitle className="mb-1">{t('account.sectionLineage')}</CardTitle>
-          <p className="mb-5 text-xs leading-relaxed text-ink-mute">{t('account.lineageHint')}</p>
+        <section className="omg-card p-5">
+          <h2 className="omg-heading mb-1 text-base font-bold text-[#0B2F25]">
+            {t('account.sectionLineage')}
+          </h2>
+          <p className="mb-4 text-xs leading-relaxed text-[#756E65]">{t('account.lineageHint')}</p>
           <div className="grid gap-4 sm:grid-cols-2">
             <Select label={t('account.gothram')} {...form.register('gothram')}>
               <option value="">{t('account.notKnown')}</option>
@@ -138,11 +185,13 @@ export default function ProfilePage() {
               ))}
             </Select>
           </div>
-        </Card>
+        </section>
 
-        <Card>
-          <CardTitle className="mb-1">{t('account.sectionTax')}</CardTitle>
-          <p className="mb-5 text-xs leading-relaxed text-ink-mute">{t('account.panHint')}</p>
+        <section className="omg-card p-5">
+          <h2 className="omg-heading mb-1 text-base font-bold text-[#0B2F25]">
+            {t('account.sectionTax')}
+          </h2>
+          <p className="mb-4 text-xs leading-relaxed text-[#756E65]">{t('account.panHint')}</p>
           <Input
             label={t('account.pan')}
             placeholder="ABCDE1234F"
@@ -155,10 +204,10 @@ export default function ProfilePage() {
               },
             })}
           />
-        </Card>
+        </section>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-ink-mute">
+          <p className="text-xs text-[#756E65]">
             {t('account.memberSinceLong', {
               date: profile.joinedAt.toLocaleDateString(dateLocale, {
                 day: 'numeric',
@@ -167,27 +216,33 @@ export default function ProfilePage() {
               }),
             })}
           </p>
-          <Button type="submit" leftIcon={<Save className="h-4 w-4" />}>
+          <button
+            type="submit"
+            className="inline-flex items-center gap-2 rounded-full bg-[#0B2F25] px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#0D3B2E]"
+          >
+            <Save className="h-4 w-4 text-[#F0BE60]" aria-hidden />
             {t('account.saveChanges')}
-          </Button>
+          </button>
         </div>
       </form>
 
       {/* ---------------------------------------------------------- Family */}
-      <Card>
+      <section className="omg-card p-5">
         <div className="mb-4 flex items-center justify-between gap-3">
           <div>
-            <CardTitle>{t('account.familyTitle')}</CardTitle>
-            <p className="mt-1 text-xs text-ink-mute">{t('account.familyBlurb')}</p>
+            <h2 className="omg-heading text-base font-bold text-[#0B2F25]">
+              {t('account.familyTitle')}
+            </h2>
+            <p className="mt-0.5 text-xs text-[#756E65]">{t('account.familyBlurb')}</p>
           </div>
-          <Button
-            size="sm"
-            variant="outline"
-            leftIcon={<Plus className="h-4 w-4" />}
+          <button
+            type="button"
             onClick={() => setAddingFamily(true)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#E8E2D5] bg-[#FAF6F0] px-3.5 py-1.5 text-xs font-bold text-[#0B2F25] hover:border-[#C48437]"
           >
+            <Plus className="h-3.5 w-3.5" aria-hidden />
             {t('account.addMember')}
-          </Button>
+          </button>
         </div>
 
         {profile.family.length === 0 ? (
@@ -197,16 +252,16 @@ export default function ProfilePage() {
             body={t('account.noFamilyBody')}
           />
         ) : (
-          <ul className="divide-y divide-line">
+          <ul className="divide-y divide-[#E8E2D5]">
             {profile.family.map((member) => (
               <li key={member.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ivory-lo font-mono text-2xs font-bold text-temple-deep">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#FAF6F0] num text-xs font-bold text-[#0B2F25]">
                   {member.name.slice(0, 2).toUpperCase()}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold text-ink">{member.name}</span>
+                  <span className="block truncate text-sm font-bold text-[#0B2F25]">{member.name}</span>
                   {member.nakshatram && (
-                    <span className="block text-2xs text-ink-mute">{member.nakshatram}</span>
+                    <span className="block text-xs text-[#756E65]">{member.nakshatram}</span>
                   )}
                 </span>
                 <Badge tone="neutral">{t(`account.relation.${member.relation}`)}</Badge>
@@ -214,7 +269,7 @@ export default function ProfilePage() {
                   type="button"
                   onClick={() => removeFamilyMember(member.id)}
                   aria-label={t('account.removeMember', { name: member.name })}
-                  className="rounded-lg p-2 text-ink-mute transition-colors hover:bg-temple-crimson-100 hover:text-temple-crimson-700"
+                  className="rounded-lg p-2 text-[#756E65] transition-colors hover:bg-[#FDECEA] hover:text-[#B51F19]"
                 >
                   <Trash2 className="h-4 w-4" aria-hidden />
                 </button>
@@ -222,7 +277,7 @@ export default function ProfilePage() {
             ))}
           </ul>
         )}
-      </Card>
+      </section>
 
       <Modal
         open={addingFamily}

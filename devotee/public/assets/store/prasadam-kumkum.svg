@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="100%" stop-color="#F5E4CA"/>
+    </radialGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#A66B1E"/>
+      <stop offset="35%" stop-color="#F7DA84"/>
+      <stop offset="70%" stop-color="#C48437"/>
+      <stop offset="100%" stop-color="#875210"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0B2F25" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0B2F25" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <ellipse cx="200" cy="236" rx="126" ry="17" fill="url(#shadow)"/>
+  <!-- Brass Tray -->
+  <ellipse cx="200" cy="212" rx="122" ry="22" fill="url(#brass)"/>
+  <ellipse cx="200" cy="208" rx="112" ry="17" fill="#F5D57A"/>
+  <!-- Left Cup: Kumkum -->
+  <path d="M108 148 Q152 214 196 148 Z" fill="url(#brass)"/>
+  <ellipse cx="152" cy="148" rx="44" ry="11" fill="#E3B959"/>
+  <path d="M118 148 Q152 108 186 148 Z" fill="#C92121"/>
+  <ellipse cx="152" cy="148" rx="34" ry="7" fill="#A61717"/>
+  <!-- Right Cup: Sandal Paste -->
+  <path d="M204 148 Q248 214 292 148 Z" fill="url(#brass)"/>
+  <ellipse cx="248" cy="148" rx="44" ry="11" fill="#E3B959"/>
+  <path d="M214 148 Q248 112 282 148 Z" fill="#E8BA54"/>
+  <ellipse cx="248" cy="148" rx="34" ry="7" fill="#D49E32"/>
+</svg>

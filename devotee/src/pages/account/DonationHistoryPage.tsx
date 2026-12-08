@@ -1,20 +1,15 @@
 import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Download, FileText, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { activityFor, formatINR, formatINRCompact } from '@shared/index';
 import { useDevoteeAuthStore } from '@/store/devoteeAuthStore';
 import { useLocalisedField } from '@/hooks';
-import { Badge, Button, ButtonLink, Card, CardTitle, EmptyState } from '@/components/ui';
+import { Badge, Button, EmptyState } from '@/components/ui';
+import { HubBanner } from '@/components/account/HubBanner';
 import { dateLocale } from '@/i18n';
 
-/**
- * Donation history with 80G receipts.
- *
- * 80G is the Indian income-tax deduction for charitable giving — devotees need
- * a per-financial-year statement, so the totals here are grouped by FY
- * (1 April – 31 March) rather than calendar year.
- */
 export default function DonationHistoryPage() {
   const { t } = useTranslation();
   const profile = useDevoteeAuthStore((s) => s.profile)!;
@@ -45,54 +40,70 @@ export default function DonationHistoryPage() {
 
   return (
     <div className="space-y-6">
-      {/* --------------------------------------------------------- Totals */}
+      <HubBanner
+        variant="dark"
+        eyebrow={t('hub.give.receipts')}
+        title={t('account.allDonations')}
+        subtitle={t('account.eligible80GBody')}
+        backTo="/account/donations"
+        backLabel={t('hub.nav.give')}
+      />
+
       <div className="grid gap-4 sm:grid-cols-2">
-        <Card className="bg-green-gradient text-ivory">
-          <p className="text-2xs font-bold uppercase tracking-eyebrow text-temple-gold-300">
+        <div className="rounded-[19px] bg-[#0B2F25] p-5 text-white shadow-sm">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#F0BE60]">
             {t('account.lifetimeGiving')}
           </p>
-          <p className="mt-2 font-display text-3xl font-bold">{formatINRCompact(lifetime)}</p>
-          <p className="mt-1.5 text-xs text-ivory/65">
+          <p className="omg-heading mt-2 text-3xl font-extrabold text-white">
+            {formatINRCompact(lifetime)}
+          </p>
+          <p className="mt-1.5 text-xs text-white/70">
             {t('account.acrossDonations', { count: donations.length })}
           </p>
-        </Card>
+        </div>
 
-        <Card>
-          <p className="eyebrow">{t('account.taxDeduction')}</p>
-          <p className="mt-2 flex items-center gap-2 font-display text-xl font-semibold text-temple-deep">
-            <ShieldCheck className="h-5 w-5 text-temple-green" aria-hidden />
+        <div className="omg-card p-5">
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C48437]">
+            {t('account.taxDeduction')}
+          </p>
+          <p className="omg-heading mt-2 flex items-center gap-2 text-lg font-bold text-[#0B2F25]">
+            <ShieldCheck className="h-5 w-5 text-[#16834A]" aria-hidden />
             {t('account.eligible80G')}
           </p>
-          <p className="mt-2 text-xs leading-relaxed text-ink-soft">{t('account.eligible80GBody')}</p>
+          <p className="mt-2 text-xs leading-relaxed text-[#756E65]">{t('account.eligible80GBody')}</p>
           {!profile.panNumber && (
-            <ButtonLink to="/account/profile" variant="outline" size="sm" className="mt-3">
+            <Link
+              to="/account/profile"
+              className="mt-3 inline-flex items-center rounded-full border border-[#E8E2D5] bg-[#FAF6F0] px-3.5 py-1.5 text-xs font-bold text-[#0B2F25] hover:border-[#C48437]"
+            >
               {t('account.addPan')}
-            </ButtonLink>
+            </Link>
           )}
-        </Card>
+        </div>
       </div>
 
-      {/* ----------------------------------------- Financial-year summary */}
-      <Card>
-        <CardTitle className="mb-1">{t('account.byFinancialYear')}</CardTitle>
-        <p className="mb-4 text-xs text-ink-mute">{t('account.fyNote')}</p>
+      <section className="omg-card p-5">
+        <h2 className="omg-heading mb-1 text-base font-bold text-[#0B2F25]">
+          {t('account.byFinancialYear')}
+        </h2>
+        <p className="mb-4 text-xs text-[#756E65]">{t('account.fyNote')}</p>
 
         {byFinancialYear.length === 0 ? (
           <EmptyState title={t('account.noDonations')} body={t('account.noDonationsBody')} />
         ) : (
-          <ul className="divide-y divide-line">
+          <ul className="divide-y divide-[#E8E2D5]">
             {byFinancialYear.map((fy) => (
               <li key={fy.label} className="flex items-center gap-4 py-3.5 first:pt-0">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-temple-gold-100 font-mono text-2xs font-bold text-temple-gold-700">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF8EB] num text-xs font-bold text-[#C48437]">
                   FY
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold text-ink">{fy.label}</span>
-                  <span className="block text-2xs text-ink-mute">
+                  <span className="block text-sm font-bold text-[#0B2F25]">{fy.label}</span>
+                  <span className="block text-xs text-[#756E65]">
                     {t('account.donationCount', { count: fy.count })}
                   </span>
                 </span>
-                <span className="shrink-0 font-mono text-sm font-semibold tabular text-temple-deep">
+                <span className="shrink-0 num text-sm font-bold text-[#0B2F25]">
                   {formatINR(fy.total)}
                 </span>
                 <Button
@@ -107,12 +118,13 @@ export default function DonationHistoryPage() {
             ))}
           </ul>
         )}
-      </Card>
+      </section>
 
-      {/* ------------------------------------------------- Every donation */}
-      <Card>
+      <section className="omg-card p-5">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <CardTitle>{t('account.allDonations')}</CardTitle>
+          <h2 className="omg-heading text-base font-bold text-[#0B2F25]">
+            {t('account.allDonations')}
+          </h2>
           <Button
             size="sm"
             variant="outline"
@@ -129,25 +141,25 @@ export default function DonationHistoryPage() {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-sm">
               <thead>
-                <tr className="border-b border-line text-left">
-                  <th scope="col" className="pb-2.5 text-2xs font-bold uppercase tracking-wider text-ink-mute">
+                <tr className="border-b border-[#E8E2D5] text-left">
+                  <th scope="col" className="pb-2.5 text-[10px] font-bold uppercase tracking-wider text-[#756E65]">
                     {t('account.colDate')}
                   </th>
-                  <th scope="col" className="pb-2.5 text-2xs font-bold uppercase tracking-wider text-ink-mute">
+                  <th scope="col" className="pb-2.5 text-[10px] font-bold uppercase tracking-wider text-[#756E65]">
                     {t('account.colPurpose')}
                   </th>
-                  <th scope="col" className="pb-2.5 text-2xs font-bold uppercase tracking-wider text-ink-mute">
+                  <th scope="col" className="pb-2.5 text-[10px] font-bold uppercase tracking-wider text-[#756E65]">
                     {t('account.colReceipt')}
                   </th>
-                  <th scope="col" className="pb-2.5 text-right text-2xs font-bold uppercase tracking-wider text-ink-mute">
+                  <th scope="col" className="pb-2.5 text-right text-[10px] font-bold uppercase tracking-wider text-[#756E65]">
                     {t('account.colAmount')}
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {donations.map((d) => (
-                  <tr key={d.id} className="border-b border-line/70 last:border-0">
-                    <td className="py-3 text-xs text-ink-soft">
+                  <tr key={d.id} className="border-b border-[#E8E2D5]/70 last:border-0">
+                    <td className="py-3 text-xs text-[#756E65]">
                       {d.at.toLocaleDateString(dateLocale, {
                         day: 'numeric',
                         month: 'short',
@@ -155,15 +167,15 @@ export default function DonationHistoryPage() {
                       })}
                     </td>
                     <td className="py-3">
-                      <span className="text-sm text-ink">{localised(d, 'title')}</span>
+                      <span className="text-sm font-medium text-[#0B2F25]">{localised(d, 'title')}</span>
                       {d.kind === 'annadanam' && (
                         <Badge tone="saffron" className="ml-2">
                           {t('nav.annadanam')}
                         </Badge>
                       )}
                     </td>
-                    <td className="py-3 font-mono text-2xs text-ink-mute">{d.reference}</td>
-                    <td className="py-3 text-right font-mono text-sm font-semibold tabular text-temple-deep">
+                    <td className="py-3 code text-xs text-[#756E65]">{d.reference}</td>
+                    <td className="py-3 text-right num text-sm font-bold text-[#0B2F25]">
                       {formatINR(d.amount ?? 0)}
                     </td>
                   </tr>
@@ -172,7 +184,7 @@ export default function DonationHistoryPage() {
             </table>
           </div>
         )}
-      </Card>
+      </section>
     </div>
   );
 }

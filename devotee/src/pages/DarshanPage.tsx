@@ -219,7 +219,6 @@ export default function DarshanPage() {
                   <Field
                     label={t('darshan.devotees')}
                     value={String(activeToken.devotee.count)}
-                    mono
                   />
                 </dl>
 
@@ -423,7 +422,7 @@ function SlotGroup({
                 !full && !active && 'border-maroon/10 hover:border-temple-gold/50',
               )}
             >
-              <span className="font-mono text-sm font-semibold text-maroon">{slotLabel(s)}</span>
+              <span className="num text-sm font-semibold text-maroon">{slotLabel(s)}</span>
               {s.specialLabel && (
                 <Badge tone="saffron" className="my-0.5">
                   {s.specialLabel}
@@ -468,7 +467,7 @@ function QueueSidebar() {
             <li key={line.id} className="space-y-1">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-sm font-medium text-charcoal">{line.name}</span>
-                <span className="font-mono text-sm text-maroon">{line.waiting}</span>
+                <span className="num text-sm text-maroon">{line.waiting}</span>
               </div>
               <p className="text-xs text-slate">
                 <Users className="mr-1 inline h-3 w-3" aria-hidden />
@@ -486,7 +485,7 @@ function Field({ label, value, mono }: { label: string; value: string; mono?: bo
   return (
     <div className="rounded-lg bg-ivory p-3">
       <dt className="text-xs text-slate">{label}</dt>
-      <dd className={cn('text-sm font-semibold text-maroon', mono && 'font-mono')}>{value}</dd>
+      <dd className={cn('num text-sm font-semibold text-maroon', mono && 'code')}>{value}</dd>
     </div>
   );
 }

@@ -19,8 +19,8 @@ export default function ContactPage() {
   const [sending, setSending] = useState(false);
   const form = useForm<FormValues>({ defaultValues: { name: '', phone: '', message: '' } });
 
-  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${TEMPLE.coordinates.lat},${TEMPLE.coordinates.lng}`;
-  const embedUrl = `https://www.google.com/maps?q=${TEMPLE.coordinates.lat},${TEMPLE.coordinates.lng}&hl=en&z=15&output=embed`;
+  const mapsUrl = TEMPLE.mapsUrl;
+  const embedUrl = `https://maps.google.com/maps?q=Azhagan+Malai+Murugan+Temple+Hosur&ll=${TEMPLE.coordinates.lat},${TEMPLE.coordinates.lng}&hl=en&z=16&output=embed`;
 
   async function onSubmit() {
     setSending(true);
@@ -126,10 +126,10 @@ export default function ContactPage() {
                     {t('contact.distanceFrom')} {route.from}
                   </h3>
                   <div className="flex gap-2">
-                    <Badge tone="neutral" className="font-mono">
+                    <Badge tone="neutral" className="num">
                       {route.distanceKm} km
                     </Badge>
-                    <Badge tone="gold" className="font-mono">
+                    <Badge tone="gold" className="num">
                       ~{Math.round(route.durationMin / 60)}h
                     </Badge>
                   </div>

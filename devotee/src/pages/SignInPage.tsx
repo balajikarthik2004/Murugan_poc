@@ -161,7 +161,7 @@ export default function SignInPage() {
                       <span className="block truncate text-xs font-semibold text-ink">
                         {devotee.name}
                       </span>
-                      <span className="block font-mono text-2xs text-ink-mute">
+                      <span className="block num text-2xs text-ink-mute">
                         {devotee.phone}
                       </span>
                     </span>

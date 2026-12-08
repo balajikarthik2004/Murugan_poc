@@ -64,7 +64,7 @@ export default function CrowdPage() {
               <Users className="h-4 w-4" aria-hidden />
               <span className="text-sm">{t('crowd.totalInside')}</span>
             </div>
-            <p className="font-display text-3xl font-semibold tabular-nums text-temple-deep" data-crowd-total={snapshot.totalCount}>
+            <p className="num text-3xl font-bold text-temple-deep" data-crowd-total={snapshot.totalCount}>
               {formatNumber(snapshot.totalCount)}
             </p>
             <TrendArrow trend={trend} />
@@ -80,7 +80,7 @@ export default function CrowdPage() {
               <Clock className="h-4 w-4" aria-hidden />
               <span className="text-sm">{t('crowd.waitTime')}</span>
             </div>
-            <p className="font-display text-3xl font-semibold tabular-nums text-temple-deep">
+            <p className="num text-3xl font-bold text-temple-deep">
               ~{snapshot.estimatedWaitMin}
               <span className="ml-1 text-base font-normal text-slate">{t('common.minutes')}</span>
             </p>
@@ -90,7 +90,7 @@ export default function CrowdPage() {
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-soft">
           <Clock className="h-4 w-4 shrink-0 text-temple-gold-700" aria-hidden />
           {t('landing.updated')}
-          <time className="font-medium tabular-nums text-temple-deep" dateTime={snapshot.takenAt.toISOString()}>{updated}</time>
+          <time className="num font-medium text-temple-deep" dateTime={snapshot.takenAt.toISOString()}>{updated}</time>
         </p>
 
         {/* Advisory */}
@@ -194,7 +194,7 @@ export default function CrowdPage() {
                     <span className="text-sm font-medium text-charcoal">
                       {PARKING_CONFIG[zone.zone].label}
                     </span>
-                    <span className="font-mono text-sm text-maroon">
+                    <span className="num text-sm text-maroon">
                       {zone.available} {t('crowd.slotsFree')}
                     </span>
                   </div>
@@ -287,11 +287,11 @@ function ZoneCard({ zone, onOpen }: { zone: Zone; onOpen: () => void }) {
       <dl className="grid grid-cols-2 gap-2 text-xs">
         <div>
           <dt className="text-slate">{t('crowd.occupied')}</dt>
-          <dd className="font-mono font-semibold text-maroon">{pct}%</dd>
+          <dd className="num font-semibold text-maroon">{pct}%</dd>
         </div>
         <div>
           <dt className="text-slate">{t('crowd.capacity')}</dt>
-          <dd className="font-mono font-semibold text-maroon">{formatNumber(zone.maxCapacity)}</dd>
+          <dd className="num font-semibold text-maroon">{formatNumber(zone.maxCapacity)}</dd>
         </div>
       </dl>
     </button>
@@ -333,7 +333,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg bg-white p-3">
       <dt className="text-xs text-slate">{label}</dt>
-      <dd className="font-mono text-base font-semibold text-maroon">{value}</dd>
+      <dd className="num text-base font-semibold text-maroon">{value}</dd>
     </div>
   );
 }

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="100%" stop-color="#F2E4CE"/>
+    </radialGradient>
+    <radialGradient id="bead" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#9A5026"/>
+      <stop offset="60%" stop-color="#6A2E11"/>
+      <stop offset="100%" stop-color="#3E1706"/>
+    </radialGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0B2F25" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0B2F25" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <ellipse cx="200" cy="240" rx="115" ry="16" fill="url(#shadow)"/>
+  <!-- Silk Cloth Fold -->
+  <rect x="86" y="182" width="228" height="48" rx="14" fill="#8C2B20"/>
+  <rect x="86" y="214" width="228" height="8" fill="#D99628"/>
+  <!-- Rudraksha Mala Ring -->
+  <circle cx="200" cy="142" r="64" fill="none" stroke="#C48437" stroke-width="3"/>
+  <!-- 18 Visible Shaded Beads -->
+  <g fill="url(#bead)">
+    <circle cx="200" cy="78" r="11"/>
+    <circle cx="226" cy="83" r="11"/>
+    <circle cx="248" cy="98" r="11"/>
+    <circle cx="261" cy="121" r="11"/>
+    <circle cx="264" cy="146" r="11"/>
+    <circle cx="256" cy="171" r="11"/>
+    <circle cx="239" cy="191" r="11"/>
+    <circle cx="215" cy="203" r="11"/>
+    <circle cx="185" cy="203" r="11"/>
+    <circle cx="161" cy="191" r="11"/>
+    <circle cx="144" cy="171" r="11"/>
+    <circle cx="136" cy="146" r="11"/>
+    <circle cx="139" cy="121" r="11"/>
+    <circle cx="152" cy="98" r="11"/>
+    <circle cx="174" cy="83" r="11"/>
+  </g>
+  <!-- Meru Bead & Gold Tassel -->
+  <circle cx="200" cy="212" r="12" fill="#D99628"/>
+  <path d="M196 224 L192 248 L208 248 L204 224 Z" fill="#B51F19"/>
+</svg>

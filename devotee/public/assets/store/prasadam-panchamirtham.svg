@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="100%" stop-color="#F2E6CF"/>
+    </radialGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#A66B1E"/>
+      <stop offset="30%" stop-color="#F6D57A"/>
+      <stop offset="65%" stop-color="#C48437"/>
+      <stop offset="100%" stop-color="#8A5612"/>
+    </linearGradient>
+    <linearGradient id="jam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6B2D12"/>
+      <stop offset="60%" stop-color="#4A1C09"/>
+      <stop offset="100%" stop-color="#2E0F04"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0B2F25" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0B2F25" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <ellipse cx="200" cy="244" rx="92" ry="16" fill="url(#shadow)"/>
+  <!-- Glass Jar Body -->
+  <rect x="132" y="106" width="136" height="130" rx="22" fill="#FFF9F0" stroke="#D9C39E" stroke-width="2.5"/>
+  <!-- Panchamirtham Contents -->
+  <rect x="138" y="124" width="124" height="106" rx="16" fill="url(#jam)"/>
+  <ellipse cx="200" cy="126" rx="58" ry="8" fill="#8B3E1B"/>
+  <!-- Glass Highlight -->
+  <rect x="148" y="128" width="12" height="92" rx="6" fill="#FFFFFF" fill-opacity="0.22"/>
+  <!-- Brass Lid -->
+  <rect x="142" y="84" width="116" height="24" rx="8" fill="url(#brass)"/>
+  <rect x="152" y="74" width="96" height="12" rx="6" fill="url(#brass)"/>
+  <!-- Temple Seal Label -->
+  <rect x="156" y="156" width="88" height="44" rx="8" fill="#FAF6F0" stroke="#D99628" stroke-width="1.5"/>
+  <path d="M200 164 L205 174 L200 190 L195 174 Z" fill="#C48437"/>
+  <rect x="172" y="192" width="56" height="3" rx="1.5" fill="#0B2F25" fill-opacity="0.65"/>
+  <!-- Cardamom & Honey Accents -->
+  <ellipse cx="118" cy="236" rx="10" ry="5" transform="rotate(-20 118 236)" fill="#5F7A3D"/>
+  <ellipse cx="282" cy="238" rx="9" ry="4.5" transform="rotate(15 282 238)" fill="#5F7A3D"/>
+</svg>

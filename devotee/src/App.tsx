@@ -6,6 +6,22 @@ import { Footer, Header, MobileNav } from '@/components/layout';
 import { AccountShell } from '@/components/account/AccountShell';
 import { SkeletonCard } from '@/components/ui';
 
+/* Static imports for signed-in hub pages so route transitions inside
+   AccountShell happen instantaneously without Suspense unmounts or reloads. */
+import AccountDashboardPage from '@/pages/account/AccountDashboardPage';
+import AccountDarshanPage from '@/pages/account/AccountDarshanPage';
+import AccountPoojaPage from '@/pages/account/AccountPoojaPage';
+import AccountCalendarPage from '@/pages/account/AccountCalendarPage';
+import AccountMarriagePage from '@/pages/account/AccountMarriagePage';
+import AccountGivePage from '@/pages/account/AccountGivePage';
+import AccountStorePage from '@/pages/account/AccountStorePage';
+import BookingsPage from '@/pages/account/BookingsPage';
+import DonationHistoryPage from '@/pages/account/DonationHistoryPage';
+import MembershipPage from '@/pages/account/MembershipPage';
+import AccountAnnadanamPage from '@/pages/account/AccountAnnadanamPage';
+import ProfilePage from '@/pages/account/ProfilePage';
+import AlertPreferencesPage from '@/pages/account/AlertPreferencesPage';
+
 const HomePage = lazy(() => import('@/pages/HomePage'));
 const CrowdPage = lazy(() => import('@/pages/CrowdPage'));
 const DarshanPage = lazy(() => import('@/pages/DarshanPage'));
@@ -20,17 +36,8 @@ const GalleryPage = lazy(() => import('@/pages/GalleryPage'));
 const ContactPage = lazy(() => import('@/pages/ContactPage'));
 const NotificationsPage = lazy(() => import('@/pages/NotificationsPage'));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
-
-/* Devotee accounts */
 const SignInPage = lazy(() => import('@/pages/SignInPage'));
 const RegisterPage = lazy(() => import('@/pages/RegisterPage'));
-const AccountDashboardPage = lazy(() => import('@/pages/account/AccountDashboardPage'));
-const BookingsPage = lazy(() => import('@/pages/account/BookingsPage'));
-const DonationHistoryPage = lazy(() => import('@/pages/account/DonationHistoryPage'));
-const MembershipPage = lazy(() => import('@/pages/account/MembershipPage'));
-const AccountAnnadanamPage = lazy(() => import('@/pages/account/AccountAnnadanamPage'));
-const ProfilePage = lazy(() => import('@/pages/account/ProfilePage'));
-const AlertPreferencesPage = lazy(() => import('@/pages/account/AlertPreferencesPage'));
 
 function ScrollToTop() {
   const { pathname, hash, key } = useLocation();
@@ -53,13 +60,15 @@ export default function App() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
 
+  const inHub = pathname.startsWith('/account');
+
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="skip-link">
         {t('a11y.skipToContent')}
       </a>
       <ScrollToTop />
-      <Header />
+      {!inHub && <Header />}
 
       <main id="main" className="flex-1">
         <Suspense fallback={<PageFallback />}>
@@ -78,75 +87,32 @@ export default function App() {
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
 
-            {/* Devotee accounts. Every /account route is guarded inside
-                AccountShell, which redirects to /signin with the intended
-                path in location state. */}
+            {/* Devotee portal with persistent AccountShell across all nested routes */}
             <Route path="/signin" element={<SignInPage />} />
             <Route path="/register" element={<RegisterPage />} />
-            <Route
-              path="/account"
-              element={
-                <AccountShell>
-                  <AccountDashboardPage />
-                </AccountShell>
-              }
-            />
-            <Route
-              path="/account/bookings"
-              element={
-                <AccountShell>
-                  <BookingsPage />
-                </AccountShell>
-              }
-            />
-            <Route
-              path="/account/donations"
-              element={
-                <AccountShell>
-                  <DonationHistoryPage />
-                </AccountShell>
-              }
-            />
-            <Route
-              path="/account/membership"
-              element={
-                <AccountShell>
-                  <MembershipPage />
-                </AccountShell>
-              }
-            />
-            <Route
-              path="/account/annadanam"
-              element={
-                <AccountShell>
-                  <AccountAnnadanamPage />
-                </AccountShell>
-              }
-            />
-            <Route
-              path="/account/profile"
-              element={
-                <AccountShell>
-                  <ProfilePage />
-                </AccountShell>
-              }
-            />
-            <Route
-              path="/account/alerts"
-              element={
-                <AccountShell>
-                  <AlertPreferencesPage />
-                </AccountShell>
-              }
-            />
+            <Route path="/account" element={<AccountShell />}>
+              <Route index element={<AccountDashboardPage />} />
+              <Route path="bookings" element={<BookingsPage />} />
+              <Route path="darshan" element={<AccountDarshanPage />} />
+              <Route path="pooja" element={<AccountPoojaPage />} />
+              <Route path="calendar" element={<AccountCalendarPage />} />
+              <Route path="marriage" element={<AccountMarriagePage />} />
+              <Route path="donations" element={<AccountGivePage />} />
+              <Route path="receipts" element={<DonationHistoryPage />} />
+              <Route path="store" element={<AccountStorePage />} />
+              <Route path="membership" element={<MembershipPage />} />
+              <Route path="annadanam" element={<AccountAnnadanamPage />} />
+              <Route path="profile" element={<ProfilePage />} />
+              <Route path="alerts" element={<AlertPreferencesPage />} />
+            </Route>
 
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
       </main>
 
-      <Footer />
-      {pathname !== '/' && <MobileNav />}
+      {!inHub && <Footer />}
+      {!inHub && <MobileNav />}
       <Toaster
         position="top-center"
         richColors

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="100%" stop-color="#F3E5CB"/>
+    </radialGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9E6319"/>
+      <stop offset="35%" stop-color="#F7DA84"/>
+      <stop offset="70%" stop-color="#C48437"/>
+      <stop offset="100%" stop-color="#875210"/>
+    </linearGradient>
+    <radialGradient id="coco" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#8A5229"/>
+      <stop offset="100%" stop-color="#4A260D"/>
+    </radialGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0B2F25" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0B2F25" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <ellipse cx="200" cy="242" rx="134" ry="20" fill="url(#shadow)"/>
+  <!-- Brass Thattu -->
+  <ellipse cx="200" cy="204" rx="132" ry="40" fill="url(#brass)"/>
+  <ellipse cx="200" cy="200" rx="118" ry="33" fill="#F6D884" stroke="#B37622" stroke-width="1.5"/>
+  <!-- Betel Leaves -->
+  <path d="M126 196 Q104 162 146 154 Q172 172 150 202 Z" fill="#2B7A3E"/>
+  <path d="M150 202 Q132 168 172 162 Q196 180 174 206 Z" fill="#358F4B"/>
+  <!-- Coconut -->
+  <circle cx="182" cy="148" r="36" fill="url(#coco)"/>
+  <path d="M168 122 Q182 110 198 124" fill="none" stroke="#623618" stroke-width="3"/>
+  <!-- Bananas -->
+  <path d="M214 176 Q256 164 282 192 Q256 200 220 194 Z" fill="#FACC15" stroke="#CA8A04" stroke-width="1.5"/>
+  <path d="M218 164 Q264 150 290 178 Q264 188 224 182 Z" fill="#FDE047" stroke="#CA8A04" stroke-width="1.5"/>
+  <!-- Jasmine & Marigold Garland -->
+  <circle cx="146" cy="208" r="10" fill="#F97316"/>
+  <circle cx="164" cy="216" r="10" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+  <circle cx="184" cy="218" r="10" fill="#F97316"/>
+  <circle cx="204" cy="216" r="10" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+</svg>

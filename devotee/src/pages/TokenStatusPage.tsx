@@ -77,7 +77,7 @@ export default function TokenStatusPage() {
               <p className="text-xs uppercase tracking-wider text-temple-gold">
                 {t('darshan.tokenNumber')}
               </p>
-              <p className="font-mono text-lg font-bold">{token.tokenNumber}</p>
+              <p className="code text-lg font-bold tracking-tight">{token.tokenNumber}</p>
             </div>
             <Badge tone="gold">{statusLabel(token.status, t)}</Badge>
           </div>
@@ -139,13 +139,13 @@ export default function TokenStatusPage() {
                 if (!zone) return null;
                 return (
                   <li key={zoneId} className="flex items-center gap-3">
-                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-maroon/10 font-mono text-xs font-bold text-maroon">
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-maroon/10 num text-xs font-bold text-maroon">
                       {index + 1}
                     </span>
                     <span className="flex-1 text-sm text-ink">{localised(zone, 'name')}</span>
                     <span
                       className={cn(
-                        'font-mono text-xs font-semibold',
+                        'num text-xs font-semibold',
                         zone.densityLevel === 'critical'
                           ? 'text-temple-crimson'
                           : zone.densityLevel === 'high'
