@@ -19,7 +19,6 @@ import {
   ShoppingBag,
   Ticket,
   UserRound,
-  UtensilsCrossed,
   X,
 } from 'lucide-react';
 import { DENSITY_COLORS, planFor } from '@shared/index';
@@ -42,7 +41,6 @@ export const HUB_LINKS: HubLink[] = [
   { to: '/account/pooja', key: 'pooja', Icon: Flame },
   { to: '/account/calendar', key: 'calendar', Icon: CalendarRange },
   { to: '/account/donations', key: 'give', Icon: HandCoins },
-  { to: '/account/annadanam', key: 'annadanam', Icon: UtensilsCrossed },
   { to: '/account/store', key: 'store', Icon: ShoppingBag },
   { to: '/account/bookings', key: 'bookings', Icon: ClipboardList },
   { to: '/account/membership', key: 'membership', Icon: CreditCard },

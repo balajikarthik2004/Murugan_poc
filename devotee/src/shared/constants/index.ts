@@ -36,7 +36,7 @@ export const TEMPLE = {
     morning: { open: '05:30', close: '12:30' },
     evening: { open: '16:00', close: '21:00' },
     abhishekam: '06:00',
-    deeparadhanai: '18:30',
+    deeparadhanai: '6:30 PM',
   },
 } as const;
 
