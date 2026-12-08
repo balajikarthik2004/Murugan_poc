@@ -49,22 +49,31 @@ export function HubBanner({
             : 'radial-gradient(circle, rgba(217,150,40,0.12) 0%, transparent 70%)',
         }}
       />
-      {/* Faded temple background on the right */}
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-1/2 overflow-hidden" aria-hidden>
+      {/* Seamless faded temple background on the right */}
+      <div
+        className="pointer-events-none absolute inset-y-0 right-0 w-[62%] overflow-hidden"
+        aria-hidden
+        style={{
+          WebkitMaskImage:
+            'linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.45) 36%, #000 78%, #000 100%)',
+          maskImage:
+            'linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.45) 36%, #000 78%, #000 100%)',
+        }}
+      >
         <img
           src={`${TEMPLE_ASSETS}hero-temple.png`}
           alt=""
           className={cn(
-            'h-full w-full object-cover object-center',
-            dark ? 'opacity-25' : 'opacity-15',
+            'h-full w-full object-cover object-[center_28%]',
+            dark ? 'opacity-50' : 'opacity-45',
           )}
         />
         <div
           className="absolute inset-0"
           style={{
             background: dark
-              ? 'linear-gradient(90deg, #0B2F25 0%, rgba(11,47,37,0.75) 55%, rgba(11,47,37,0.4) 100%)'
-              : 'linear-gradient(90deg, #FAF6F0 0%, rgba(250,246,240,0.78) 55%, rgba(243,235,221,0.35) 100%)',
+              ? 'linear-gradient(90deg, rgba(11,47,37,0.85) 0%, rgba(11,47,37,0.35) 55%, rgba(11,47,37,0.18) 100%)'
+              : 'linear-gradient(90deg, rgba(251,244,229,0.9) 0%, rgba(251,244,229,0.35) 55%, rgba(243,228,198,0.15) 100%)',
           }}
         />
       </div>

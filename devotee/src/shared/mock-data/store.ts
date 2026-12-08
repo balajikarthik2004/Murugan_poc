@@ -1,12 +1,6 @@
-/**
- * Temple store — prasadam, pooja materials and keepsakes sold at the counter
- * below the hill and posted to devotees who cannot climb.
- *
- * Prototype data. Prices are the sort a Tamil Nadu temple trust actually
- * charges; nothing here contacts a real catalogue or payment gateway.
- */
+/** Sample catalog for the temple store and Razorpay test checkout. */
 
-export type StoreCategory = 'prasadam' | 'pooja' | 'books' | 'gifts';
+export type StoreCategory = 'prasadam' | 'pooja' | 'books';
 
 export interface StoreProduct {
   id: string;
@@ -21,6 +15,8 @@ export interface StoreProduct {
   /** Unit shown beside the price, already localised at the call site. */
   unit?: string;
   inStock: boolean;
+  /** Optional low-stock count shown as an amber pill (e.g. "Only 15 left"). */
+  stockLeft?: number;
   /** Two-letter mark drawn into the product tile when there is no photograph. */
   mark: string;
   /** Background wash for the tile, chosen from the brand ramp. */
@@ -41,20 +37,6 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     inStock: true,
     mark: 'பஞ்',
     tone: 'gold',
-  },
-  {
-    id: 'prasadam-laddu',
-    name: 'Temple Laddu (box of 6)',
-    nameTA: 'கோயில் லட்டு (6)',
-    nameHI: 'मंदिर लड्डू (6)',
-    blurb: 'Hand-rolled the morning of the abhishekam and boxed at the counter.',
-    blurbTA: 'அபிஷேக நாள் காலையில் கையால் உருட்டி, கவுண்டரில் பெட்டியிடப்படுகிறது.',
-    blurbHI: 'अभिषेक की सुबह हाथ से बने और काउंटर पर पैक किए गए।',
-    category: 'prasadam',
-    price: 250,
-    inStock: true,
-    mark: 'லட்',
-    tone: 'ember',
   },
   {
     id: 'prasadam-vibhuti',
@@ -78,7 +60,7 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     blurb: 'A pair of brass cups with kumkum and sandal paste from the sannadhi.',
     blurbTA: 'சன்னதியின் குங்குமமும் சந்தனமும் அடங்கிய இரு பித்தளைக் கிண்ணங்கள்.',
     blurbHI: 'सन्निधि का कुमकुम और चंदन, पीतल की दो कटोरियों में।',
-    category: 'prasadam',
+    category: 'pooja',
     price: 180,
     inStock: true,
     mark: 'கு',
@@ -97,48 +79,6 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     inStock: true,
     mark: 'வி',
     tone: 'gold',
-  },
-  {
-    id: 'pooja-camphor',
-    name: 'Camphor & wick bundle',
-    nameTA: 'கற்பூரம் & திரி',
-    nameHI: 'कपूर और बाती',
-    blurb: 'A month of evening lamps: 100 g camphor with cotton wicks.',
-    blurbTA: 'ஒரு மாத மாலை விளக்குக்கு: 100 கிராம் கற்பூரம், பருத்தித் திரிகள்.',
-    blurbHI: 'एक महीने की संध्या-दीप सामग्री: 100 ग्राम कपूर और रुई की बातियाँ।',
-    category: 'pooja',
-    price: 220,
-    inStock: true,
-    mark: 'கற்',
-    tone: 'green',
-  },
-  {
-    id: 'pooja-archanai-kit',
-    name: 'Archanai thattu',
-    nameTA: 'அர்ச்சனைத் தட்டு',
-    nameHI: 'अर्चना थाली',
-    blurb: 'Coconut, betel, banana, flowers and camphor, arranged for the counter.',
-    blurbTA: 'தேங்காய், வெற்றிலை, வாழை, மலர், கற்பூரம் — கவுண்டருக்குத் தயாராக.',
-    blurbHI: 'नारियल, पान, केला, फूल और कपूर — काउंटर के लिए सजी थाली।',
-    category: 'pooja',
-    price: 150,
-    inStock: true,
-    mark: 'அர்',
-    tone: 'ember',
-  },
-  {
-    id: 'pooja-rudraksha',
-    name: 'Rudraksha mala',
-    nameTA: 'ருத்ராட்ச மாலை',
-    nameHI: 'रुद्राक्ष माला',
-    blurb: '108 five-faced beads strung on cotton, for the Sashti vratham.',
-    blurbTA: 'சஷ்டி விரதத்திற்கு, பருத்தி நூலில் கோக்கப்பட்ட 108 பஞ்சமுக மணிகள்.',
-    blurbHI: 'षष्ठी व्रत के लिए रुई के धागे में पिरोए 108 पंचमुखी दाने।',
-    category: 'pooja',
-    price: 850,
-    inStock: false,
-    mark: 'ரு',
-    tone: 'deep',
   },
   {
     id: 'book-kanda-sashti',
@@ -169,59 +109,60 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     tone: 'gold',
   },
   {
-    id: 'book-audio',
-    name: 'Kavasam audio (USB)',
-    nameTA: 'கவச ஒலி (USB)',
-    nameHI: 'कवचम ऑडियो (USB)',
-    blurb: 'Morning and evening recitation recorded at the sanctum, on a 16 GB drive.',
-    blurbTA: 'மூலஸ்தானத்தில் பதிவான காலை, மாலைப் பாராயணம் — 16 GB டிரைவில்.',
-    blurbHI: 'गर्भगृह में रिकॉर्ड पाठ, 16 GB ड्राइव पर।',
-    category: 'books',
-    price: 390,
+    id: 'murugan-framed-photo',
+    name: 'Framed Deity Photo (8×10)',
+    nameTA: 'முருகன் திருவுருவப் படம் (8×10)',
+    nameHI: 'मुरुगन देव चित्र फ़्रेम (8×10)',
+    blurb: 'Sacred 8×10 archival print of Lord Murugan in an antique teakwood temple frame.',
+    blurbTA: 'தேக்குமரச் சட்டத்தில் 8×10 அருள்மிகு முருகன் திருவுருவப் படம்.',
+    blurbHI: 'सागौन फ़्रेम में भगवान मुरुगन का 8×10 पावन चित्र।',
+    category: 'pooja',
+    price: 2499,
     inStock: true,
-    mark: 'ஒலி',
+    mark: 'படம்',
     tone: 'deep',
   },
   {
-    id: 'gift-vel-pendant',
-    name: 'Silver Vel pendant',
-    nameTA: 'வெள்ளி வேல் தொங்கட்டான்',
-    nameHI: 'चाँदी का वेल पेंडेंट',
-    blurb: '92.5 silver, cast after the Vel held by the hilltop statue.',
-    blurbTA: 'மலைமேல் சிலை ஏந்தும் வேலின் வடிவில், 92.5 வெள்ளியில்.',
-    blurbHI: '92.5 चाँदी में, पहाड़ी मूर्ति के वेल की आकृति पर।',
-    category: 'gifts',
-    price: 1100,
+    id: 'murugan-vibhuthi-jawadhu',
+    name: 'Sacred Vibhuthi & Jawadhu Set',
+    nameTA: 'திருநீறு & ஜவ்வாது தொகுப்பு',
+    nameHI: 'पवित्र विभूति व जवादु सेट',
+    blurb: 'Pure sanctum Vibhuthi paired with traditional fragrant Jawadhu herbal powder.',
+    blurbTA: 'சன்னதி திருநீறு மற்றும் நறுமண ஜவ்வாது பொடி இணைந்த தொகுப்பு.',
+    blurbHI: 'सन्निधि की शुद्ध विभूति और सुगंधित पारंपरिक जवादु चूर्ण।',
+    category: 'prasadam',
+    price: 749,
     inStock: true,
+    mark: 'ஜவ்',
+    tone: 'green',
+  },
+  {
+    id: 'murugan-silver-vel',
+    name: 'Silver Vel (Spear) Replica',
+    nameTA: 'வெள்ளி வேல் (சிறு வடிவம்)',
+    nameHI: 'चाँदी का वेल प्रतिकृति',
+    blurb: 'Miniature silver-plated Vel, the divine weapon of Lord Murugan.',
+    blurbTA: 'முருகப்பெருமானின் திருக்கர வேலின் வெள்ளிப் பூச்சுச் சிறு வடிவம்.',
+    blurbHI: 'भगवान मुरुगन के दिव्य अस्त्र वेल की लघु रजत प्रतिकृति।',
+    category: 'pooja',
+    price: 2899,
+    inStock: true,
+    stockLeft: 15,
     mark: 'வேல்',
     tone: 'gold',
   },
   {
-    id: 'gift-statue-frame',
-    name: '92-ft statue photo frame',
-    nameTA: '92 அடி சிலை படச்சட்டம்',
-    nameHI: '92 फुट मूर्ति फ़ोटो फ़्रेम',
-    blurb: 'Kumbhabhishekam-morning photograph, printed and framed in teak.',
-    blurbTA: 'கும்பாபிஷேக காலைப் புகைப்படம், தேக்குச் சட்டத்தில்.',
-    blurbHI: 'कुंभाभिषेकम की सुबह का चित्र, सागौन फ़्रेम में।',
-    category: 'gifts',
-    price: 650,
+    id: 'murugan-palani-panchamirtham',
+    name: 'Palani Panchamirtham (500g)',
+    nameTA: 'பழனி பஞ்சாமிர்தம் (500 கிராம்)',
+    nameHI: 'पलनी पंचामृत (500g)',
+    blurb: 'Traditional 500g temple panchamirtham prepared with hill banana, honey, and jaggery.',
+    blurbTA: 'மலை வாழை, தேன், வெல்லம் கலந்த பாரம்பரிய 500 கிராம் பஞ்சாமிர்தம்.',
+    blurbHI: 'पहाड़ी केले, शहद और गुड़ से बना पारंपरिक 500 ग्राम पंचामृत।',
+    category: 'prasadam',
+    price: 999,
     inStock: true,
-    mark: '92',
-    tone: 'deep',
-  },
-  {
-    id: 'gift-peacock',
-    name: 'Peacock brass bell',
-    nameTA: 'மயில் பித்தளை மணி',
-    nameHI: 'मोर पीतल घंटी',
-    blurb: 'A small hand bell with the peacock handle used at the evening lamp.',
-    blurbTA: 'மாலை தீபாராதனையில் பயன்படும் மயில் கைப்பிடி மணி.',
-    blurbHI: 'संध्या दीपाराधना में प्रयुक्त मोर-हत्थे वाली छोटी घंटी।',
-    category: 'gifts',
-    price: 480,
-    inStock: true,
-    mark: 'மயி',
+    mark: 'பழ',
     tone: 'ember',
   },
 ];
@@ -230,17 +171,33 @@ export function productById(id: string): StoreProduct | undefined {
   return STORE_PRODUCTS.find((p) => p.id === id);
 }
 
-/** Postage is waived once the basket passes this amount. */
+/** Postage is waived when the basket reaches this amount. */
 export const FREE_POSTAGE_ABOVE = 1500;
 export const POSTAGE_FLAT = 80;
+export const STORE_MAX_QUANTITY = 9;
 
-/** `AMT-STORE-261208-4821` — the reference printed on the counter slip. */
-export function orderReference(date = new Date()): string {
-  const stamp = [
-    String(date.getFullYear()).slice(2),
-    String(date.getMonth() + 1).padStart(2, '0'),
-    String(date.getDate()).padStart(2, '0'),
-  ].join('');
-  const serial = String(Math.floor(Math.random() * 9000) + 1000);
-  return `AMT-STORE-${stamp}-${serial}`;
+export type Fulfilment = 'collect' | 'post';
+
+export interface CartLine {
+  productId: string;
+  quantity: number;
+}
+
+export function resolveCart(lines: CartLine[], fulfilment: Fulfilment) {
+  const resolved = lines.flatMap((line) => {
+    const product = productById(line.productId);
+    if (!product?.inStock) return [];
+    return [{ ...line, product, lineTotal: product.price * line.quantity }];
+  });
+  const subtotal = resolved.reduce((sum, line) => sum + line.lineTotal, 0);
+  const postage = fulfilment === 'post' && subtotal > 0 && subtotal < FREE_POSTAGE_ABOVE
+    ? POSTAGE_FLAT
+    : 0;
+  return {
+    lines: resolved,
+    subtotal,
+    postage,
+    total: subtotal + postage,
+    count: resolved.reduce((sum, line) => sum + line.quantity, 0),
+  };
 }

@@ -1,9 +1,24 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';
+import { createStoreCheckoutHandler } from './api/store-checkout';
 
-export default defineConfig({
-  plugins: [react()],
+function storeCheckout(mode: string): Plugin {
+  const handle = createStoreCheckoutHandler(loadEnv(mode, process.cwd(), 'RAZORPAY_'));
+  const install = (server: Pick<import('vite').ViteDevServer, 'middlewares'>) => {
+    server.middlewares.use('/api/store-checkout', (req, res) => {
+      void handle(req, res);
+    });
+  };
+  return {
+    name: 'temple-store-checkout',
+    configureServer: install,
+    configurePreviewServer: install,
+  };
+}
+
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), storeCheckout(mode)],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -27,4 +42,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

@@ -146,7 +146,7 @@ export default function AccountDashboardPage() {
 
         <div className="relative z-10 grid gap-3.5 p-4 sm:p-5 lg:grid-cols-[1.15fr_0.95fr_1fr] lg:items-center">
           {/* Left floating white glass card */}
-          <div className="rounded-2xl border border-[#E8E2D5]/90 bg-white/92 p-4 shadow-sm backdrop-blur-md">
+          <div className="rounded-2xl border border-[#E8E2D5] bg-white/95 p-4 shadow-md backdrop-blur-md">
             <div className="flex items-start gap-3">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#FAF6F0] p-1 ring-1 ring-[#E8E2D5]">
                 <TempleLogo size="sm" rounded="rounded-lg" className="h-full w-full" />
@@ -178,7 +178,7 @@ export default function AccountDashboardPage() {
           </div>
 
           {/* Center floating white glass queue card */}
-          <div className="rounded-2xl border border-[#E8E2D5]/90 bg-white/92 p-4 text-center shadow-sm backdrop-blur-md">
+          <div className="rounded-2xl border border-[#E8E2D5] bg-white/95 p-4 text-center shadow-md backdrop-blur-md">
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#756E65]">
               {t('darshan.liveQueue')}
             </p>
@@ -200,12 +200,12 @@ export default function AccountDashboardPage() {
               {
                 label: t('crowd.totalInside'),
                 value: formatNumber(snapshot.totalCount),
-                tone: 'bg-white/92 text-[#0B2F25]',
+                tone: 'bg-white/95 text-[#0B2F25]',
               },
               {
                 label: t('hub.dash.offered'),
                 value: formatINR(totals.given),
-                tone: 'bg-white/92 text-[#0B2F25]',
+                tone: 'bg-white/95 text-[#0B2F25]',
               },
               {
                 label: t('hub.land.nextLamp'),
@@ -575,7 +575,7 @@ export default function AccountDashboardPage() {
                           <img
                             src={thumb}
                             alt={localised(product, 'name')}
-                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                            className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
                           />
                         ) : (
                           (() => {

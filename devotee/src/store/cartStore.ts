@@ -1,25 +1,12 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import {
-  FREE_POSTAGE_ABOVE,
-  POSTAGE_FLAT,
-  productById,
-  type StoreProduct,
-} from '@shared/index';
-
-export type Fulfilment = 'collect' | 'post';
-
-export interface CartLine {
-  productId: string;
-  quantity: number;
-}
+import { productById, STORE_MAX_QUANTITY, type CartLine, type Fulfilment } from '@shared/index';
 
 interface CartState {
   lines: CartLine[];
   fulfilment: Fulfilment;
   add: (productId: string, quantity?: number) => void;
   setQuantity: (productId: string, quantity: number) => void;
-  remove: (productId: string) => void;
   clear: () => void;
   setFulfilment: (value: Fulfilment) => void;
 }
@@ -39,17 +26,18 @@ export const useCartStore = create<CartState>()(
 
       add: (productId, quantity = 1) =>
         set((state) => {
+          if (!productById(productId)?.inStock || !Number.isInteger(quantity) || quantity <= 0) return state;
           const existing = state.lines.find((l) => l.productId === productId);
           if (existing) {
             return {
               lines: state.lines.map((l) =>
                 l.productId === productId
-                  ? { ...l, quantity: Math.min(9, l.quantity + quantity) }
+                  ? { ...l, quantity: Math.min(STORE_MAX_QUANTITY, l.quantity + quantity) }
                   : l,
               ),
             };
           }
-          return { lines: [...state.lines, { productId, quantity }] };
+          return { lines: [...state.lines, { productId, quantity: Math.min(STORE_MAX_QUANTITY, quantity) }] };
         }),
 
       setQuantity: (productId, quantity) =>
@@ -58,43 +46,24 @@ export const useCartStore = create<CartState>()(
             quantity <= 0
               ? state.lines.filter((l) => l.productId !== productId)
               : state.lines.map((l) =>
-                  l.productId === productId ? { ...l, quantity: Math.min(9, quantity) } : l,
+                  l.productId === productId ? { ...l, quantity: Math.min(STORE_MAX_QUANTITY, quantity) } : l,
                 ),
         })),
-
-      remove: (productId) =>
-        set((state) => ({ lines: state.lines.filter((l) => l.productId !== productId) })),
 
       clear: () => set({ lines: [] }),
 
       setFulfilment: (fulfilment) => set({ fulfilment }),
     }),
-    { name: 'amt.cart' },
+    {
+      name: 'amt.cart',
+      merge: (saved, current) => {
+        const persisted = saved as Partial<CartState> | undefined;
+        return {
+          ...current,
+          fulfilment: persisted?.fulfilment === 'post' ? 'post' : 'collect',
+          lines: (persisted?.lines ?? []).filter((line) => productById(line.productId)?.inStock),
+        };
+      },
+    },
   ),
 );
-
-export interface ResolvedLine extends CartLine {
-  product: StoreProduct;
-  lineTotal: number;
-}
-
-/** Joins basket lines to the catalogue and works out what is owed. */
-export function resolveCart(lines: CartLine[], fulfilment: Fulfilment) {
-  const resolved: ResolvedLine[] = lines.flatMap((line) => {
-    const product = productById(line.productId);
-    if (!product) return [];
-    return [{ ...line, product, lineTotal: product.price * line.quantity }];
-  });
-
-  const subtotal = resolved.reduce((sum, l) => sum + l.lineTotal, 0);
-  const postage =
-    fulfilment === 'collect' || subtotal === 0 || subtotal >= FREE_POSTAGE_ABOVE ? 0 : POSTAGE_FLAT;
-
-  return {
-    lines: resolved,
-    subtotal,
-    postage,
-    total: subtotal + postage,
-    count: resolved.reduce((sum, l) => sum + l.quantity, 0),
-  };
-}

@@ -424,6 +424,10 @@ export const SEVAS: SevaDefinition[] = [
   },
 ];
 
+export const POOJA_BOOKING_OPTIONS = SEVAS.filter(
+  (seva) => seva.isActive && seva.id !== 'annadanam-sponsor',
+);
+
 /* -------------------------------------------------------- Donation causes */
 
 export const DONATION_CAUSES = [

@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
-import { Check, Clock, Users } from 'lucide-react';
+import { sevaImageFor } from '@/components/temple/sevaImages';
+import { Check, Clock } from 'lucide-react';
 import {
   NAKSHATRAMS,
-  SEVAS,
+  POOJA_BOOKING_OPTIONS,
   addDays,
   formatINR,
   type SevaBooking,
@@ -139,7 +140,7 @@ export default function SevaPage() {
         <section id="seva-options" className="min-w-0 scroll-mt-32 space-y-4">
           <h2 className="font-display text-xl text-maroon">{t('seva.selectSeva')}</h2>
           <div className="grid gap-3 sm:grid-cols-2">
-            {SEVAS.map((seva) => {
+            {POOJA_BOOKING_OPTIONS.map((seva) => {
               const active = selected?.id === seva.id;
               return (
                 <button
@@ -152,6 +153,13 @@ export default function SevaPage() {
                     active && 'border-temple-gold-600 bg-temple-gold-100/50 ring-1 ring-temple-gold-600',
                   )}
                 >
+                  <img
+                    src={sevaImageFor(seva.id)}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-video w-full rounded-xl object-cover"
+                  />
                   <div className="flex w-full flex-wrap items-center justify-between gap-2">
                     <span className="grid h-9 w-9 place-items-center rounded-lg bg-temple-gold-100 text-temple-gold-700">
                       {active ? <Check className="h-5 w-5" aria-hidden /> : <LotusIcon className="h-5 w-5" />}
@@ -164,16 +172,13 @@ export default function SevaPage() {
                   <p className="flex-1 text-sm leading-relaxed text-slate">
                     {localised(seva, 'description')}
                   </p>
-                  <div className="flex flex-wrap gap-2">
-                    {seva.durationMin > 0 && (
+                  {seva.durationMin > 0 && (
+                    <div className="flex">
                       <Badge tone="neutral" icon={<Clock className="h-3 w-3" />}>
                         {seva.durationMin} {t('common.minutes')}
                       </Badge>
-                    )}
-                    <Badge tone="green" icon={<Users className="h-3 w-3" />}>
-                      {seva.dailyCapacity} {t('seva.perDay')}
-                    </Badge>
-                  </div>
+                    </div>
+                  )}
                 </button>
               );
             })}

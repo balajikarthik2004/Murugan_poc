@@ -3,7 +3,6 @@ import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react
 import { useTranslation } from 'react-i18next';
 import {
   Bell,
-  CalendarHeart,
   CalendarRange,
   ChevronRight,
   ClipboardList,
@@ -42,7 +41,6 @@ export const HUB_LINKS: HubLink[] = [
   { to: '/account/darshan', key: 'darshan', Icon: Ticket },
   { to: '/account/pooja', key: 'pooja', Icon: Flame },
   { to: '/account/calendar', key: 'calendar', Icon: CalendarRange },
-  { to: '/account/marriage', key: 'marriage', Icon: CalendarHeart },
   { to: '/account/donations', key: 'give', Icon: HandCoins },
   { to: '/account/annadanam', key: 'annadanam', Icon: UtensilsCrossed },
   { to: '/account/store', key: 'store', Icon: ShoppingBag },
@@ -115,20 +113,37 @@ function Rail({ onNavigate }: { onNavigate?: () => void }) {
         </ul>
       </nav>
 
-      {/* ------------------------- Bottom decorative gopuram fade (omg-devi) */}
-      <div className="pointer-events-none relative h-36 shrink-0 overflow-hidden" aria-hidden>
-        <img
-          src="/assets/temple/temple-cleaned-portrait.png"
-          alt=""
-          className="h-full w-full object-cover object-top opacity-45"
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(180deg, #0B2F25 0%, rgba(11, 47, 37, 0.55) 48%, rgba(11, 47, 37, 0.85) 100%)',
-          }}
-        />
+      {/* ---------------------- Bottom Om Saravana Bhava Vel card */}
+      <div className="shrink-0 px-3 pb-7 pt-2">
+        <div className="relative h-[86px] overflow-hidden rounded-[14px] border border-[#D99628]/50 bg-[#092C22] shadow-[0_8px_20px_-8px_rgba(0,0,0,0.45)]">
+          <img
+            src="/assets/temple/sidebar-vel-banner.jpg"
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover object-left"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(9,44,34,0) 24%, rgba(9,44,34,0.82) 48%, rgba(9,44,34,0.96) 66%, #092C22 100%)',
+            }}
+          />
+          <div className="absolute inset-y-0 right-0 z-10 flex w-[58%] flex-col items-center justify-center pr-2.5 text-center">
+            <div className="flex w-full items-center justify-center gap-1.5" aria-hidden>
+              <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#E5B869]/85" />
+              <svg viewBox="0 0 16 20" className="h-3.5 w-3 text-[#E5B869]" fill="currentColor">
+                <path d="M8 1C10.8 4.8 11.4 8.2 8 11.6C4.6 8.2 5.2 4.8 8 1Z" />
+                <rect x="7.2" y="11.2" width="1.6" height="7.5" rx="0.8" />
+                <circle cx="8" cy="7" r="1.2" fill="#092C22" />
+              </svg>
+              <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#E5B869]/85" />
+            </div>
+            <p className="mt-1.5 font-serif text-[12.5px] italic leading-tight tracking-wide text-[#FAF6F0] drop-shadow-sm">
+              Om Saravana Bhava
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );

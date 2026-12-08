@@ -1,5 +1,28 @@
 Azhagan Murugan Temple website mockup assets
 
+## Pooja booking artwork
+
+The built-in OpenAI ImageGen tool generated one image for each pooja or seva. The
+booking pages use the WebP exports in `public/images/pooja/`.
+
+The shared prompt asked for a 16:9, photorealistic illustration for an Azhagan
+Murugan Temple booking card. It specified Tamil Hindu ritual details, documentary
+lighting, tactile stone and brass, warm gold and deep temple-green undertones,
+and placement of the main subject within the center 65 percent of the frame.
+It called for a representative scene with headroom for cropping and a frame
+free of text, graphics, logos, borders, watermarks, and collage elements.
+
+- `abhishekam.webp` · Abhishekam. A continuous thin stream of milk pours from a brass kalash held by a priest's hands onto the crown and shoulders of a small traditional black granite standing Lord Murugan idol. A modest garland, a brass catch basin and softly lit granite sanctum anchor the scene.
+- `archana.webp` · Archana for Lord Murugan. Close-up of a priest's hand holding a pinch of loose jasmine petals above a polished brass archana thali with red hibiscus, loose jasmine, kumkum and small offering cups, with a dark Tamil temple shrine softly out of focus. Avoid showing an anointing or pouring action.
+- `kavadi.webp` · Kavadi Seva. A devotee seen from behind steadily carrying a traditional Tamil arched shoulder kavadi, decorated with peacock feathers, yellow and red flowers, climbing the granite steps of a hill temple in Hosur's rocky landscape in early morning. Devotee wears an understated white veshti, no piercing, no recognizable face. Entire colorful arch reads clearly at small size.
+- `annadanam-sponsor.webp` · Annadanam. A volunteer serves freshly cooked rice from a stainless steel ladle onto a green banana leaf with a little sambar and two South Indian vegetable sides, with a second row of leaves receding in a simple temple dining hall. Show hands and food in appetizing detail, no visible faces.
+- `deeparadhanai.webp` · Special Deeparadhanai. A priest's hand raises a brass multi-wick aarti lamp with a row of distinct bright steady flames, against the softly defocused tall golden standing Lord Murugan statue at dusk, in an open hilltop temple courtyard. Make the multi-wick offering lamp the foreground subject, with legible silhouette and gentle smoke.
+- `vel-pooja.webp` · Vel Pooja. A single sacred Tamil Murugan Vel, with its traditional leaf-shaped silver spearhead, standing vertically in a stone shrine and dressed with a clean fresh jasmine and crimson garland. One small oil lamp on the floor. Center the iconic ritual object and softly light its engraved silver. No person holding the Vel.
+- `sani-pooja.webp` · Saneeswara Pooja. In a Tamil temple's small niche, a low brass sesame-oil diya glows beside a shallow bowl of black sesame seeds and a small brass vessel of til oil. A modest dark-stone Saneeswaran shrine figure is soft in the background. Bring the black sesame and the single humble lamp into sharp focus, clearly different from a multi-wick aarti.
+- `thirukalyanam.webp` · Murugan Thirukalyanam celestial wedding. Beneath a floral Tamil temple wedding mandapam, respectfully depict a traditional bronze festival murti group, Lord Murugan in the center with Valli and Deivanai on either side, dressed in silk and fresh jasmine and crimson garlands. Temple brass lamps and small offering trays below. Show this as a sacred ceremony setting with murtis, without human wedding portraits.
+
+## Temple photography and design assets
+
 Real footage stills: darshan-gopuram.jpg, crowd-approach.jpg, visit-complex.jpg, about-temple-aerial.jpg. Source: user-uploaded threads-video-1.mp4.
 
 Edited images: hero-temple.png and temple-cleaned-portrait.png use AI cleanup/compositing based on the uploaded temple image. The Tamil Muruga sign remains.

@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Toaster } from 'sonner';
 import { Footer, Header, MobileNav } from '@/components/layout';
@@ -12,7 +12,6 @@ import AccountDashboardPage from '@/pages/account/AccountDashboardPage';
 import AccountDarshanPage from '@/pages/account/AccountDarshanPage';
 import AccountPoojaPage from '@/pages/account/AccountPoojaPage';
 import AccountCalendarPage from '@/pages/account/AccountCalendarPage';
-import AccountMarriagePage from '@/pages/account/AccountMarriagePage';
 import AccountGivePage from '@/pages/account/AccountGivePage';
 import AccountStorePage from '@/pages/account/AccountStorePage';
 import BookingsPage from '@/pages/account/BookingsPage';
@@ -96,7 +95,7 @@ export default function App() {
               <Route path="darshan" element={<AccountDarshanPage />} />
               <Route path="pooja" element={<AccountPoojaPage />} />
               <Route path="calendar" element={<AccountCalendarPage />} />
-              <Route path="marriage" element={<AccountMarriagePage />} />
+              <Route path="marriage" element={<Navigate to="/account/pooja" replace />} />
               <Route path="donations" element={<AccountGivePage />} />
               <Route path="receipts" element={<DonationHistoryPage />} />
               <Route path="store" element={<AccountStorePage />} />
