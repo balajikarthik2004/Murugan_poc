@@ -241,34 +241,58 @@ function VelBanner() {
 
   return (
     <motion.section
-      className="vel-banner"
+      className="vel-banner-wrap"
       aria-labelledby="vel-banner-title"
       initial={prefersReducedMotion ? false : { opacity: 0, y: 36 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.18 }}
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
     >
-      <div className="vel-banner-media" aria-hidden="true">
-        <img
-          src={`${TEMPLE_ASSETS}vel-banner.png`}
-          alt=""
-          className="vel-banner-img"
-          loading="lazy"
-          decoding="async"
-        />
-      </div>
-      <div className="vel-banner-scrim" aria-hidden="true" />
-
-      <div className="vel-banner-inner">
-        <div className="vel-banner-copy">
-          <h2 id="vel-banner-title" className="vel-banner-title">
-            {t('hub.land.velTitleLine1')}
-            <br />
-            {t('hub.land.velTitleLine2')}
-          </h2>
-          <TempleRule />
-          <p className="vel-banner-body">{t('hub.land.velBody')}</p>
+      <div className="vel-banner">
+        <div className="vel-banner-media" aria-hidden="true">
+          <img
+            src={`${TEMPLE_ASSETS}vel-banner.png`}
+            alt=""
+            className="vel-banner-img"
+            loading="lazy"
+            decoding="async"
+          />
         </div>
+        <div className="vel-banner-scrim" aria-hidden="true" />
+
+        <div className="vel-banner-inner">
+          <div className="vel-banner-copy">
+            <h2 id="vel-banner-title" className="vel-banner-title">
+              {t('hub.land.velTitleLine1')}
+              <br />
+              {t('hub.land.velTitleLine2')}
+            </h2>
+            <TempleRule />
+            <p className="vel-banner-body">{t('hub.land.velBody')}</p>
+          </div>
+        </div>
+
+        {/* Gold scalloped frame border */}
+        <svg
+          viewBox="0 0 1200 360"
+          preserveAspectRatio="none"
+          className="vel-banner-frame"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M 36,2 C 26,2 20,8 20,16 C 10,16 2,24 2,34 L 2,326 C 2,336 10,344 20,344 C 20,352 26,358 36,358 L 1164,358 C 1174,358 1180,352 1180,344 C 1190,344 1198,336 1198,326 L 1198,34 C 1198,24 1190,16 1180,16 C 1180,8 1174,2 1164,2 Z"
+            stroke="#D99628"
+            strokeWidth="2"
+            opacity="0.85"
+          />
+          <path
+            d="M 40,7 C 32,7 26,12 26,19 C 16,19 8,26 8,35 L 8,325 C 8,334 16,341 26,341 C 26,348 32,353 40,353 L 1160,353 C 1168,353 1174,348 1174,341 C 1184,341 1192,334 1192,325 L 1192,35 C 1192,26 1184,19 1174,19 C 1174,12 1168,7 1160,7 Z"
+            stroke="#F0BE60"
+            strokeWidth="0.9"
+            opacity="0.45"
+          />
+        </svg>
       </div>
     </motion.section>
   );
@@ -450,182 +474,87 @@ export default function HomePage() {
     <div className="landing">
       <TempleHero bottomSlot={<TodayBand />} />
 
-      {/* ------------------------------------------------ Ways to worship */}
-      <motion.section
-        className="ways relative overflow-hidden"
-        aria-labelledby="ways-title"
-        initial={prefersReducedMotion ? false : { opacity: 0, y: 36 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.16 }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      >
-        {/* Shared SVG clipPaths for the cusped ogee temple arch card & photo */}
-        <svg className="pointer-events-none absolute h-0 w-0" aria-hidden="true">
-          <defs>
-            <clipPath id="temple-arch-clip" clipPathUnits="objectBoundingBox">
-              <path d="M 0.04,1 Q 0,1 0,0.92 L 0,0.28 C 0.03,0.18 0.14,0.16 0.18,0.12 C 0.28,0.07 0.42,0.06 0.5,0 C 0.58,0.06 0.72,0.07 0.82,0.12 C 0.86,0.16 0.97,0.18 1,0.28 L 1,0.92 Q 1,1 0.96,1 Z" />
-            </clipPath>
-          </defs>
-        </svg>
+      {/* Continuous scenic hilltop backdrop uniting all below-hero sections */}
+      <div className="landing-scenic-body">
+        {/* Soft misty hill silhouettes & warm golden horizon layers */}
+        <div className="landing-scenic-bg" aria-hidden="true">
+          <svg
+            viewBox="0 0 1440 420"
+            preserveAspectRatio="none"
+            className="scenic-hills-top"
+            fill="none"
+          >
+            <path
+              d="M0 180 C220 110, 420 210, 720 155 C1020 100, 1240 190, 1440 130 L1440 420 L0 420 Z"
+              fill="rgba(214, 191, 152, 0.22)"
+            />
+            <path
+              d="M0 240 C280 180, 520 270, 840 210 C1120 155, 1300 230, 1440 195 L1440 420 L0 420 Z"
+              fill="rgba(182, 162, 126, 0.18)"
+            />
+          </svg>
 
-        <div className="section-head ways-head">
-          <div className="ways-eyebrow-row">
-            <span className="ways-eyebrow-line" aria-hidden="true" />
-            <p className="eyebrow-gold">{t('hub.land.offeringsEyebrow')}</p>
-            <span className="ways-eyebrow-line ways-eyebrow-line-r" aria-hidden="true" />
-          </div>
-          <h2 id="ways-title" className="display-lg">
-            {t('hub.land.offeringsTitle')}
-          </h2>
-          <div className="ways-lotus-rule" aria-hidden="true">
-            <span className="ways-lotus-line" />
-            <LotusOrnament className="h-4 w-8 text-[#D99628]" />
-            <span className="ways-lotus-line ways-lotus-line-r" />
-          </div>
+          {/* Subtle hanging brass lamps on left & right shoulders */}
+          <svg viewBox="0 0 60 130" className="scenic-lamp scenic-lamp-l" fill="none">
+            <line x1="30" y1="0" x2="30" y2="82" stroke="#BF8128" strokeWidth="1.5" strokeDasharray="3 2" opacity="0.65" />
+            <path d="M18 86h24l-4 10H22l-4-10Z" fill="#D99628" opacity="0.7" />
+            <path d="M24 96h12l-3 8h-6l-3-8Z" fill="#BF8128" opacity="0.7" />
+            <path d="M30 73c2.8 4 3.5 7.5 0 11-3.5-3.5-2.8-7 0-11Z" fill="#F6C85F" opacity="0.85" />
+          </svg>
+          <svg viewBox="0 0 60 130" className="scenic-lamp scenic-lamp-r" fill="none">
+            <line x1="30" y1="0" x2="30" y2="82" stroke="#BF8128" strokeWidth="1.5" strokeDasharray="3 2" opacity="0.65" />
+            <path d="M18 86h24l-4 10H22l-4-10Z" fill="#D99628" opacity="0.7" />
+            <path d="M24 96h12l-3 8h-6l-3-8Z" fill="#BF8128" opacity="0.7" />
+            <path d="M30 73c2.8 4 3.5 7.5 0 11-3.5-3.5-2.8-7 0-11Z" fill="#F6C85F" opacity="0.85" />
+          </svg>
+
+          {/* Bottom misty hills & distant gopuram silhouette above footer */}
+          <svg
+            viewBox="0 0 1440 260"
+            preserveAspectRatio="none"
+            className="scenic-hills-bottom"
+            fill="none"
+          >
+            <path
+              d="M0 140 C260 80, 520 175, 860 115 C1140 65, 1310 120, 1440 90 L1440 260 L0 260 Z"
+              fill="rgba(164, 154, 122, 0.22)"
+            />
+            <path
+              d="M0 195 C320 145, 640 215, 980 160 C1200 125, 1340 170, 1440 155 L1440 260 L0 260 Z"
+              fill="rgba(122, 126, 94, 0.2)"
+            />
+          </svg>
         </div>
 
-        <div className="ways-grid">
-          {WAYS.map(({ to, titleKey, bodyKey, ctaKey, image, imagePos, Icon }, idx) => (
-            <motion.article
-              key={to}
-              className="way-card"
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ delay: idx * 0.12, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            >
-              {/* Outer arched temple plaque frame */}
-              <svg
-                viewBox="0 0 360 490"
-                preserveAspectRatio="none"
-                className="way-card-frame"
-                fill="none"
-                aria-hidden="true"
-              >
-                <defs>
-                  <linearGradient id={`wayCardBg-${idx}`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#FFFDF9" />
-                    <stop offset="100%" stopColor="#FAF1E2" />
-                  </linearGradient>
-                  <linearGradient id={`wayCardGold-${idx}`} x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#E6BE73" />
-                    <stop offset="50%" stopColor="#D4952B" />
-                    <stop offset="100%" stopColor="#E6BE73" />
-                  </linearGradient>
-                </defs>
-                {/* Outer plaque fill + gold border */}
-                <path
-                  d="M 24,488 Q 2,488 2,466 L 2,62 Q 2,40 24,38 C 72,36 138,24 180,2 C 222,24 288,36 336,38 Q 358,40 358,62 L 358,466 Q 358,488 336,488 Z"
-                  fill={`url(#wayCardBg-${idx})`}
-                  stroke={`url(#wayCardGold-${idx})`}
-                  strokeWidth="2"
-                />
-                {/* Inner fine hairline */}
-                <path
-                  d="M 28,481 Q 9,481 9,462 L 9,66 Q 9,47 28,45 C 74,43 139,31 180,10 C 221,31 286,43 332,45 Q 351,47 351,66 L 351,462 Q 351,481 332,481 Z"
-                  stroke="#D99628"
-                  strokeWidth="0.9"
-                  opacity="0.45"
-                />
-              </svg>
-
-              {/* Top cusped-arch photo + gold outline */}
-              <div className="way-art-wrap">
-                <div className="way-art">
-                  <img
-                    src={TEMPLE_ASSETS + image}
-                    alt=""
-                    className={imagePos}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                <svg
-                  viewBox="0 0 320 200"
-                  preserveAspectRatio="none"
-                  className="way-art-border"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M 13,199 Q 1,199 1,183 L 1,56 C 10,36 45,32 58,24 C 90,14 134,12 160,1 C 186,12 230,14 262,24 C 275,32 310,36 319,56 L 319,183 Q 319,199 307,199 Z"
-                    stroke="#D99628"
-                    strokeWidth="2"
-                  />
-                </svg>
-              </div>
-
-              <span className="way-badge" aria-hidden="true">
-                <Icon />
-              </span>
-
-              <h3 className="way-title">{t(titleKey)}</h3>
-              <p className="way-body">{t(bodyKey)}</p>
-
-              <Link to={to} className="way-cta">
-                {t(ctaKey)}
-                <ArrowRight aria-hidden="true" />
-              </Link>
-
-              {/* Bottom corner filigree & lotus divider */}
-              <div className="way-card-footer" aria-hidden="true">
-                <CardFiligreeCorner className="way-corner" />
-                <div className="way-bottom-lotus">
-                  <span className="way-taper-line" />
-                  <span className="way-diamond" />
-                  <LotusOrnament className="h-4 w-8 text-[#D99628]" />
-                  <span className="way-diamond" />
-                  <span className="way-taper-line way-taper-line-r" />
-                </div>
-                <CardFiligreeCorner className="way-corner -scale-x-100" />
-              </div>
-            </motion.article>
-          ))}
-        </div>
-      </motion.section>
-
-      <VelBanner />
-
-      <FestivalsSection />
-
-      {/* -------------------------------------------------- Our hill, our temple */}
-      <motion.section
-        className="about-section"
-        id="about"
-        aria-labelledby="about-title"
-        initial={prefersReducedMotion ? false : { opacity: 0, y: 36 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.16 }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      >
-        {/* Faint decorative hill sketch watermark on the bottom right */}
-        <svg
-          viewBox="0 0 360 120"
-          className="about-hill-watermark"
-          aria-hidden="true"
-          fill="none"
+        {/* ------------------------------------------------ Ways to worship */}
+        <motion.section
+          className="ways relative overflow-hidden"
+          aria-labelledby="ways-title"
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 36 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.16 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         >
-          <path
-            d="M10 112 C68 88, 102 64, 152 60 C192 56, 224 22, 266 26 C302 30, 326 76, 355 112"
-            stroke="#C7B28E"
-            strokeWidth="1.5"
-          />
-          <path
-            d="M72 112 C112 94, 146 84, 186 86 C224 88, 256 64, 294 74 C318 80, 336 96, 350 112"
-            stroke="#D6C5A7"
-            strokeWidth="1.2"
-          />
-        </svg>
+          {/* Shared SVG clipPaths for the cusped ogee temple arch card & photo */}
+          <svg className="pointer-events-none absolute h-0 w-0" aria-hidden="true">
+            <defs>
+              <clipPath id="temple-arch-clip" clipPathUnits="objectBoundingBox">
+                <path d="M 0.04,1 Q 0,1 0,0.92 L 0,0.28 C 0.03,0.18 0.14,0.16 0.18,0.12 C 0.28,0.07 0.42,0.06 0.5,0 C 0.58,0.06 0.72,0.07 0.82,0.12 C 0.86,0.16 0.97,0.18 1,0.28 L 1,0.92 Q 1,1 0.96,1 Z" />
+              </clipPath>
+            </defs>
+          </svg>
 
-        <div className="about-shell">
           <div className="section-head ways-head">
+            <div className="ways-crown-icon" aria-hidden="true">
+              <GopuramIcon className="h-5 w-5 text-[#B54B2D]" />
+            </div>
             <div className="ways-eyebrow-row">
               <span className="ways-eyebrow-line" aria-hidden="true" />
-              <p className="eyebrow-gold">{t('hub.land.aboutEyebrow')}</p>
+              <p className="eyebrow-gold">{t('hub.land.offeringsEyebrow')}</p>
               <span className="ways-eyebrow-line ways-eyebrow-line-r" aria-hidden="true" />
             </div>
-            <h2 id="about-title" className="display-lg">
-              {t('hub.land.aboutTitle')}
+            <h2 id="ways-title" className="display-lg">
+              {t('hub.land.offeringsTitle')}
             </h2>
             <div className="ways-lotus-rule" aria-hidden="true">
               <span className="ways-lotus-line" />
@@ -634,46 +563,197 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="about-grid">
-            <div className="about-photo-wrap">
-              <div className="about-photo">
-                <img
-                  src={`${TEMPLE_ASSETS}about-temple-aerial.jpg`}
-                  alt={t('landing.aboutAlt')}
-                  loading="lazy"
-                  decoding="async"
-                />
+          <div className="ways-grid">
+            {WAYS.map(({ to, titleKey, bodyKey, ctaKey, image, imagePos, Icon }, idx) => (
+              <motion.article
+                key={to}
+                className="way-card"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ delay: idx * 0.12, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {/* Outer arched temple plaque frame */}
+                <svg
+                  viewBox="0 0 360 490"
+                  preserveAspectRatio="none"
+                  className="way-card-frame"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <linearGradient id={`wayCardBg-${idx}`} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#FFFDF9" />
+                      <stop offset="100%" stopColor="#FAF1E2" />
+                    </linearGradient>
+                    <linearGradient id={`wayCardGold-${idx}`} x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="#E6BE73" />
+                      <stop offset="50%" stopColor="#D4952B" />
+                      <stop offset="100%" stopColor="#E6BE73" />
+                    </linearGradient>
+                  </defs>
+                  {/* Outer plaque fill + gold border */}
+                  <path
+                    d="M 24,488 Q 2,488 2,466 L 2,62 Q 2,40 24,38 C 72,36 138,24 180,2 C 222,24 288,36 336,38 Q 358,40 358,62 L 358,466 Q 358,488 336,488 Z"
+                    fill={`url(#wayCardBg-${idx})`}
+                    stroke={`url(#wayCardGold-${idx})`}
+                    strokeWidth="2"
+                  />
+                  {/* Inner fine hairline */}
+                  <path
+                    d="M 28,481 Q 9,481 9,462 L 9,66 Q 9,47 28,45 C 74,43 139,31 180,10 C 221,31 286,43 332,45 Q 351,47 351,66 L 351,462 Q 351,481 332,481 Z"
+                    stroke="#D99628"
+                    strokeWidth="0.9"
+                    opacity="0.45"
+                  />
+                </svg>
+
+                {/* Top cusped-arch photo + gold outline */}
+                <div className="way-art-wrap">
+                  <div className="way-art">
+                    <img
+                      src={TEMPLE_ASSETS + image}
+                      alt=""
+                      className={imagePos}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <svg
+                    viewBox="0 0 320 200"
+                    preserveAspectRatio="none"
+                    className="way-art-border"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M 13,199 Q 1,199 1,183 L 1,56 C 10,36 45,32 58,24 C 90,14 134,12 160,1 C 186,12 230,14 262,24 C 275,32 310,36 319,56 L 319,183 Q 319,199 307,199 Z"
+                      stroke="#D99628"
+                      strokeWidth="2"
+                    />
+                  </svg>
+                </div>
+
+                <span className="way-badge" aria-hidden="true">
+                  <Icon />
+                </span>
+
+                <h3 className="way-title">{t(titleKey)}</h3>
+                <p className="way-body">{t(bodyKey)}</p>
+
+                <Link to={to} className="way-cta">
+                  {t(ctaKey)}
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+
+                {/* Bottom corner filigree & lotus divider */}
+                <div className="way-card-footer" aria-hidden="true">
+                  <CardFiligreeCorner className="way-corner" />
+                  <div className="way-bottom-lotus">
+                    <span className="way-taper-line" />
+                    <span className="way-diamond" />
+                    <LotusOrnament className="h-4 w-8 text-[#D99628]" />
+                    <span className="way-diamond" />
+                    <span className="way-taper-line way-taper-line-r" />
+                  </div>
+                  <CardFiligreeCorner className="way-corner -scale-x-100" />
+                </div>
+              </motion.article>
+            ))}
+          </div>
+        </motion.section>
+
+        <VelBanner />
+
+        <FestivalsSection />
+
+        {/* -------------------------------------------------- Our hill, our temple */}
+        <motion.section
+          className="about-section"
+          id="about"
+          aria-labelledby="about-title"
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 36 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.16 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        >
+          {/* Faint decorative hill sketch watermark on the bottom right */}
+          <svg
+            viewBox="0 0 360 120"
+            className="about-hill-watermark"
+            aria-hidden="true"
+            fill="none"
+          >
+            <path
+              d="M10 112 C68 88, 102 64, 152 60 C192 56, 224 22, 266 26 C302 30, 326 76, 355 112"
+              stroke="#C7B28E"
+              strokeWidth="1.5"
+            />
+            <path
+              d="M72 112 C112 94, 146 84, 186 86 C224 88, 256 64, 294 74 C318 80, 336 96, 350 112"
+              stroke="#D6C5A7"
+              strokeWidth="1.2"
+            />
+          </svg>
+
+          <div className="about-shell">
+            <div className="section-head ways-head">
+              <div className="ways-eyebrow-row">
+                <span className="ways-eyebrow-line" aria-hidden="true" />
+                <p className="eyebrow-gold">{t('hub.land.aboutEyebrow')}</p>
+                <span className="ways-eyebrow-line ways-eyebrow-line-r" aria-hidden="true" />
+              </div>
+              <h2 id="about-title" className="display-lg">
+                {t('hub.land.aboutTitle')}
+              </h2>
+              <div className="ways-lotus-rule" aria-hidden="true">
+                <span className="ways-lotus-line" />
+                <LotusOrnament className="h-4 w-8 text-[#D99628]" />
+                <span className="ways-lotus-line ways-lotus-line-r" />
               </div>
             </div>
 
-            <div className="about-copy">
-              <div className="about-summary-card">
-                <p>{t('hub.land.aboutBody')}</p>
-              </div>
-
-              <div className="about-highlights">
-                <div className="about-highlight-card">
-                  <GopuramIcon className="about-highlight-icon" />
-                  <p>{t('hub.land.hillHighlight1')}</p>
-                </div>
-                <div className="about-highlight-card">
-                  <VelIcon className="about-highlight-icon" />
-                  <p>{t('hub.land.hillHighlight2')}</p>
-                </div>
-                <div className="about-highlight-card">
-                  <UsersRound className="about-highlight-icon" />
-                  <p>{t('hub.land.hillHighlight3')}</p>
+            <div className="about-grid">
+              <div className="about-photo-wrap">
+                <div className="about-photo">
+                  <img
+                    src={`${TEMPLE_ASSETS}about-temple-aerial.jpg`}
+                    alt={t('landing.aboutAlt')}
+                    loading="lazy"
+                    decoding="async"
+                  />
                 </div>
               </div>
 
-              <Link to="/temple" className="about-link">
-                {t('hub.land.aboutCta')}
-                <ArrowRight aria-hidden="true" />
-              </Link>
+              <div className="about-copy">
+                <div className="about-summary-card">
+                  <p>{t('hub.land.aboutBody')}</p>
+                </div>
+
+                <div className="about-highlights">
+                  <div className="about-highlight-card">
+                    <GopuramIcon className="about-highlight-icon" />
+                    <p>{t('hub.land.hillHighlight1')}</p>
+                  </div>
+                  <div className="about-highlight-card">
+                    <VelIcon className="about-highlight-icon" />
+                    <p>{t('hub.land.hillHighlight2')}</p>
+                  </div>
+                  <div className="about-highlight-card">
+                    <UsersRound className="about-highlight-icon" />
+                    <p>{t('hub.land.hillHighlight3')}</p>
+                  </div>
+                </div>
+
+                <Link to="/temple" className="about-link">
+                  {t('hub.land.aboutCta')}
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+              </div>
             </div>
           </div>
-        </div>
-      </motion.section>
+        </motion.section>
+      </div>
     </div>
   );
 }

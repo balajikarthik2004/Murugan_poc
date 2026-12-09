@@ -562,6 +562,76 @@ body:has(.temple-dialog[open]) {
   color: var(--ink);
 }
 
+/* ------------------------------------------ Continuous Scenic Hilltop Body */
+
+.landing-scenic-body {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 80% 34% at 50% 6%, rgba(255, 245, 224, 0.96) 0%, transparent 72%),
+    radial-gradient(ellipse 90% 40% at 50% 52%, rgba(246, 228, 198, 0.5) 0%, transparent 76%),
+    linear-gradient(180deg, #faf5ed 0%, #f5ebd9 32%, #faf3e6 68%, #efe3cd 100%);
+}
+
+.landing-scenic-bg {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.scenic-hills-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 26rem;
+}
+
+.scenic-hills-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 16rem;
+}
+
+.scenic-lamp {
+  position: absolute;
+  top: 0;
+  width: 3.25rem;
+  height: 7rem;
+  opacity: 0.78;
+}
+
+.scenic-lamp-l {
+  left: max(1rem, 5vw);
+}
+
+.scenic-lamp-r {
+  right: max(1rem, 5vw);
+}
+
+@media (max-width: 900px) {
+  .scenic-lamp {
+    display: none;
+  }
+}
+
+.ways-crown-icon {
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  margin-inline: auto;
+  margin-bottom: 0.55rem;
+  border-radius: 50%;
+  border: 1.5px solid #e2b76b;
+  background: #fffdf8;
+  box-shadow: 0 4px 12px -4px rgba(140, 78, 13, 0.24);
+}
+
 /* ---------------------------------------------------- Ways to worship */
 
 .ways {
@@ -782,15 +852,32 @@ body:has(.temple-dialog[open]) {
 
 /* ----------------------------------------------------- Vel Devotional Banner */
 
+.vel-banner-wrap {
+  width: min(100% - 2.5rem, 78rem);
+  margin-inline: auto;
+  padding-block: clamp(0.75rem, 2vw, 1.5rem);
+}
+
 .vel-banner {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: clamp(19rem, 27vw, 24.5rem);
+  min-height: clamp(18.5rem, 26vw, 23.5rem);
   display: flex;
   align-items: center;
+  border-radius: 26px;
   background: #160c08;
   color: var(--light-text);
+  box-shadow: 0 22px 44px -22px rgba(22, 12, 8, 0.55);
+}
+
+.vel-banner-frame {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
 }
 
 .vel-banner-media {
@@ -820,9 +907,9 @@ body:has(.temple-dialog[open]) {
 }
 
 .vel-banner-inner {
-  width: min(100% - 2.5rem, 78rem);
-  margin-inline: auto;
-  padding-block: clamp(2.5rem, 5vw, 4rem);
+  width: 100%;
+  padding-inline: clamp(1.75rem, 4.5vw, 3.75rem);
+  padding-block: clamp(2.25rem, 4.5vw, 3.5rem);
 }
 
 .vel-banner-copy {
