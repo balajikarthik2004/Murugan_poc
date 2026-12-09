@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { TEMPLE } from '@shared/index';
 import { useLocalisedField } from '@/hooks';
@@ -54,6 +55,7 @@ export function Header() {
   const location = useLocation();
   const navigate = useNavigate();
   const landing = location.pathname === '/';
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => setMenuOpen(false), [location.pathname, location.hash]);
 
@@ -70,10 +72,14 @@ export function Header() {
   }
 
   return (
-    <header
+    <motion.header
+      initial={landing && !prefersReducedMotion ? { y: -28, opacity: 0 } : false}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.7, delay: landing ? 0.45 : 0, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
-        'sticky top-0 z-40 border-b border-line/80 bg-[#FBF6EE]/95 backdrop-blur-md supports-[backdrop-filter]:bg-[#FBF6EE]/88',
-        landing && 'border-line/70',
+        landing
+          ? 'fixed inset-x-0 top-3 z-50 px-4 sm:px-6'
+          : 'sticky top-0 z-40 border-b border-line/80 bg-[#FBF6EE]/95 backdrop-blur-md supports-[backdrop-filter]:bg-[#FBF6EE]/88',
       )}
       onKeyDown={(event) => {
         if (event.key !== 'Escape' || !menuOpen || event.defaultPrevented) return;
@@ -81,7 +87,14 @@ export function Header() {
         menuButton.current?.focus();
       }}
     >
-      <div className="mx-auto flex min-h-[4.25rem] w-full max-w-[82rem] items-center justify-between gap-3 px-5 py-2 lg:gap-6">
+      <div
+        className={cn(
+          'mx-auto flex w-full items-center justify-between gap-3 lg:gap-6',
+          landing
+            ? 'min-h-[3.75rem] max-w-[82rem] rounded-full border border-[#D99628]/50 bg-[#FFFFFF] px-5 py-1.5 shadow-[0_14px_38px_-12px_rgba(11,48,38,0.35)] sm:px-7'
+            : 'min-h-[4.25rem] max-w-[82rem] px-5 py-2',
+        )}
+      >
         {/* ------------------------------------------------- Brand lockup */}
         <Link
           to="/"
@@ -200,6 +213,6 @@ export function Header() {
           <AccessibilityMenu />
         </div>
       </nav>
-    </header>
+    </motion.header>
   );
 }
