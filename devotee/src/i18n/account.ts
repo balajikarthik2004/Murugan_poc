@@ -24,7 +24,7 @@ export const accountEN = {
   /* Sign in */
   signIn: 'Sign in',
   signInTitle: 'Sign in',
-  signInSubtitle: 'Use the mobile number you booked with.',
+  signInSubtitle: 'Use your registered mobile number or email.',
   signInHeadline: 'Your darshan, sevas and offerings — in one place.',
   signInBlurb:
     'Create a free devotee account to book darshan tokens, keep every receipt, and track what you have offered to the temple.',
@@ -36,6 +36,8 @@ export const accountEN = {
   identifierHint: 'The number you gave at the counter works too.',
   identifierRequired: 'Enter your mobile number or email',
   password: 'Password',
+  showPassword: 'Show password',
+  hidePassword: 'Hide password',
   passwordRequired: 'Enter a password',
   passwordShort: 'Use at least 6 characters',
   passwordMismatch: 'Passwords do not match',
@@ -248,7 +250,7 @@ export const accountTA: AccountShape = {
 
   signIn: 'உள்நுழை',
   signInTitle: 'உள்நுழைவு',
-  signInSubtitle: 'பதிவு செய்த கைபேசி எண்ணைப் பயன்படுத்துங்கள்.',
+  signInSubtitle: 'பதிவு செய்த கைபேசி எண் அல்லது மின்னஞ்சலைப் பயன்படுத்துங்கள்.',
   signInHeadline: 'உங்கள் தரிசனம், சேவைகள், காணிக்கைகள் — ஒரே இடத்தில்.',
   signInBlurb:
     'இலவச பக்தர் கணக்கை உருவாக்கி, தரிசன டோக்கன் பதிவு செய்யுங்கள், ரசீதுகளைப் பாதுகாக்கவும், உங்கள் காணிக்கைகளைக் கண்காணிக்கவும்.',
@@ -260,6 +262,8 @@ export const accountTA: AccountShape = {
   identifierHint: 'கவுண்டரில் கொடுத்த எண்ணும் வேலை செய்யும்.',
   identifierRequired: 'கைபேசி எண் அல்லது மின்னஞ்சலை உள்ளிடவும்',
   password: 'கடவுச்சொல்',
+  showPassword: 'கடவுச்சொல்லைக் காட்டு',
+  hidePassword: 'கடவுச்சொல்லை மறை',
   passwordRequired: 'கடவுச்சொல்லை உள்ளிடவும்',
   passwordShort: 'குறைந்தது 6 எழுத்துகள் தேவை',
   passwordMismatch: 'கடவுச்சொற்கள் பொருந்தவில்லை',
@@ -462,7 +466,7 @@ export const accountHI: AccountShape = {
 
   signIn: 'साइन इन',
   signInTitle: 'साइन इन',
-  signInSubtitle: 'वही मोबाइल नंबर उपयोग करें जिससे बुकिंग की थी।',
+  signInSubtitle: 'अपने पंजीकृत मोबाइल नंबर या ईमेल का उपयोग करें।',
   signInHeadline: 'आपके दर्शन, सेवाएँ और भेंट — एक ही जगह।',
   signInBlurb:
     'निःशुल्क भक्त खाता बनाएँ, दर्शन टोकन बुक करें, हर रसीद सहेजें और अपनी भेंट का रिकॉर्ड रखें।',
@@ -474,6 +478,8 @@ export const accountHI: AccountShape = {
   identifierHint: 'काउंटर पर दिया गया नंबर भी काम करेगा।',
   identifierRequired: 'मोबाइल नंबर या ईमेल दर्ज करें',
   password: 'पासवर्ड',
+  showPassword: 'पासवर्ड दिखाएँ',
+  hidePassword: 'पासवर्ड छिपाएँ',
   passwordRequired: 'पासवर्ड दर्ज करें',
   passwordShort: 'कम से कम 6 अक्षर रखें',
   passwordMismatch: 'पासवर्ड मेल नहीं खाते',

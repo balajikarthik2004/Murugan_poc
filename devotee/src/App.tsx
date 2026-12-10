@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useMatch } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Toaster } from 'sonner';
 import { Footer, Header, MobileNav } from '@/components/layout';
@@ -60,6 +60,7 @@ export default function App() {
   const { pathname } = useLocation();
 
   const inHub = pathname.startsWith('/account');
+  const onSignIn = useMatch('/signin') !== null;
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -69,7 +70,7 @@ export default function App() {
       <ScrollToTop />
       {!inHub && <Header />}
 
-      <main id="main" className="flex-1">
+      <main id="main" className={onSignIn ? 'flex-1 lg:flex' : 'flex-1'}>
         <Suspense fallback={<PageFallback />}>
           <Routes>
             <Route path="/" element={<HomePage />} />
@@ -110,7 +111,7 @@ export default function App() {
         </Suspense>
       </main>
 
-      {!inHub && <Footer />}
+      {!inHub && <Footer className={onSignIn ? 'lg:hidden' : undefined} />}
       {!inHub && <MobileNav />}
       <Toaster
         position="top-center"

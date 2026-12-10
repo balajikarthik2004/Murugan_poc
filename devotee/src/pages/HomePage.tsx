@@ -10,13 +10,44 @@ import {
   RefreshCw,
   UsersRound,
 } from 'lucide-react';
-import { EVENTS_BY_DATE, TEMPLE } from '@shared/index';
+import { POOJA_BOOKING_OPTIONS, TEMPLE } from '@shared/index';
 import { getUpcomingEvents } from '@/lib/services';
-import { useDateFormat, useLiveCrowd, useLocalisedField } from '@/hooks';
+import { useDateFormat, useLanguage, useLiveCrowd, useLocalisedField } from '@/hooks';
 import { GopuramIcon, VelIcon } from '@/components/common';
 import { TEMPLE_ASSETS, TempleHero, TempleRule } from '@/components/temple/TempleHero';
+import { sevaImageFor } from '@/components/temple/sevaImages';
 import { dateLocale } from '@/i18n';
 import './HomePage.css';
+
+const templeClock = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Kolkata',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+function scheduleTime(value: string) {
+  const [clock, period] = value.split(' ');
+  const [hours, minutes] = clock.split(':').map(Number);
+  const hour = period ? (hours % 12) + (period === 'PM' ? 12 : 0) : hours;
+  return new Date(Date.UTC(2000, 0, 1, hour, minutes));
+}
+
+const dailyRituals = ([
+  { id: 'abhishekam', title: 'home.abhishekamAt', description: 'landing.abhishekamDescription' },
+  { id: 'deeparadhanai', title: 'home.deeparadhanaiAt', description: 'landing.deeparadhanaiDescription' },
+] as const).map((ritual) => {
+  const date = scheduleTime(TEMPLE.timings[ritual.id]);
+  return { ...ritual, date, clock: date.toISOString().slice(11, 16) };
+});
+
+const poojasByArrangement = POOJA_BOOKING_OPTIONS.filter(({ id }) => id === 'archana' || id === 'kavadi');
+
+const ritualStatusLabels = {
+  completed: 'landing.poojaCompleted',
+  next: 'landing.poojaNext',
+  upcoming: 'landing.poojaUpcoming',
+} as const;
 
 function NamasteIcon({ className }: { className?: string }) {
   return (
@@ -120,12 +151,6 @@ const WAYS = [
   },
 ] as const;
 
-const FEATURED_MINI_FESTIVAL_IDS = [
-  'evt-karthikai-deepam-2026',
-  'evt-thaipusam-2027',
-  'evt-panguni-uthiram-2027',
-] as const;
-
 /** Is the hill open at this minute? Reads the two published windows. */
 function openState(now: Date) {
   const minutes = now.getHours() * 60 + now.getMinutes();
@@ -180,15 +205,15 @@ function TodayBand() {
           </span>
         </div>
 
-        <div className="flex items-center gap-3 lg:border-l lg:border-[#D99628]/25 lg:pl-6">
+        <a href="#pooja-schedule" className="group flex items-center gap-3 rounded-lg lg:border-l lg:border-[#D99628]/25 lg:pl-6">
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#D99628]/35 bg-[#D99628]/12 text-[#F0BE60]" aria-hidden="true">
             <Flame className="h-4 w-4" />
           </span>
           <span>
             <span className="block text-[0.72rem] font-medium text-[#FFF9EE]/75">{t('hub.land.nextLamp')}</span>
-            <strong className="num text-[0.95rem] font-semibold text-[#FFF9EE]">{TEMPLE.timings.deeparadhanai}</strong>
+            <strong className="num text-[0.95rem] font-semibold text-[#FFF9EE] group-hover:underline">{TEMPLE.timings.deeparadhanai}</strong>
           </span>
-        </div>
+        </a>
 
         <Link className="group flex items-center gap-3 rounded-lg transition-colors hover:text-[#F0BE60] lg:border-l lg:border-[#D99628]/25 lg:pl-6" to="/crowd">
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#D99628]/35 bg-[#D99628]/12 text-[#F0BE60]" aria-hidden="true">
@@ -230,6 +255,112 @@ function TodayBand() {
         <path d="M18 15C23 13 26.5 9.5 29 5.5C25 6.5 21.5 9.5 18 15Z" opacity="0.85" />
       </svg>
     </aside>
+  );
+}
+
+/* --------------------------------------------------- Pooja schedule */
+
+function PoojaSchedule() {
+  const { t } = useTranslation();
+  const { language } = useLanguage();
+  const localised = useLocalisedField();
+  const [now, setNow] = useState(() => new Date());
+  const { morning, evening } = TEMPLE.timings;
+  const currentTime = templeClock.format(now);
+  const nextRitual = dailyRituals.find((ritual) => ritual.clock >= currentTime);
+  const today = new Intl.DateTimeFormat(dateLocale, {
+    dateStyle: 'medium',
+    timeZone: 'Asia/Kolkata',
+  }).format(now);
+  const timeFormat = new Intl.DateTimeFormat(dateLocale, {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+    timeZone: 'UTC',
+  });
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 15_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  function darshanTime(value: string) {
+    return <time dateTime={value}>{timeFormat.format(scheduleTime(value))}</time>;
+  }
+
+  return (
+    <section id="pooja-schedule" className="pooja-schedule" aria-labelledby="pooja-schedule-title">
+      <div className="pooja-schedule-card">
+        <header className="pooja-schedule-heading">
+          <h2 id="pooja-schedule-title" className="display-lg">{t('landing.poojaSchedule')}</h2>
+          <p>{t('landing.poojaScheduleIntro')}</p>
+        </header>
+
+        <div className="pooja-timeline">
+          <p className="pooja-timeline-date">
+            <CalendarDays aria-hidden="true" />
+            {t('landing.poojaScheduleToday', { date: today })}
+          </p>
+          <ol className="pooja-timeline-list">
+            {dailyRituals.map((ritual) => {
+              const status = ritual.clock < currentTime ? 'completed' : ritual === nextRitual ? 'next' : 'upcoming';
+              return (
+                <li key={ritual.id} className={`pooja-timeline-entry pooja-timeline-${status}`}>
+                  <time className="num" dateTime={ritual.clock}>{timeFormat.format(ritual.date)}</time>
+                  <div className="pooja-ritual-card">
+                    <img src={`/images/pooja/${ritual.id}.webp`} alt="" loading="lazy" decoding="async" />
+                    <div className="pooja-ritual-copy">
+                      <h3>{t(ritual.title)}</h3>
+                      {language !== 'ta' && <p className="pooja-ritual-tamil" lang="ta">{t(ritual.title, { lng: 'ta' })}</p>}
+                      <p>{t(ritual.description)}</p>
+                      <span className="pooja-ritual-status">{t(ritualStatusLabels[status])}</span>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+
+        <div className="pooja-schedule-visit">
+          {poojasByArrangement.length > 0 && (
+            <div className="pooja-arrangements">
+              <h3>{t('landing.poojaByArrangement')}</h3>
+              <p>{t('landing.poojaByArrangementNote')}</p>
+              <ul>
+                {poojasByArrangement.map((pooja) => (
+                  <li key={pooja.id}>
+                    <img src={sevaImageFor(pooja.id)} alt="" loading="lazy" decoding="async" />
+                    <div>
+                      <strong>{localised(pooja, 'name')}</strong>
+                      {language !== 'ta' && <span lang="ta">{pooja.nameTA}</span>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <dl className="pooja-schedule-hours">
+            <div>
+              <dt>{t('hub.land.morning')}</dt>
+              <dd className="num">{darshanTime(morning.open)} – {darshanTime(morning.close)}</dd>
+            </div>
+            <div>
+              <dt>{t('hub.land.evening')}</dt>
+              <dd className="num">{darshanTime(evening.open)} – {darshanTime(evening.close)}</dd>
+            </div>
+          </dl>
+          <p>
+            {t('landing.poojaScheduleNote')}{' '}
+            <Link to="/contact">{t('landing.confirm')}</Link>
+          </p>
+          <Link to="/seva" className="temple-button temple-button-green">
+            {t('hub.land.poojaCta')}
+            <ArrowRight aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -304,17 +435,23 @@ function FestivalsSection() {
   const { t } = useTranslation();
   const localised = useLocalisedField();
   const fmt = useDateFormat();
-  const upcoming = getUpcomingEvents(4);
-  const featured = upcoming[0] ?? EVENTS_BY_DATE[0];
+  const prefersReducedMotion = useReducedMotion();
+  const [featured, ...miniList] = getUpcomingEvents().filter((event) => event.type === 'festival').slice(0, 4);
 
-  const miniFestivals = FEATURED_MINI_FESTIVAL_IDS.map((id) =>
-    EVENTS_BY_DATE.find((e) => e.id === id),
-  ).filter((e): e is NonNullable<typeof e> => Boolean(e));
-
-  const miniList =
-    miniFestivals.length === 3 ? miniFestivals : upcoming.slice(1, 4);
-
-  if (!featured) return null;
+  if (!featured) {
+    return (
+      <section id="upcoming-festivals" className="festivals-section" aria-labelledby="festival-title">
+        <div className="festivals-shell section-head">
+          <h2 id="festival-title" className="display-lg">{t('hub.land.festivalTitle')}</h2>
+          <p className="mt-3">{t('landing.noUpcomingFestivals')}</p>
+          <Link to="/events" className="festival-calendar-link mt-4">
+            {t('hub.land.festivalCta')}
+            <ArrowRight aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
+    );
+  }
 
   const when = featured.date.toLocaleDateString(dateLocale, {
     weekday: 'long',
@@ -324,9 +461,10 @@ function FestivalsSection() {
 
   return (
     <motion.section
+      id="upcoming-festivals"
       className="festivals-section"
       aria-labelledby="festival-title"
-      initial={useReducedMotion() ? false : { opacity: 0, y: 36 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 36 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.16 }}
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
@@ -342,11 +480,6 @@ function FestivalsSection() {
 
       <div className="festivals-shell">
         <div className="section-head ways-head">
-          <div className="ways-eyebrow-row">
-            <span className="ways-eyebrow-line" aria-hidden="true" />
-            <p className="eyebrow-gold">{t('hub.land.festivalEyebrow')}</p>
-            <span className="ways-eyebrow-line ways-eyebrow-line-r" aria-hidden="true" />
-          </div>
           <h2 id="festival-title" className="display-lg">
             {t('hub.land.festivalTitle')}
           </h2>
@@ -361,8 +494,8 @@ function FestivalsSection() {
           <div className="festivals-photo-wrap">
             <div className="festivals-photo">
               <img
-                src="/images/events/thaipusam.jpg"
-                alt={localised(featured, 'name')}
+                src={featured.imageUrl}
+                alt=""
                 loading="lazy"
                 decoding="async"
               />
@@ -465,9 +598,7 @@ export default function HomePage() {
 
   useEffect(() => {
     const id = window.location.hash.slice(1);
-    if (id === 'about') {
-      document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
-    }
+    document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
   }, []);
 
   return (
@@ -663,10 +794,6 @@ export default function HomePage() {
           </div>
         </motion.section>
 
-        <VelBanner />
-
-        <FestivalsSection />
-
         {/* -------------------------------------------------- Our hill, our temple */}
         <motion.section
           className="about-section"
@@ -753,6 +880,10 @@ export default function HomePage() {
             </div>
           </div>
         </motion.section>
+
+        <VelBanner />
+        <PoojaSchedule />
+        <FestivalsSection />
       </div>
     </div>
   );

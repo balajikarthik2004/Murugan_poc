@@ -47,7 +47,7 @@ export const hubEn = {
     velBody: "The sacred Vel — the symbol of Lord Muruga's grace, protection and unwavering compassion.",
 
     festivalEyebrow: 'Upcoming festivals',
-    festivalTitle: 'Festivals at the temple',
+    festivalTitle: 'Upcoming Festivals',
     festivalDetails: 'See Details',
     festivalCta: 'View Full Festival Calendar',
     daysAway_one: '{{count}} day away',
@@ -335,7 +335,7 @@ export const hubTa: HubShape = {
     velBody: 'புனித வேல் — முருகப்பெருமானின் அருள், பாதுகாப்பு மற்றும் மாறாத கருணையின் அடையாளம்.',
 
     festivalEyebrow: 'வரவிருக்கும் திருவிழாக்கள்',
-    festivalTitle: 'கோயில் திருவிழாக்கள்',
+    festivalTitle: 'வரவிருக்கும் திருவிழாக்கள்',
     festivalDetails: 'விவரங்கள் பார்',
     festivalCta: 'முழு திருவிழா நாட்காட்டியைப் பார்',
     daysAway_one: 'இன்னும் {{count}} நாள்',
@@ -614,7 +614,7 @@ export const hubHi: HubShape = {
     velBody: 'पवित्र वेल — भगवान मुरुगन की कृपा, रक्षा और अटूट करुणा का प्रतीक।',
 
     festivalEyebrow: 'आगामी त्योहार',
-    festivalTitle: 'मंदिर के त्योहार',
+    festivalTitle: 'आगामी त्योहार',
     festivalDetails: 'विवरण देखें',
     festivalCta: 'पूरा त्योहार कैलेंडर देखें',
     daysAway_one: '{{count}} दिन बाकी',

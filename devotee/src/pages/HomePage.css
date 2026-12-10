@@ -50,6 +50,7 @@
 
 /* Shared container widths */
 .ways,
+.pooja-schedule,
 .festivals-shell,
 .about-shell {
   width: min(100% - 2.5rem, 78rem);
@@ -547,6 +548,280 @@ body:has(.temple-dialog[open]) {
 .band-refresh svg {
   width: 0.9rem;
   height: 0.9rem;
+}
+
+/* ----------------------------------------------------- Pooja schedule */
+
+.pooja-schedule {
+  padding-block: clamp(2rem, 5vw, 4rem) clamp(2.25rem, 4vw, 3.5rem);
+}
+
+.pooja-schedule-card {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  grid-template-areas: "heading timeline" "visit timeline";
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: #fffdf8;
+  box-shadow: 0 18px 45px -32px rgb(4 42 32 / 40%);
+}
+
+.pooja-schedule-heading,
+.pooja-schedule-visit {
+  padding-inline: clamp(1.25rem, 3.5vw, 3.25rem);
+  background: #fcf7eb;
+}
+
+.pooja-schedule-heading {
+  grid-area: heading;
+  padding-top: clamp(1.25rem, 3.5vw, 3.25rem);
+}
+
+.pooja-schedule-visit {
+  grid-area: visit;
+  padding-bottom: clamp(1.25rem, 3.5vw, 3.25rem);
+}
+
+.pooja-arrangements {
+  margin-top: 1.2rem;
+}
+
+.pooja-arrangements h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.pooja-schedule-visit .pooja-arrangements p {
+  margin-top: 0.2rem;
+}
+
+.pooja-arrangements ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+
+.pooja-arrangements li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  background: #fffdf8;
+  font-size: 0.85rem;
+}
+
+.pooja-arrangements img {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  border-radius: 0.4rem;
+  object-fit: cover;
+}
+
+.pooja-arrangements span {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--vermilion);
+  font-size: 0.75rem;
+}
+
+.pooja-schedule-visit .temple-button {
+  margin-top: 1rem;
+}
+
+.pooja-schedule-heading p {
+  margin-top: 0.55rem;
+  color: var(--ink-soft);
+}
+
+.pooja-timeline {
+  grid-area: timeline;
+  border-inline-start: 1px solid var(--line);
+  padding: clamp(1.25rem, 3.5vw, 2.75rem);
+}
+
+.pooja-timeline-date {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--green);
+  font-weight: 700;
+}
+
+.pooja-timeline-date svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  color: var(--vermilion);
+}
+
+.pooja-timeline-list {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 1rem 1.2rem;
+}
+
+.pooja-timeline-entry {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.pooja-timeline-entry > time {
+  margin-top: 0.85rem;
+  padding: 0.35rem 0.4rem;
+  border-radius: 0.5rem;
+  background: #edf2e9;
+  color: var(--green);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.pooja-ritual-card {
+  display: grid;
+  grid-template-columns: minmax(3.5rem, 5.5rem) minmax(0, 1fr);
+  align-items: start;
+  gap: 0.85rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--card);
+}
+
+.pooja-ritual-card img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 0.55rem;
+  object-fit: cover;
+  object-position: 62% center;
+}
+
+.pooja-ritual-copy h3 {
+  color: var(--green);
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+
+.pooja-ritual-copy p {
+  margin-top: 0.2rem;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.pooja-ritual-copy .pooja-ritual-tamil {
+  color: var(--vermilion);
+  font-weight: 650;
+}
+
+.pooja-ritual-status {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.18rem 0.5rem;
+  border-radius: 0.4rem;
+  background: #edf2e9;
+  color: var(--green);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.pooja-timeline-next .pooja-ritual-card {
+  border-color: var(--gold-dark);
+  background: #fffaee;
+}
+
+.pooja-timeline-next > time,
+.pooja-timeline-next .pooja-ritual-status {
+  background: #f8edd5;
+  color: #68441f;
+}
+
+.pooja-timeline-upcoming .pooja-ritual-status {
+  background: #f0e9df;
+  color: var(--ink-soft);
+}
+
+.pooja-schedule-hours {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem 1rem;
+  margin-top: 1rem;
+  padding: 0.8rem 1rem;
+  border-radius: 0.75rem;
+  background: #edf2e9;
+  color: var(--green);
+  font-size: 0.85rem;
+}
+
+.pooja-schedule-hours dt {
+  font-weight: 650;
+}
+
+.pooja-schedule-hours dd {
+  margin-top: 0.2rem;
+  color: var(--ink-soft);
+}
+
+.pooja-schedule-hours time {
+  white-space: nowrap;
+}
+
+.pooja-schedule-visit p {
+  margin-top: 1rem;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.pooja-schedule-visit p a {
+  color: var(--green);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+@media (max-width: 820px) {
+  .pooja-schedule-card {
+    grid-template-areas: "heading" "timeline" "visit";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+
+  .pooja-schedule-heading,
+  .pooja-schedule-visit {
+    padding: 1.25rem;
+  }
+
+  .pooja-timeline {
+    border-inline-start: 0;
+    border-block: 1px solid var(--line);
+  }
+
+  .pooja-arrangements {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 680px) {
+  .pooja-schedule-visit .temple-button {
+    width: 100%;
+  }
+
+  .pooja-timeline-entry {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+  }
+
+  .pooja-timeline-entry > time {
+    justify-self: start;
+    margin-top: 0;
+    padding-inline: 0.65rem;
+  }
 }
 
 /* --------------------------------------------------- Section heading */

@@ -128,7 +128,7 @@ const FOOTER_COLUMNS = [
   },
 ];
 
-export function Footer() {
+export function Footer({ className }: { className?: string }) {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const { pathname } = useLocation();
@@ -141,6 +141,7 @@ export function Footer() {
       className={cn(
         'relative mt-0 border-t border-[#BF8128]/25 bg-[#052C22] text-[#FFF9EE] pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0',
         !onLanding && 'mt-8',
+        className,
       )}
     >
       <div className="mx-auto w-full max-w-[78rem] px-5 py-10 sm:py-12">

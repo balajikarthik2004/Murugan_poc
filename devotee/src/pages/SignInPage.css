@@ -1,0 +1,60 @@
+.sign-in-page {
+  background:
+    radial-gradient(ellipse at 88% 8%, #f5e5c5 0%, transparent 46%),
+    radial-gradient(ellipse at 4% 92%, #dee8dc 0%, transparent 38%),
+    var(--warm-ivory);
+}
+
+.sign-in-card {
+  box-shadow: 0 24px 56px -32px rgb(4 42 32 / 38%);
+}
+
+.sign-in-field input {
+  padding-left: 2.75rem;
+}
+
+.sign-in-field-icon {
+  position: absolute;
+  top: 2.52rem;
+  left: 1rem;
+  width: 1rem;
+  height: 1rem;
+  color: var(--ink-mute);
+  pointer-events: none;
+}
+
+.sign-in-password input {
+  padding-right: 3.25rem;
+}
+
+@media (min-width: 1024px) {
+  .sign-in-card {
+    grid-template-columns: 48% minmax(0, 1fr);
+    min-height: min(40rem, 74svh);
+  }
+
+  .sign-in-temple img {
+    object-position: center 58%;
+  }
+
+  .sign-in-temple::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0.85rem;
+    border: 1px solid rgb(240 190 96 / 38%);
+    border-radius: 0.8rem 0 0 0.8rem;
+    content: '';
+  }
+
+  .sign-in-temple-copy {
+    background: linear-gradient(180deg, transparent, rgb(4 42 32 / 95%) 52%, #042a20);
+  }
+
+  .sign-in-demo-panel {
+    position: absolute;
+    z-index: 10;
+    inset-inline-start: 1.75rem;
+    bottom: 1.75rem;
+    width: calc(48% - 3.5rem);
+  }
+}
