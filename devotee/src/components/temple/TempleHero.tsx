@@ -4,8 +4,6 @@ import { useTranslation } from 'react-i18next';
 import {
   motion,
   useReducedMotion,
-  useScroll,
-  useTransform,
 } from 'framer-motion';
 import { ArrowRight, X } from 'lucide-react';
 import { TEMPLE } from '@shared/index';
@@ -78,13 +76,6 @@ export function TempleHero({ bottomSlot }: { bottomSlot?: ReactNode }) {
   const { t } = useTranslation();
   const localised = useLocalisedField();
   const prefersReducedMotion = useReducedMotion();
-  const heroRef = useRef<HTMLElement>(null);
-
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ['start start', 'end start'],
-  });
-  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
 
   const skipMotion = Boolean(prefersReducedMotion);
   const fullName = localised(TEMPLE, 'name');
@@ -94,39 +85,29 @@ export function TempleHero({ bottomSlot }: { bottomSlot?: ReactNode }) {
 
   return (
     <section
-      ref={heroRef}
-      className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-[#1a2920] pt-24 pb-5 lg:pt-28 lg:pb-7"
+      className="relative flex min-h-[34rem] w-full flex-col justify-between overflow-hidden bg-[#120904] pt-24 pb-5 lg:aspect-[2540/1110] lg:min-h-0 lg:pt-24 lg:pb-6"
       aria-labelledby="temple-title"
     >
       {/* ------------------------------------------------ Layer 1: Background */}
       <motion.div
-        style={skipMotion ? undefined : { y: bgY }}
-        initial={skipMotion ? false : { opacity: 0, scale: 1.05 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 1.0, ease: 'easeOut' }}
-        className="pointer-events-none absolute inset-0 z-0"
+        initial={skipMotion ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.85, ease: 'easeOut' }}
+        className="pointer-events-none absolute inset-0 z-0 bg-[#120904]"
         aria-hidden="true"
       >
         <img
-          src={`${HERO_ASSETS}hero-bg.jpg`}
+          src={`${HERO_ASSETS}murugan_raja_alangaram_hero_2540x1110.webp`}
           alt=""
-          className="h-full w-full object-cover object-center"
+          className="h-full w-full object-contain object-center"
           fetchPriority="high"
         />
-        {/* Warm radial glow behind left-center typography for crisp legibility */}
+        {/* Minimal bottom fade only behind the status bar so the artwork stays 100% bright */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse 46% 44% at 34% 46%, rgba(255, 248, 232, 0.58) 0%, rgba(255, 248, 232, 0.16) 55%, transparent 80%)',
-          }}
-        />
-        {/* Bottom dark scrim so the status bar & foreground rock anchor cleanly */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(to top, rgba(6, 26, 20, 0.84) 0%, rgba(6, 26, 20, 0.35) 24%, transparent 52%)',
+              'linear-gradient(to top, rgba(18, 9, 4, 0.42) 0%, transparent 16%)',
           }}
         />
       </motion.div>
