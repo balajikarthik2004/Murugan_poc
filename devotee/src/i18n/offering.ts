@@ -1,6 +1,9 @@
 export const offeringEn = {
   donateNotice: 'Sample campaigns and payments. No money is collected.',
   sevaNotice: 'Sample times and prices. No temple reservation is made.',
+  sevaOptionsTitle: 'Choose a pooja or seva',
+  sevaOffering: 'Offering',
+  sevaBookingPrompt: 'Select an offering to see the dates and time slots for your demo booking.',
   selectedCause: 'Selected cause',
   bookingDetails: 'Booking details',
   total: 'Total',
@@ -19,6 +22,9 @@ export const offeringEn = {
 export const offeringTa: typeof offeringEn = {
   donateNotice: 'இவை மாதிரித் திட்டங்களும் கட்டண முறைகளும். பணம் வசூலிக்கப்படாது.',
   sevaNotice: 'இவை மாதிரி நேரங்களும் கட்டணங்களும். கோயிலில் முன்பதிவு செய்யப்படாது.',
+  sevaOptionsTitle: 'பூஜை அல்லது சேவையைத் தேர்ந்தெடுங்கள்',
+  sevaOffering: 'பூஜை அல்லது சேவை',
+  sevaBookingPrompt: 'மாதிரிப் பதிவுக்கான தேதிகளையும் நேரங்களையும் காண ஒரு பூஜை அல்லது சேவையைத் தேர்ந்தெடுங்கள்.',
   selectedCause: 'தேர்ந்தெடுத்த நன்கொடை நோக்கம்',
   bookingDetails: 'முன்பதிவு விவரங்கள்',
   total: 'மொத்தம்',
@@ -37,6 +43,9 @@ export const offeringTa: typeof offeringEn = {
 export const offeringHi: typeof offeringEn = {
   donateNotice: 'ये नमूना अभियान और भुगतान विकल्प हैं। कोई राशि नहीं ली जाती।',
   sevaNotice: 'ये नमूना समय और शुल्क हैं। मंदिर में आरक्षण नहीं होता।',
+  sevaOptionsTitle: 'पूजा या सेवा चुनें',
+  sevaOffering: 'पूजा या सेवा',
+  sevaBookingPrompt: 'डेमो बुकिंग की तारीखें और समय देखने के लिए पूजा या सेवा चुनें।',
   selectedCause: 'चुना गया दान उद्देश्य',
   bookingDetails: 'बुकिंग विवरण',
   total: 'कुल',

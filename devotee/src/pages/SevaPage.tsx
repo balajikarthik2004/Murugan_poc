@@ -16,11 +16,11 @@ import {
 import { bookSeva } from '@/lib/services';
 import { useLocalisedField } from '@/hooks';
 import { useBookingStore } from '@/store/bookingStore';
-import { Badge, Button, Card, CardTitle, Input, Select } from '@/components/ui';
-import { LotusIcon } from '@/components/common';
+import { Button, Card, CardTitle, Input, Select } from '@/components/ui';
 import { OfferingHeader } from '@/components/temple/OfferingHeader';
 import { cn } from '@/lib/cn';
 import { dateLocale } from '@/i18n';
+import './SevaPage.css';
 
 interface FormValues {
   name: string;
@@ -97,7 +97,7 @@ export default function SevaPage() {
                 <p className="mt-1 text-sm text-ink-soft">{t('offering.sevaComplete')}</p>
               </div>
               <dl className="grid grid-cols-2 gap-3 text-left">
-                <Field label={t('seva.selectSeva')} value={selected ? localised(selected, 'name') : booked.sevaType} />
+                <Field label={t('offering.sevaOffering')} value={selected ? localised(selected, 'name') : booked.sevaType} />
                 <Field label={t('seva.receipt')} value={booked.receiptNumber} mono />
                 <Field
                   label={t('seva.selectDate')}
@@ -135,11 +135,11 @@ export default function SevaPage() {
     <>
       <OfferingHeader kind="seva" />
 
-      <div className="container-page grid items-start gap-6 py-6 sm:py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+      <div className="mx-auto grid w-full max-w-[96rem] items-start gap-4 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-5 lg:px-7">
         {/* Seva grid */}
-        <section id="seva-options" className="min-w-0 scroll-mt-32 space-y-4">
-          <h2 className="font-display text-xl text-maroon">{t('seva.selectSeva')}</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
+        <section id="seva-options" aria-labelledby="seva-options-title" className="seva-options min-w-0 scroll-mt-32 space-y-4">
+          <h2 id="seva-options-title" className="text-2xl font-semibold text-temple-deep">{t('offering.sevaOptionsTitle')}</h2>
+          <div id="seva-cards" className="seva-cards grid gap-3">
             {POOJA_BOOKING_OPTIONS.map((seva) => {
               const active = selected?.id === seva.id;
               return (
@@ -149,36 +149,37 @@ export default function SevaPage() {
                   onClick={() => selectSeva(seva)}
                   aria-pressed={active}
                   className={cn(
-                    'card flex min-w-0 flex-col gap-3 p-4 text-start transition-shadow hover:shadow-lift [overflow-wrap:anywhere]',
+                    'card flex min-w-0 flex-col overflow-hidden text-start [overflow-wrap:anywhere] hover:border-temple-gold-600/60 hover:shadow-lift',
                     active && 'border-temple-gold-600 bg-temple-gold-100/50 ring-1 ring-temple-gold-600',
                   )}
                 >
-                  <img
-                    src={sevaImageFor(seva.id)}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className="aspect-video w-full rounded-xl object-cover"
-                  />
-                  <div className="flex w-full flex-wrap items-center justify-between gap-2">
-                    <span className="grid h-9 w-9 place-items-center rounded-lg bg-temple-gold-100 text-temple-gold-700">
-                      {active ? <Check className="h-5 w-5" aria-hidden /> : <LotusIcon className="h-5 w-5" />}
+                  <span className="relative block aspect-[8/5] w-full overflow-hidden bg-ivory-lo">
+                    <img
+                      src={sevaImageFor(seva.id)}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover"
+                    />
+                    {active && (
+                      <span className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-temple-deep text-white shadow-card">
+                        <Check className="h-4 w-4" aria-hidden />
+                      </span>
+                    )}
+                  </span>
+                  <span className="flex w-full flex-1 flex-col gap-2.5 px-4 pb-4 pt-3.5">
+                    <span className="font-display text-lg font-semibold leading-snug text-temple-deep">{localised(seva, 'name')}</span>
+                    <span className="flex-1 text-sm leading-relaxed text-ink-soft">{localised(seva, 'description')}</span>
+                    <span className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line pt-3">
+                      <span className="num text-base font-bold text-temple-deep">{formatINR(seva.amount)}</span>
+                      {seva.durationMin > 0 && (
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-soft">
+                          <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                          {seva.durationMin} {t('common.minutes')}
+                        </span>
+                      )}
                     </span>
-                    <span className="rounded-full bg-ivory-lo px-2.5 py-1 text-sm font-semibold text-temple-deep">
-                      {formatINR(seva.amount)}
-                    </span>
-                  </div>
-                  <h3 className="font-display text-base font-semibold text-temple-deep [text-wrap:wrap]">{localised(seva, 'name')}</h3>
-                  <p className="flex-1 text-sm leading-relaxed text-slate">
-                    {localised(seva, 'description')}
-                  </p>
-                  {seva.durationMin > 0 && (
-                    <div className="flex">
-                      <Badge tone="neutral" icon={<Clock className="h-3 w-3" />}>
-                        {seva.durationMin} {t('common.minutes')}
-                      </Badge>
-                    </div>
-                  )}
+                  </span>
                 </button>
               );
             })}
@@ -195,7 +196,7 @@ export default function SevaPage() {
             </div>}
 
             {!selected && (
-              <p className="rounded-lg bg-ivory p-4 text-sm text-slate">{t('seva.selectSeva')}</p>
+              <p className="rounded-lg bg-ivory p-4 text-sm leading-relaxed text-ink-soft">{t('offering.sevaBookingPrompt')}</p>
             )}
 
             {selected && (

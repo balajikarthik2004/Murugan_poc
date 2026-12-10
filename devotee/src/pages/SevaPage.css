@@ -1,0 +1,15 @@
+.seva-options {
+  container: seva-options / inline-size;
+}
+
+@container seva-options (min-width: 27rem) {
+  .seva-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container seva-options (min-width: 42rem) {
+  .seva-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

@@ -209,7 +209,7 @@ export const en = {
 
   seva: {
     title: 'Seva & Pooja Booking',
-    subtitle: 'Offer a seva in your name and nakshatram',
+    subtitle: 'Choose an offering for Lord Murugan, pick a date and time, and add your devotee details.',
     duration: 'Duration',
     perDay: 'per day',
     slotsToday: 'slots today',
