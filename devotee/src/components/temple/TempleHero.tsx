@@ -1,17 +1,164 @@
-import { useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   motion,
+  useMotionValue,
   useReducedMotion,
+  useScroll,
+  useTransform,
+  cubicBezier,
+  easeInOut,
+  easeOut,
+  type MotionValue,
 } from 'framer-motion';
-import { ArrowRight, X } from 'lucide-react';
+import { ArrowDown, ArrowRight, X } from 'lucide-react';
 import { TEMPLE } from '@shared/index';
-import { GopuramIcon, VelIcon } from '@/components/common';
-import { useLocalisedField } from '@/hooks';
+import { VelIcon } from '@/components/common';
+import { useLocalisedField, useMediaQuery } from '@/hooks';
+import './TempleHero.css';
 
 export const TEMPLE_ASSETS = '/assets/temple/';
-const HERO_ASSETS = '/assets/temple/hero/';
+const SCENE_ASSETS = `${TEMPLE_ASSETS}hero/cinematic/`;
+
+const scenePhases = {
+  turnStart: 0.1,
+  turnEnd: 0.31,
+  contact: 0.36,
+  muruganStart: 0.58,
+  landscapeEnd: 0.61,
+  transferEnd: 0.76,
+  flightStart: 0.79,
+  perch: 0.975,
+} as const;
+
+const velTurnEase = cubicBezier(0.34, 0.18, 0.66, 0.82);
+const velTurn = 360;
+
+function useHeroScrollBoundary(
+  runway: RefObject<HTMLDivElement>,
+  progress: MotionValue<number>,
+  hasWatched: boolean,
+  markWatched: (watched: boolean) => void,
+) {
+  const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    const range = runway.current;
+    const track = range?.parentElement;
+    const stage = track?.querySelector<HTMLElement>('.cinematic-stage');
+    if (!range || !stage || reducedMotion || hasWatched) return;
+
+    let hash = window.location.hash;
+    let followingAnchor = Boolean(hash);
+    let hasPassedHero = range.getBoundingClientRect().bottom < 0;
+
+    function keepHeroInView() {
+      if (!range || !stage) return;
+      const nextHash = window.location.hash;
+      if (nextHash !== hash) {
+        hash = nextHash;
+        followingAnchor = Boolean(hash);
+      }
+
+      const end = range.getBoundingClientRect().bottom;
+      if (progress.get() >= 1 && stage.getBoundingClientRect().top < -1) {
+        markWatched(true);
+        return;
+      }
+
+      if (end > 1) {
+        hasPassedHero = false;
+        // Returning to the start re-arms the sequence after a section jump.
+        if (window.scrollY <= 1) followingAnchor = false;
+        return;
+      }
+
+      const focused = document.activeElement;
+      const focusedBelowHero = focused && Boolean(stage.compareDocumentPosition(focused) & Node.DOCUMENT_POSITION_FOLLOWING)
+        && !stage.contains(focused);
+      if (followingAnchor || focusedBelowHero || progress.get() >= 1
+        || getComputedStyle(stage).position !== 'sticky'
+        || !stage.querySelector('.cinematic-animated[data-ready="true"]')) {
+        if (end < -1) hasPassedHero = true;
+        return;
+      }
+
+      if (!hasPassedHero && end < -0.5) {
+        window.scrollTo({ top: window.scrollY + end, behavior: 'instant' });
+      }
+    }
+
+    function allowSectionLink(event: MouseEvent) {
+      if (!(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>('a[href]');
+      if (!link?.hash || link.pathname !== window.location.pathname
+        || link.origin !== window.location.origin || event.metaKey || event.ctrlKey
+        || event.shiftKey || event.altKey) return;
+      followingAnchor = true;
+    }
+
+    window.addEventListener('scroll', keepHeroInView, { passive: true });
+    document.addEventListener('click', allowSectionLink, true);
+    return () => {
+      window.removeEventListener('scroll', keepHeroInView);
+      document.removeEventListener('click', allowSectionLink, true);
+    };
+  }, [hasWatched, markWatched, progress, reducedMotion, runway]);
+}
+
+function useSceneProgress(scrollProgress: MotionValue<number>, hasWatched: boolean) {
+  const reducedMotion = useReducedMotion();
+  const progress = useMotionValue(0);
+
+  useEffect(() => {
+    if (hasWatched) {
+      progress.set(1);
+      return;
+    }
+    if (reducedMotion) return;
+    let frame: number | null = null;
+    let lastTime = 0;
+
+    // Cap the pace of the reveals even when a wheel or touch gesture spans the whole runway.
+    function advance(now: number) {
+      const elapsed = Math.max(0, Math.min(now - lastTime, 50)) / 1000;
+      lastTime = now;
+      const current = progress.get();
+      const target = scrollProgress.get();
+      const distance = target - current;
+
+      if (Math.abs(distance) < 0.0005) {
+        progress.set(target);
+        frame = null;
+        return;
+      }
+
+      let speed = 0.58;
+      if (current >= scenePhases.contact && current < scenePhases.perch) {
+        speed = current < scenePhases.muruganStart ? 0.24 : 0.15;
+      }
+      const easedStep = Math.abs(distance) * (1 - Math.exp(-10 * elapsed));
+      progress.set(current + Math.sign(distance) * Math.min(easedStep, speed * elapsed));
+      frame = requestAnimationFrame(advance);
+    }
+
+    function start() {
+      if (frame !== null) return;
+      lastTime = performance.now();
+      frame = requestAnimationFrame(advance);
+    }
+
+    const unsubscribe = scrollProgress.on('change', start);
+    start();
+    return () => {
+      unsubscribe();
+      if (frame !== null) cancelAnimationFrame(frame);
+    };
+  }, [hasWatched, progress, reducedMotion, scrollProgress]);
+
+  return progress;
+}
 
 /** Gold hairline with a vel at its centre — the section marker used sitewide. */
 export function TempleRule() {
@@ -64,201 +211,194 @@ export function TempleDialog({
   );
 }
 
-/**
- * Animated full-viewport hero stage:
- * 0.0–1.0s Background fade in
- * 0.5–1.2s Floating navbar slide down (in Header.tsx)
- * 1.0–1.8s Arch outline draw + Title/subtitle/CTA fade up
- * 1.5–2.8s Golden Vel rises from bottom into the arch apex
- * 3.15–4.2s Bottom status bar & scroll indicator settle in
- */
+function cubic(t: number, start: number, first: number, second: number, end: number) {
+  const remaining = 1 - t;
+  return remaining ** 3 * start + 3 * remaining ** 2 * t * first
+    + 3 * remaining * t ** 2 * second + t ** 3 * end;
+}
+
+function AnimatedScene({ progress }: { progress: MotionValue<number> }) {
+  const layers = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
+  const mobile = useMediaQuery('(max-width: 960px), (max-aspect-ratio: 1/1)');
+  const { turnStart, turnEnd, contact, muruganStart, landscapeEnd, transferEnd, flightStart, perch } = scenePhases;
+  const landingX = mobile ? '100%' : '-70%';
+  // The shaft sits behind the middle of the fingers in the standing cutout.
+  const gripX = '16%';
+
+  useEffect(() => {
+    const images = Array.from(layers.current?.querySelectorAll('img') ?? []);
+    let mounted = true;
+    void Promise.all(images.map((image) => image.decode())).then(() => {
+      if (mounted) setReady(true);
+    }).catch(() => {
+      // The approved poster stays in view if any animation layer fails to load.
+    });
+    return () => { mounted = false; };
+  }, []);
+
+  const velX = useTransform(
+    progress,
+    [0, turnStart, 0.24, contact, landscapeEnd, transferEnd],
+    mobile
+      ? ['325%', '301%', '285%', landingX, landingX, gripX]
+      : ['-20%', '-38%', '-109%', landingX, landingX, gripX],
+  );
+  const velY = useTransform(
+    progress,
+    [0, 0.055, turnStart, turnEnd, contact, 0.38, 0.42, landscapeEnd, 0.67, transferEnd],
+    ['132%', '52%', '7%', '-8%', '0%', '1.2%', '0%', '0%', '-8%', '0%'],
+  );
+  const velAngle = useTransform(
+    progress,
+    [0, turnStart, turnEnd, contact, 0.39, landscapeEnd, transferEnd],
+    [0, 0, velTurn, velTurn + 4, velTurn + 2, velTurn + 2, velTurn - 2],
+    { ease: [easeOut, velTurnEase, easeOut, easeOut, easeOut, easeInOut] },
+  );
+  const dust = useTransform(progress, [contact, 0.41, 0.55], [0, 0.72, 0]);
+  const dustY = useTransform(progress, [contact, 0.55], [9, -12]);
+  const contactLight = useTransform(progress, [contact, 0.39, 0.5, landscapeEnd], [0, 1, 0.82, 0]);
+  const lightScale = useTransform(progress, [contact, 0.55], [0.48, 1.12], { ease: easeOut });
+  const firstRingScale = useTransform(progress, [contact, 0.57], [0.1, 1], { ease: easeOut });
+  const firstRingOpacity = useTransform(progress, [contact, 0.385, 0.52, 0.6], [0, 1, 0.9, 0]);
+  const secondRingScale = useTransform(progress, [0.39, 0.63], [0.08, 0.87], { ease: easeOut });
+  const secondRingOpacity = useTransform(progress, [0.39, 0.43, 0.56, 0.63], [0, 1, 0.87, 0]);
+
+  const landscapeRadius = useTransform(progress, [contact, landscapeEnd], ['0%', '104%'], { ease: easeInOut });
+  const landscapeMask = useTransform(landscapeRadius, (radius) =>
+    `radial-gradient(circle at var(--hero-impact-x) var(--hero-impact-y), black ${radius}, transparent calc(${radius} + 13%))`,
+  );
+  const landscapeOpacity = useTransform(progress, [contact, 0.42], [0, 1]);
+  const murugan = useTransform(progress, [muruganStart, transferEnd], [0, 1], { ease: easeInOut });
+
+  const flight = useTransform(progress, [flightStart, perch], [0, 1], { ease: easeInOut });
+  const flyX = useTransform(flight, (p) => `${cubic(p, 108, 82, 23, 0) * (mobile ? 0.57 : 1)}%`);
+  const flyY = useTransform(flight, (p) => `${cubic(p, -110, -138, -36, 0) * (mobile ? 0.59 : 1)}%`);
+  const flyAngle = useTransform(flight, [0, 0.4, 1], [-6, -2, 0]);
+  const flying = useTransform(flight, [0, 0.2, 0.84, 1], [0, 1, 1, 0]);
+  const resting = useTransform(flight, [0.84, 1], [0, 1]);
+
+  return (
+    <div ref={layers} className="cinematic-animated" data-ready={ready}>
+      <img className="cinematic-predawn" src={`${SCENE_ASSETS}dawn-plate.webp`} alt="" decoding="async" />
+      <motion.img
+        className="cinematic-dawn"
+        src={`${SCENE_ASSETS}dawn-plate.webp`}
+        style={{ maskImage: landscapeMask, opacity: landscapeOpacity }}
+        alt=""
+        decoding="async"
+      />
+      <div className="cinematic-impact">
+        <motion.span className="cinematic-light" style={{ opacity: contactLight, scale: lightScale }} />
+        <motion.span className="cinematic-ripple" style={{ opacity: firstRingOpacity, scale: firstRingScale }} />
+        <motion.span className="cinematic-ripple" style={{ opacity: secondRingOpacity, scale: secondRingScale }} />
+      </div>
+      <motion.span className="cinematic-dust" style={{ opacity: dust, y: dustY }} />
+      <motion.span className="cinematic-figure-shadow" style={{ opacity: murugan }} />
+      <motion.span className="cinematic-bird-shadow" style={{ opacity: resting }} />
+      <motion.img
+        className="cinematic-vel"
+        src={`${SCENE_ASSETS}vel-landing.webp`}
+        style={{ x: velX, y: velY, rotate: velAngle }}
+        alt=""
+        decoding="async"
+      />
+      <motion.img
+        className="cinematic-murugan"
+        src={`${SCENE_ASSETS}murugan-standing.webp`}
+        style={{ opacity: murugan }}
+        alt=""
+        decoding="async"
+      />
+      <motion.img
+        className="cinematic-flight"
+        src={`${SCENE_ASSETS}peacock-flight.webp`}
+        style={{ x: flyX, y: flyY, rotate: flyAngle, opacity: flying }}
+        alt=""
+        decoding="async"
+      />
+      <motion.img
+        className="cinematic-peacock"
+        src={`${SCENE_ASSETS}peacock-rest.webp`}
+        style={{ opacity: resting }}
+        alt=""
+        decoding="async"
+      />
+    </div>
+  );
+}
+
+function HeroScene({ progress }: { progress: MotionValue<number> }) {
+  const { t } = useTranslation();
+  const reducedMotion = useReducedMotion();
+
+  return (
+    <div className="cinematic-scene" role="img" aria-label={t('landing.heroScene')}>
+      <div className="cinematic-art" aria-hidden="true">
+        <div className="cinematic-plane">
+          <img
+            className="cinematic-poster"
+            src={`${SCENE_ASSETS}approved-final.webp`}
+            width={1510}
+            height={697}
+            alt=""
+            fetchPriority="high"
+            decoding="async"
+          />
+          {!reducedMotion && <AnimatedScene progress={progress} />}
+        </div>
+      </div>
+      <div className="cinematic-readability" aria-hidden="true" />
+    </div>
+  );
+}
+
 export function TempleHero({ bottomSlot }: { bottomSlot?: ReactNode }) {
   const { t } = useTranslation();
   const localised = useLocalisedField();
-  const prefersReducedMotion = useReducedMotion();
-
-  const skipMotion = Boolean(prefersReducedMotion);
-  const fullName = localised(TEMPLE, 'name');
-  const words = fullName.split(' ');
-  const firstWord = words[0] ?? fullName;
-  const restWords = words.slice(1).join(' ');
+  const runway = useRef<HTMLDivElement>(null);
+  const [hasWatched, markWatched] = useState(false);
+  const { scrollYProgress } = useScroll({ target: runway, offset: ['start start', 'end start'] });
+  const progress = useSceneProgress(scrollYProgress, hasWatched);
+  useHeroScrollBoundary(runway, progress, hasWatched, markWatched);
+  const openingCue = useTransform(progress, [0.06, 0.28], [1, 0]);
+  const endingCue = useTransform(progress, [scenePhases.perch, 1], [0, 1]);
 
   return (
-    <section
-      className="relative flex min-h-[34rem] w-full flex-col justify-between overflow-hidden bg-[#120904] pt-24 pb-5 lg:aspect-[2540/1110] lg:min-h-0 lg:pt-24 lg:pb-6"
-      aria-labelledby="temple-title"
-    >
-      {/* ------------------------------------------------ Layer 1: Background */}
-      <motion.div
-        initial={skipMotion ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.85, ease: 'easeOut' }}
-        className="pointer-events-none absolute inset-0 z-0 bg-[#120904]"
-        aria-hidden="true"
-      >
-        <img
-          src={`${HERO_ASSETS}murugan_raja_alangaram_hero_2540x1110.webp`}
-          alt=""
-          className="h-full w-full object-contain object-center"
-          fetchPriority="high"
-        />
-        {/* Minimal bottom fade only behind the status bar so the artwork stays 100% bright */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(to top, rgba(18, 9, 4, 0.42) 0%, transparent 16%)',
-          }}
-        />
-      </motion.div>
-
-      {/* ------------------------------------------------ Main Stage */}
-      <div className="relative z-20 mx-auto flex w-full max-w-[82rem] flex-1 flex-col items-center justify-center px-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
-        {/* Left/Center: Temple Arch + Vel + Title + CTA */}
-        <div className="relative flex w-full max-w-[34rem] flex-col items-center pt-4 text-center lg:ml-[4%] lg:w-[46%] lg:pt-0">
-          {/* Decorative SVG Temple Arch framing the title */}
-          <svg
-            viewBox="0 0 520 330"
-            className="pointer-events-none absolute -top-6 left-1/2 h-[20rem] w-[112%] max-w-[34rem] -translate-x-1/2 drop-shadow-[0_0_10px_rgba(255,228,145,0.65)] sm:h-[22rem]"
-            fill="none"
-            aria-hidden="true"
-          >
-            <defs>
-              <linearGradient id="heroArchGold" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#FFF8E1" stopOpacity="1" />
-                <stop offset="55%" stopColor="#F0BE60" stopOpacity="0.92" />
-                <stop offset="100%" stopColor="#D99628" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            <motion.path
-              d="M260 14 C232 48, 198 68, 146 82 C88 98, 42 142, 34 220 L34 316"
-              stroke="url(#heroArchGold)"
-              strokeWidth="2"
-              strokeLinecap="round"
-              pathLength={1}
-              strokeDasharray="1"
-              initial={skipMotion ? false : { strokeDashoffset: 1, opacity: 0 }}
-              animate={{ strokeDashoffset: 0, opacity: 1 }}
-              transition={{ delay: 0.9, duration: 0.95, ease: 'easeOut' }}
-            />
-            <motion.path
-              d="M260 14 C288 48, 322 68, 374 82 C432 98, 478 142, 486 220 L486 316"
-              stroke="url(#heroArchGold)"
-              strokeWidth="2"
-              strokeLinecap="round"
-              pathLength={1}
-              strokeDasharray="1"
-              initial={skipMotion ? false : { strokeDashoffset: 1, opacity: 0 }}
-              animate={{ strokeDashoffset: 0, opacity: 1 }}
-              transition={{ delay: 0.9, duration: 0.95, ease: 'easeOut' }}
-            />
-          </svg>
-
-          {/* Golden Vel rising from the bottom of the screen into the arch apex */}
-          <div className="relative z-30 mb-1 flex h-24 items-center justify-center sm:h-28 lg:h-32">
-            {!skipMotion && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.6 }}
-                animate={{ opacity: [0, 0.75, 0.35], scale: [0.6, 1.15, 1] }}
-                transition={{ delay: 2.45, duration: 1.1, ease: 'easeOut' }}
-                className="pointer-events-none absolute h-24 w-24 rounded-full bg-[#F0BE60]/45 blur-xl"
-                aria-hidden="true"
-              />
-            )}
-            <motion.img
-              src={`${HERO_ASSETS}hero-vel.png`}
-              alt=""
-              aria-hidden="true"
-              className="relative h-full w-auto object-contain drop-shadow-[0_8px_22px_rgba(217,150,40,0.75)]"
-              initial={
-                skipMotion
-                  ? false
-                  : { y: '75vh', opacity: 0, scale: 0.84 }
-              }
-              animate={{ y: 0, opacity: 1, scale: 1 }}
-              transition={{
-                delay: 1.45,
-                duration: 1.25,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-            />
+    <section className="cinematic-hero" aria-labelledby="temple-title">
+      <div className="cinematic-track">
+        <div ref={runway} className="cinematic-runway" aria-hidden="true" />
+        <div className="cinematic-stage">
+          <HeroScene progress={progress} />
+          <div className="cinematic-inner">
+            <div className="cinematic-copy">
+              <TempleRule />
+              <h1 id="temple-title">{t('landing.heroWelcome')}</h1>
+              <p>{localised(TEMPLE, 'name')} &middot; {t('landing.city')}</p>
+              <div className="cinematic-actions">
+                <Link to="/contact" className="temple-button cinematic-action-primary">
+                  {t('landing.plan')}
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+                <Link to="/seva" className="temple-button cinematic-action-secondary">
+                  {t('landing.explorePoojas')}
+                </Link>
+              </div>
+            </div>
+            <div className="cinematic-scroll-cue" aria-hidden="true">
+              <motion.span style={{ opacity: openingCue }}>
+                <ArrowDown />
+                {t('landing.heroScroll')}
+              </motion.span>
+              <motion.span style={{ opacity: endingCue }}>
+                <ArrowDown />
+                {t('landing.heroScrollContinue')}
+              </motion.span>
+            </div>
           </div>
-
-          {/* Title, Subtitle & Explore CTA */}
-          <motion.div
-            initial={skipMotion ? false : { opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.0, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-20 flex flex-col items-center"
-          >
-            <h1
-              id="temple-title"
-              className="font-display text-[2.45rem] font-semibold leading-[1.05] tracking-tight text-[#102E27] drop-shadow-[0_2px_14px_rgba(255,248,232,0.92)] sm:text-[3.3rem] lg:text-[3.75rem] [&:lang(ta)]:font-tamil"
-            >
-              <span className="block text-[0.78em] font-medium tracking-normal">{firstWord}</span>
-              {restWords && (
-                <span className="block">
-                  <span className="italic text-[#102E27]">{restWords.split(' ')[0]}</span>{' '}
-                  <span className="italic text-[#8C4E0D]">
-                    {restWords.split(' ').slice(1).join(' ')}
-                  </span>
-                </span>
-              )}
-            </h1>
-
-            <div className="mt-3 flex items-center gap-3 text-[0.95rem] font-medium tracking-wide text-[#1D352B] sm:text-[1.05rem]">
-              <span className="h-px w-8 bg-[#BF8128]/80 sm:w-12" aria-hidden="true" />
-              <p>{t('landing.tagline')}</p>
-              <span className="h-px w-8 bg-[#BF8128]/80 sm:w-12" aria-hidden="true" />
-            </div>
-
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                to="/temple"
-                className="inline-flex items-center gap-2.5 rounded-full border-2 border-[#D99628]/80 bg-[#0B3026] px-6 py-2.5 text-[0.92rem] font-semibold text-[#FFF9EE] shadow-[0_14px_30px_-10px_rgba(11,48,38,0.65)] ring-1 ring-[#0B3026] ring-offset-2 ring-offset-[#F0BE60]/30 transition-all hover:-translate-y-0.5 hover:bg-[#114436] hover:border-[#F0BE60]"
-              >
-                <GopuramIcon className="h-4 w-4 text-[#F0BE60]" aria-hidden="true" />
-                <span>{t('landing.explore')}</span>
-                <ArrowRight className="h-4 w-4 text-[#F0BE60]" aria-hidden="true" />
-              </Link>
-            </div>
-          </motion.div>
         </div>
       </div>
-
-      {/* ------------------------------------------------ Bottom Status Bar */}
-      {bottomSlot && (
-        <motion.div
-          initial={skipMotion ? false : { y: 34, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 3.15, duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-30 mx-auto mt-3 w-full max-w-[68rem] px-4"
-        >
-          {bottomSlot}
-        </motion.div>
-      )}
-
-      {/* ------------------------------------------------ Right Scroll Pill */}
-      <motion.div
-        initial={skipMotion ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 3.6, duration: 0.7 }}
-        className="pointer-events-none absolute right-5 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-center gap-2 xl:flex"
-        aria-hidden="true"
-      >
-        <span className="h-8 w-px bg-gradient-to-b from-transparent to-[#F0BE60]/70" />
-        <div className="flex h-9 w-5 items-start justify-center rounded-full border border-[#F0BE60]/70 bg-[#0B3026]/55 p-1 backdrop-blur-sm">
-          <motion.span
-            animate={skipMotion ? undefined : { y: [0, 12, 0] }}
-            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-            className="h-1.5 w-1.5 rounded-full bg-[#F0BE60]"
-          />
-        </div>
-        <span className="[writing-mode:vertical-rl] text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-[#FFF9EE]/85">
-          Scroll
-        </span>
-        <span className="h-8 w-px bg-gradient-to-t from-transparent to-[#F0BE60]/70" />
-      </motion.div>
+      {bottomSlot && <div className="cinematic-status">{bottomSlot}</div>}
     </section>
   );
 }

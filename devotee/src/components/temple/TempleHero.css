@@ -1,0 +1,421 @@
+﻿/* Framer Motion measures the runway against the document scroll container. */
+:root:has(.cinematic-hero) {
+  position: relative;
+}
+
+.cinematic-hero {
+  --hero-ivory: #fff8e9;
+  --hero-green: #16372f;
+  --hero-gold: #eac47d;
+  background: var(--hero-green);
+  color: var(--hero-ivory);
+}
+
+.cinematic-track {
+  --hero-travel: clamp(32rem, 96svh, 60rem);
+  --hero-hold: clamp(7.5rem, 16svh, 11rem);
+  position: relative;
+}
+
+.cinematic-track::after {
+  content: '';
+  display: block;
+  height: calc(var(--hero-travel) + var(--hero-hold));
+}
+
+.cinematic-runway {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--hero-travel);
+  pointer-events: none;
+}
+
+.cinematic-stage {
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  min-height: 100svh;
+  background: #112d35;
+}
+
+.cinematic-scene,
+.cinematic-art,
+.cinematic-readability {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cinematic-scene {
+  z-index: -1;
+}
+
+.cinematic-art {
+  container-type: size;
+  overflow: hidden;
+}
+
+/* All the images share the approved panorama's coordinate system. */
+.cinematic-plane {
+  --hero-impact-x: 68.5%;
+  --hero-impact-y: 85%;
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: max(100cqw, 216.67cqh);
+  height: max(100cqh, 46.154cqw);
+  transform: translateY(-50%);
+  background: #112d35;
+}
+
+.cinematic-animated {
+  position: absolute;
+  inset: 0;
+  background: #112d35;
+}
+
+.cinematic-animated[data-ready='false'],
+.cinematic-plane:has(.cinematic-animated[data-ready='true']) .cinematic-poster {
+  visibility: hidden;
+}
+
+.cinematic-plane img,
+.cinematic-dust,
+.cinematic-figure-shadow,
+.cinematic-bird-shadow {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+
+.cinematic-poster,
+.cinematic-predawn,
+.cinematic-dawn {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cinematic-predawn {
+  filter: brightness(0.49) saturate(0.64) hue-rotate(8deg);
+}
+
+.cinematic-impact {
+  position: absolute;
+  left: var(--hero-impact-x);
+  top: var(--hero-impact-y);
+  width: 28%;
+  height: 8.5%;
+  translate: -50% -50%;
+}
+
+.cinematic-light {
+  position: absolute;
+  inset: -60% -8%;
+  background:
+    radial-gradient(ellipse 18% 20% at center, #fffbe1, rgb(255 202 95 / 83%) 45%, transparent 100%),
+    radial-gradient(ellipse 49% 36% at center, rgb(251 166 38 / 60%), transparent 100%);
+  opacity: 0;
+}
+
+.cinematic-light::after {
+  position: absolute;
+  inset: 42% 36%;
+  border: 1px solid #fff1b5;
+  border-radius: 50%;
+  box-shadow: 0 0 0.4rem #f9b953, inset 0 0 0.55rem #f9b953;
+  content: '';
+}
+
+.cinematic-ripple {
+  position: absolute;
+  inset: 0;
+  border: clamp(1.5px, 0.16vw, 2.4px) solid #ffe5a1;
+  border-radius: 50%;
+  opacity: 0;
+  box-shadow: 0 0 0.35rem #ffca67, 0 0 0.75rem rgb(251 158 34 / 85%), inset 0 0 0.48rem rgb(253 165 43 / 70%);
+}
+
+.cinematic-dust {
+  left: calc(var(--hero-impact-x) - 5%);
+  top: 74%;
+  width: 10%;
+  height: 11%;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 28% 73%, #ffe5a4 0 1px, transparent 2px),
+    radial-gradient(circle at 38% 44%, #eac47d 0 1px, transparent 2px),
+    radial-gradient(circle at 48% 63%, #fff0c7 0 1.5px, transparent 3px),
+    radial-gradient(circle at 55% 25%, #edcf93 0 1px, transparent 2px),
+    radial-gradient(circle at 70% 58%, #ffe5a4 0 1px, transparent 2px),
+    radial-gradient(ellipse at 50% 86%, rgb(252 204 123 / 43%), transparent 42%);
+}
+
+.cinematic-vel {
+  left: 69.68%;
+  bottom: 15%;
+  width: 3.25%;
+  height: 65.5%;
+  object-fit: contain;
+  filter: drop-shadow(0.1rem 0.18rem 0.26rem rgb(44 27 13 / 38%)) drop-shadow(0 0 0.4rem rgb(245 190 97 / 24%));
+}
+
+.cinematic-figure-shadow,
+.cinematic-bird-shadow {
+  background: radial-gradient(ellipse closest-side, rgb(30 29 14 / 47%), transparent);
+}
+
+.cinematic-figure-shadow {
+  left: 71%;
+  bottom: 13.8%;
+  width: 10.2%;
+  height: 3.4%;
+}
+
+.cinematic-bird-shadow {
+  left: 84%;
+  bottom: 13%;
+  width: 11%;
+  height: 2.9%;
+}
+
+.cinematic-murugan {
+  left: 70.7%;
+  bottom: 15.1%;
+  height: 66%;
+  width: auto;
+  filter: drop-shadow(0 0.3rem 0.65rem rgb(22 26 16 / 24%));
+}
+
+.cinematic-flight {
+  left: 83.6%;
+  bottom: 16.2%;
+  width: 15.2%;
+  opacity: 0;
+}
+
+.cinematic-peacock {
+  left: 83.4%;
+  bottom: 13.4%;
+  width: 14.6%;
+  filter: drop-shadow(0 0.25rem 0.35rem rgb(24 34 21 / 36%));
+}
+
+.cinematic-readability {
+  background:
+    linear-gradient(90deg, rgb(12 32 27 / 61%) 0%, rgb(12 32 27 / 39%) 28%, transparent 57%),
+    linear-gradient(0deg, var(--hero-green), rgb(22 55 47 / 36%) 6%, transparent 21%);
+}
+
+.cinematic-inner {
+  position: relative;
+  display: grid;
+  align-items: end;
+  width: min(100% - 3rem, 76rem);
+  min-width: 0;
+  margin-inline: auto;
+  padding-block: 7.5rem clamp(8rem, 21svh, 13rem);
+}
+
+.cinematic-copy {
+  width: min(50%, 37rem);
+}
+
+.cinematic-copy .temple-rule {
+  width: 7rem;
+  margin: 0 0 0.8rem;
+}
+
+.cinematic-hero .cinematic-copy h1 {
+  margin: 0;
+  color: var(--hero-ivory);
+  font-size: clamp(2.05rem, 3.4vw, 3.2rem);
+  font-weight: 650;
+  line-height: 1.08;
+  text-wrap: balance;
+  text-shadow: 0 0.15rem 0.9rem rgb(9 31 25 / 54%);
+}
+
+.cinematic-hero .cinematic-copy:lang(ta) h1 {
+  font-size: clamp(1.65rem, 3.4vw, 3rem);
+  line-height: 1.28;
+}
+
+.cinematic-hero .cinematic-copy p {
+  margin-top: 0.65rem;
+  color: #fff0d8;
+  font-size: clamp(0.91rem, 1.5vw, 1.15rem);
+  line-height: 1.55;
+  text-shadow: 0 0.1rem 0.65rem rgb(9 31 25 / 65%);
+}
+
+.cinematic-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 1.1rem;
+}
+
+.cinematic-actions .temple-button {
+  min-height: 2.85rem;
+  padding-inline: 1.05rem;
+  font-size: 0.9rem;
+}
+
+.cinematic-actions .cinematic-action-primary {
+  border-color: var(--hero-gold);
+  background: var(--hero-gold);
+  color: #102d24;
+}
+
+.cinematic-actions .cinematic-action-primary:hover {
+  background: #f5d9a2;
+}
+
+.cinematic-actions .cinematic-action-secondary {
+  border-color: rgb(255 248 233 / 65%);
+  background: rgb(14 43 36 / 75%);
+  color: var(--hero-ivory);
+}
+
+.cinematic-actions .cinematic-action-secondary:hover {
+  border-color: var(--hero-ivory);
+  background: var(--hero-green);
+}
+
+.cinematic-scroll-cue {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 1.75rem;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.cinematic-scroll-cue span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid rgb(234 196 125 / 46%);
+  border-radius: 999px;
+  background: rgb(14 43 36 / 92%);
+  color: var(--hero-ivory);
+  font-size: 0.86rem;
+  font-weight: 650;
+  text-align: center;
+}
+
+.cinematic-scroll-cue svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: none;
+  color: var(--hero-gold);
+}
+
+.cinematic-status {
+  width: min(100% - 2rem, 68rem);
+  margin-inline: auto;
+  padding-block: 0.25rem 1.65rem;
+}
+
+@media (max-width: 960px), (max-aspect-ratio: 1/1) {
+  .cinematic-track {
+    --hero-travel: clamp(25rem, 72svh, 39rem);
+    --hero-hold: clamp(5.5rem, 13svh, 8rem);
+  }
+
+  .cinematic-stage {
+    --hero-art-height: clamp(20rem, 57svh, 35rem);
+    background: var(--hero-green);
+  }
+
+  .cinematic-art {
+    bottom: auto;
+    height: var(--hero-art-height);
+  }
+
+  .cinematic-plane {
+    --hero-impact-x: 74%;
+  }
+
+  .cinematic-inner {
+    align-items: start;
+    width: min(100% - 2rem, 32rem);
+    padding-block: calc(var(--hero-art-height) + 0.6rem) calc(7.5rem + env(safe-area-inset-bottom));
+  }
+
+  .cinematic-readability {
+    background: linear-gradient(
+      180deg,
+      transparent calc(var(--hero-art-height) - 4rem),
+      var(--hero-green) var(--hero-art-height)
+    );
+  }
+
+  .cinematic-copy {
+    width: 100%;
+    text-align: center;
+  }
+
+  .cinematic-copy .temple-rule {
+    width: 6rem;
+    margin: 0 auto 0.6rem;
+  }
+
+  .cinematic-hero .cinematic-copy h1 {
+    font-size: clamp(2rem, 7.7vw, 2.8rem);
+  }
+
+  .cinematic-hero .cinematic-copy p {
+    margin-top: 0.5rem;
+    font-size: 0.95rem;
+  }
+
+  .cinematic-actions {
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+  }
+}
+
+@media (max-width: 1023px) {
+  .cinematic-scroll-cue {
+    bottom: calc(4.7rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 375px) {
+  .cinematic-hero .cinematic-copy h1 {
+    font-size: 1.8rem;
+  }
+
+  .cinematic-actions .temple-button {
+    min-height: 2.75rem;
+    padding-inline: 0.7rem;
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-height: 34rem), (prefers-reduced-motion: reduce) {
+  .cinematic-track {
+    --hero-travel: 0px;
+    --hero-hold: 0px;
+  }
+
+  .cinematic-stage {
+    position: relative;
+  }
+
+  .cinematic-animated,
+  .cinematic-scroll-cue {
+    display: none;
+  }
+
+  .cinematic-poster {
+    visibility: visible !important;
+  }
+}

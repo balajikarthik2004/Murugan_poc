@@ -91,7 +91,7 @@ export function Header() {
         className={cn(
           'mx-auto flex w-full items-center justify-between gap-3 lg:gap-6',
           landing
-            ? 'min-h-[3.75rem] max-w-[82rem] rounded-full border border-[#D99628]/50 bg-[#FFFFFF] px-5 py-1.5 shadow-[0_14px_38px_-12px_rgba(11,48,38,0.35)] sm:px-7'
+            ? 'min-h-[3.75rem] max-w-[82rem] rounded-full border border-[#D99628]/50 bg-[#FFFFFF] px-5 py-1.5 shadow-[0_14px_38px_-12px_rgba(11,48,38,0.35)] max-[420px]:gap-2 max-[420px]:px-3 sm:px-7'
             : 'min-h-[4.25rem] max-w-[82rem] px-5 py-2',
         )}
       >
@@ -99,6 +99,7 @@ export function Header() {
         <Link
           to="/"
           className="flex min-w-0 items-center gap-2.5 lg:gap-3"
+          aria-label={localised(TEMPLE, 'name')}
           onClick={() => setMenuOpen(false)}
         >
           <TempleLogo
@@ -106,7 +107,7 @@ export function Header() {
             rounded="rounded-full"
             className="h-10 w-10 shrink-0 ring-1 ring-temple-gold/55 lg:h-11 lg:w-11"
           />
-          <span className="min-w-0">
+          <span className={cn('min-w-0', landing && 'max-[420px]:hidden')}>
             <span className="block truncate font-display text-[0.95rem] font-semibold leading-tight tracking-tight text-[#102E27] sm:text-[1.08rem] [&:lang(ta)]:font-tamil">
               {localised(TEMPLE, 'name')}
             </span>
@@ -157,7 +158,7 @@ export function Header() {
         {/* ------------------------------------------------------ Actions */}
         <div className="flex shrink-0 items-center gap-2 lg:gap-2.5">
           <LanguageSwitcher inline />
-          <AccountButton />
+          <AccountButton compactOnSmallScreens={landing} />
           <button
             ref={menuButton}
             type="button"
