@@ -121,13 +121,15 @@ export const ta: TranslationShape = {
 
   darshan: {
     title: 'தரிசன டோக்கன் பதிவு',
-    subtitle: 'நேரத்தை முன்பதிவு செய்து மலைப்படி வரிசையைத் தவிர்க்கவும்',
+    subtitle: 'ஓசூர் அழகன் முருகன் கோயில் தரிசனத்திற்கான தேதி மற்றும் நேரத்தைத் தேர்வு செய்யுங்கள்.',
     liveQueue: 'தரிசன வரிசை',
-    waitingNow: 'காத்திருக்கிறார்கள்',
+    queueDetails: 'வரிசை விவரங்கள்',
+    waitingNow: '{{count}} பேர் காத்திருக்கிறார்கள்',
     stepSlot: 'நேரம் தேர்வு',
     stepDetails: 'உங்கள் விவரம்',
     stepConfirm: 'உறுதி',
     pickDate: 'தேதியைத் தேர்வு செய்',
+    changeDate: 'தேதியை மாற்றவும்',
     pickSlot: 'நேரத்தைத் தேர்வு செய்',
     slotsLeft: 'மீதம்',
     slotFull: 'நிரம்பியது',

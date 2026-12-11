@@ -51,7 +51,6 @@
 /* Shared container widths */
 .ways,
 .pooja-schedule,
-.festivals-shell,
 .about-shell {
   width: min(100% - 2.5rem, 78rem);
   margin-inline: auto;
@@ -659,92 +658,77 @@ body:has(.temple-dialog[open]) {
   color: var(--vermilion);
 }
 
-.pooja-timeline-list {
-  display: grid;
-  gap: 0.75rem;
-  margin-block: 1rem 1.2rem;
-}
-
-.pooja-timeline-entry {
-  display: grid;
-  grid-template-columns: 5rem minmax(0, 1fr);
-  gap: 0.75rem;
-  align-items: start;
-}
-
-.pooja-timeline-entry > time {
-  margin-top: 0.85rem;
-  padding: 0.35rem 0.4rem;
-  border-radius: 0.5rem;
-  background: #edf2e9;
-  color: var(--green);
-  font-size: 0.85rem;
-  font-weight: 700;
-  text-align: center;
-  white-space: nowrap;
-}
-
-.pooja-ritual-card {
-  display: grid;
-  grid-template-columns: minmax(3.5rem, 5.5rem) minmax(0, 1fr);
-  align-items: start;
-  gap: 0.85rem;
-  padding: 0.75rem;
+.pooja-ritual-table-wrap {
+  margin-top: 1rem;
+  overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 0.9rem;
-  background: var(--card);
+  border-radius: 0.85rem;
 }
 
-.pooja-ritual-card img {
+.pooja-ritual-table {
   width: 100%;
-  aspect-ratio: 1;
-  border-radius: 0.55rem;
-  object-fit: cover;
-  object-position: 62% center;
+  table-layout: fixed;
+  text-align: start;
+  font-size: 0.875rem;
 }
 
-.pooja-ritual-copy h3 {
-  color: var(--green);
-  font-size: 1.12rem;
-  font-weight: 700;
+.pooja-ritual-table th,
+.pooja-ritual-table td {
+  padding: 0.75rem clamp(0.4rem, 1.15vw, 0.85rem);
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: anywhere;
 }
 
-.pooja-ritual-copy p {
-  margin-top: 0.2rem;
+.pooja-ritual-table thead {
+  background: var(--green);
+  color: var(--light-text);
+}
+
+.pooja-ritual-table thead th:first-child {
+  width: 38%;
+}
+
+.pooja-ritual-table thead th:nth-child(2) {
+  width: 32%;
+}
+
+.pooja-ritual-table tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+.pooja-ritual-table td {
   color: var(--ink-soft);
-  font-size: 0.85rem;
 }
 
-.pooja-ritual-copy .pooja-ritual-tamil {
-  color: var(--vermilion);
+.pooja-ritual-time {
   font-weight: 650;
 }
 
+.pooja-ritual-time time {
+  white-space: nowrap;
+}
+
 .pooja-ritual-status {
-  display: inline-block;
-  margin-top: 0.5rem;
-  padding: 0.18rem 0.5rem;
-  border-radius: 0.4rem;
-  background: #edf2e9;
-  color: var(--green);
-  font-size: 0.72rem;
-  font-weight: 700;
-}
-
-.pooja-timeline-next .pooja-ritual-card {
-  border-color: var(--gold-dark);
-  background: #fffaee;
-}
-
-.pooja-timeline-next > time,
-.pooja-timeline-next .pooja-ritual-status {
-  background: #f8edd5;
-  color: #68441f;
-}
-
-.pooja-timeline-upcoming .pooja-ritual-status {
-  background: #f0e9df;
+  display: block;
+  margin-top: 0.2rem;
   color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+.pooja-ritual-table .pooja-ritual-next {
+  background: #fcf3df;
+}
+
+.pooja-ritual-table .pooja-ritual-inProgress {
+  background: #edf2e9;
+}
+
+.pooja-ritual-next .pooja-ritual-status,
+.pooja-ritual-inProgress .pooja-ritual-status {
+  color: var(--green);
+  font-weight: 700;
 }
 
 .pooja-schedule-hours {
@@ -812,15 +796,12 @@ body:has(.temple-dialog[open]) {
     width: 100%;
   }
 
-  .pooja-timeline-entry {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.35rem;
+  .pooja-timeline {
+    padding-inline: clamp(0.75rem, 3vw, 1.25rem);
   }
 
-  .pooja-timeline-entry > time {
-    justify-self: start;
-    margin-top: 0;
-    padding-inline: 0.65rem;
+  .pooja-ritual-table {
+    font-size: 0.8rem;
   }
 }
 
@@ -1215,229 +1196,309 @@ body:has(.temple-dialog[open]) {
   color: rgba(255, 249, 238, 0.84);
 }
 
-/* ----------------------------------------------------- Festivals Section */
+/* -------------------------------------------------------- Upcoming Events */
 
-.festivals-section {
-  padding-block: clamp(3rem, 5.5vw, 4.75rem);
-}
-
-.festivals-grid {
+.upcoming-events {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: clamp(1.25rem, 2.5vw, 2rem);
-  align-items: stretch;
-  margin-top: clamp(1.75rem, 3vw, 2.5rem);
+  grid-template-areas: "gallery events";
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  width: min(100% - 2.5rem, 78rem);
+  margin: clamp(1.5rem, 4vw, 3.5rem) auto 0;
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: #fffdf9;
+  box-shadow: 0 1.25rem 2.75rem -2rem rgba(69, 46, 14, 0.35);
 }
 
-.festivals-photo-wrap {
+.upcoming-events-gallery {
+  grid-area: gallery;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 0.75rem;
+  padding: clamp(0.75rem, 1.5vw, 1.125rem);
+  border-inline-end: 1px solid var(--line);
+}
+
+.upcoming-events-artwork {
   position: relative;
-  min-height: 16rem;
-  filter: drop-shadow(0 14px 28px rgba(92, 58, 12, 0.16));
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  margin: 0;
+  border-radius: 1rem;
+  background: var(--green);
 }
 
-.festivals-photo {
-  width: 100%;
-  height: 100%;
-  clip-path: url(#festival-photo-clip);
-  background: var(--card);
+.upcoming-events-artwork::after {
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent, rgba(3, 19, 14, 0.9));
+  content: "";
+  pointer-events: none;
 }
 
-.festivals-photo img {
+.upcoming-events-artwork img,
+.upcoming-events-thumbnails img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 32%;
 }
 
-.festivals-photo-border {
-  pointer-events: none;
+.upcoming-events-artwork figcaption {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  z-index: 1;
+  inset: auto 1rem 0.875rem;
+  color: #fff9ee;
+  font-weight: 650;
 }
 
-.festivals-panel {
+.upcoming-events-thumbnails {
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.95rem;
+  gap: clamp(0.375rem, 1.25vw, 0.625rem);
 }
 
-.festival-featured-card {
-  position: relative;
-  isolation: isolate;
-  border: none;
-  padding: 1.45rem 1.65rem;
-  background: transparent;
-  filter: drop-shadow(0 10px 22px rgba(140, 78, 13, 0.14));
-}
-
-.festival-featured-frame {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-}
-
-.festival-featured-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.festival-featured-meta {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
+.upcoming-events-thumbnails button {
+  width: clamp(3rem, 5vw, 4rem);
   min-width: 0;
+  padding: 2px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.625rem;
+  background: #fffdf9;
 }
 
-.festival-featured-icon {
+.upcoming-events-thumbnails img {
+  border-radius: 0.4rem;
+}
+
+.upcoming-events-thumbnails button:hover,
+.upcoming-events-thumbnails button[aria-pressed="true"] {
+  border-color: #936218;
+  background: #936218;
+}
+
+.upcoming-events-panel {
+  grid-area: events;
   display: grid;
-  place-items: center;
-  width: 2.35rem;
-  height: 2.35rem;
-  border-radius: 10px;
-  background: var(--peach);
-  border: 1px solid rgba(181, 75, 45, 0.22);
-  color: var(--vermilion);
-  flex: none;
+  align-content: center;
+  gap: 0.875rem;
+  min-width: 0;
+  padding: clamp(1rem, 2.6vw, 2.25rem);
 }
 
-.festival-featured-icon svg {
-  width: 1.15rem;
-  height: 1.15rem;
-}
-
-.festival-featured-meta h3 {
-  font-family: theme('fontFamily.display');
-  font-size: 1.22rem;
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--ink);
-}
-
-.festival-featured-date {
-  margin-top: 0.15rem;
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--ink-soft);
-}
-
-.festival-details-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45em;
-  padding: 0.56rem 1.2rem;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #d45d1f 0%, #ae3b0c 100%);
-  color: var(--light-text);
-  font-size: 0.8rem;
-  font-weight: 700;
-  white-space: nowrap;
-  flex: none;
-  box-shadow: 0 6px 14px -5px rgba(174, 59, 12, 0.55);
-  transition: filter 0.2s ease, transform 0.2s ease;
-}
-
-.festival-details-btn:hover {
-  filter: brightness(1.08);
-  transform: translateY(-1px);
-}
-
-.festival-details-btn svg {
-  width: 0.9em;
-  height: 0.9em;
-}
-
-.festival-featured-desc {
-  margin-top: 0.85rem;
-  font-size: 0.875rem;
-  line-height: 1.58;
-  color: var(--ink-soft);
-}
-
-.festival-mini-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-.festival-mini-card {
+.upcoming-events-header {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  padding: 1rem 0.75rem;
-  border: 1.25px solid #e2b76b;
-  border-radius: 16px;
-  background: linear-gradient(180deg, #fffdf9 0%, #faf3e6 100%);
-  text-align: center;
-  box-shadow:
-    inset 0 0 0 2px #fffbf3,
-    0 8px 18px -14px rgba(140, 78, 13, 0.25);
-  transition:
-    border-color 0.2s ease,
-    transform 0.2s ease;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.25rem;
 }
 
-.festival-mini-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(191, 129, 40, 0.65);
-}
-
-.festival-mini-icon {
-  width: 1.1rem;
-  height: 1.1rem;
-  color: var(--gold-dark);
-}
-
-.festival-mini-name {
-  margin-top: 0.45rem;
-  font-size: 0.8rem;
+.upcoming-events-header h2 {
+  font-family: theme('fontFamily.display');
+  font-size: clamp(1.5rem, 2.5vw, 2.3rem);
   font-weight: 700;
-  line-height: 1.3;
-  color: var(--ink);
+  line-height: 1.25;
 }
 
-.festival-mini-date {
-  margin-top: 0.18rem;
-  font-size: 0.72rem;
-  color: var(--ink-soft);
-}
-
-.festival-calendar-link-wrap {
-  text-align: center;
-  padding-top: 0.2rem;
-}
-
-.festival-calendar-link {
+.upcoming-events-calendar,
+.upcoming-events-action {
   display: inline-flex;
   align-items: center;
-  gap: 0.5em;
-  padding: 0.6rem 1.45rem;
-  border: 1px solid rgba(181, 75, 45, 0.4);
-  border-radius: 999px;
-  background: #fffdf8;
-  font-size: 0.825rem;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  color: var(--green);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.upcoming-events-calendar:hover,
+.upcoming-events-action:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.upcoming-events-calendar svg,
+.upcoming-events-action svg {
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+
+.upcoming-events-feature {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.25rem;
+  padding: clamp(0.875rem, 2vw, 1.5rem);
+  border: 1px solid #eadab9;
+  border-radius: 1.125rem;
+  background: linear-gradient(130deg, #fffaf0, #f5eddb);
+}
+
+.upcoming-events-feature-copy {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 1.6vw, 1.125rem);
+}
+
+.upcoming-events-date {
+  display: grid;
+  justify-items: center;
+  min-width: 4.25rem;
+  padding-bottom: 0.35rem;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid #e4d7c0;
+  border-radius: 0.75rem;
+  background: #fffdf9;
+  font-size: 0.75rem;
+}
+
+.upcoming-events-date span {
+  padding-inline: 0.35rem;
+}
+
+.upcoming-events-date span:first-child {
+  width: 100%;
+  padding-block: 0.28rem;
+  background: var(--green);
+  color: #fff9ee;
+  text-align: center;
+  text-transform: uppercase;
+  font-weight: 650;
+}
+
+.upcoming-events-date strong {
+  font-size: 1.6rem;
+  line-height: 1.45;
+}
+
+.upcoming-events-label {
+  color: #765019;
+  font-size: 0.73rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.upcoming-events-feature h3 {
+  margin-top: 0.25rem;
+  font-family: theme('fontFamily.display');
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
   font-weight: 700;
-  color: var(--vermilion);
-  box-shadow: 0 4px 12px -8px rgba(181, 75, 45, 0.25);
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  line-height: 1.25;
 }
 
-.festival-calendar-link:hover {
-  background: var(--peach);
-  border-color: var(--vermilion);
-  transform: translateY(-1px);
+:lang(ta) .upcoming-events h2,
+:lang(ta) .upcoming-events-feature h3 {
+  font-family: theme('fontFamily.tamil');
 }
 
-.festival-calendar-link svg {
-  width: 0.95em;
-  height: 0.95em;
+.upcoming-events-units {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(3.5rem, 1fr));
+  gap: 0.375rem;
+  margin-top: 0.35rem;
+}
+
+.upcoming-events-units > div {
+  display: grid;
+  justify-items: center;
+  padding: 0.45rem;
+  border: 1px solid #e4d7c0;
+  border-radius: 0.625rem;
+  background: #fffdf9;
+}
+
+.upcoming-events-units strong {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.upcoming-events-units span {
+  margin-top: 0.15rem;
+  color: var(--ink-soft);
+  font-size: 0.68rem;
+}
+
+.upcoming-events-secondary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.625rem 0.875rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+
+.upcoming-events-secondary-icon {
+  display: grid;
+  width: 2.5rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: #edf2ea;
+  color: var(--green);
+}
+
+.upcoming-events-secondary-icon svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.upcoming-events-secondary h3 {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.upcoming-events-secondary time,
+.upcoming-events-empty {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.upcoming-events-action {
+  padding-inline: 0.75rem;
+  border: 1px solid #dbe5da;
+  border-radius: 999px;
+  background: #f3f7f1;
+}
+
+@media (max-width: 760px) {
+  .upcoming-events {
+    grid-template-areas: "events" "gallery";
+    grid-template-columns: minmax(0, 1fr);
+    width: calc(100% - 1.5rem);
+  }
+
+  .upcoming-events-gallery {
+    border-inline-end: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .upcoming-events-artwork {
+    max-height: 23rem;
+  }
+
+  .upcoming-events-countdown {
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 360px) {
+  .upcoming-events-secondary {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .upcoming-events-action {
+    grid-column: 2;
+    justify-self: start;
+  }
 }
 
 /* ------------------------------------------------ Our Hill, Our Temple */
@@ -1630,7 +1691,6 @@ body:has(.temple-dialog[open]) {
     border-top: 1px solid var(--line);
   }
 
-  .festivals-grid,
   .about-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1707,7 +1767,6 @@ body:has(.temple-dialog[open]) {
     opacity: 0.72;
   }
 
-  .festival-mini-grid,
   .about-highlights {
     grid-template-columns: minmax(0, 1fr);
   }

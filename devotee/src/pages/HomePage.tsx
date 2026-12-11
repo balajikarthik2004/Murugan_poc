@@ -11,10 +11,10 @@ import {
   UsersRound,
 } from 'lucide-react';
 import { POOJA_BOOKING_OPTIONS, TEMPLE } from '@shared/index';
-import { getUpcomingEvents } from '@/lib/services';
-import { useDateFormat, useLanguage, useLiveCrowd, useLocalisedField } from '@/hooks';
+import { useLanguage, useLiveCrowd, useLocalisedField } from '@/hooks';
 import { GopuramIcon, VelIcon } from '@/components/common';
 import { TEMPLE_ASSETS, TempleHero, TempleRule } from '@/components/temple/TempleHero';
+import { UpcomingEvents } from '@/components/temple/UpcomingEvents';
 import { sevaImageFor } from '@/components/temple/sevaImages';
 import { dateLocale } from '@/i18n';
 import './HomePage.css';
@@ -27,24 +27,24 @@ const templeClock = new Intl.DateTimeFormat('en-GB', {
 });
 
 function scheduleTime(value: string) {
-  const [clock, period] = value.split(' ');
-  const [hours, minutes] = clock.split(':').map(Number);
-  const hour = period ? (hours % 12) + (period === 'PM' ? 12 : 0) : hours;
-  return new Date(Date.UTC(2000, 0, 1, hour, minutes));
+  const [hours, minutes] = value.split(':').map(Number);
+  return new Date(Date.UTC(2000, 0, 1, hours, minutes));
 }
 
-const dailyRituals = ([
-  { id: 'abhishekam', title: 'home.abhishekamAt', description: 'landing.abhishekamDescription' },
-  { id: 'deeparadhanai', title: 'home.deeparadhanaiAt', description: 'landing.deeparadhanaiDescription' },
-] as const).map((ritual) => {
-  const date = scheduleTime(TEMPLE.timings[ritual.id]);
-  return { ...ritual, date, clock: date.toISOString().slice(11, 16) };
-});
+const dailyRituals = [
+  { id: 'vilaa', start: '06:40', end: '07:15' },
+  { id: 'sirukalaShanthi', start: '08:00', end: '08:30' },
+  { id: 'kalasandhi', start: '09:00', end: '09:30' },
+  { id: 'uchikkala', start: '12:00', end: '12:45' },
+  { id: 'sayaraksha', start: '17:30', end: '18:15' },
+  { id: 'rakaala', start: '20:30', end: '21:00' },
+] as const;
 
 const poojasByArrangement = POOJA_BOOKING_OPTIONS.filter(({ id }) => id === 'archana' || id === 'kavadi');
 
 const ritualStatusLabels = {
   completed: 'landing.poojaCompleted',
+  inProgress: 'landing.poojaInProgress',
   next: 'landing.poojaNext',
   upcoming: 'landing.poojaUpcoming',
 } as const;
@@ -267,7 +267,7 @@ function PoojaSchedule() {
   const [now, setNow] = useState(() => new Date());
   const { morning, evening } = TEMPLE.timings;
   const currentTime = templeClock.format(now);
-  const nextRitual = dailyRituals.find((ritual) => ritual.clock >= currentTime);
+  const nextRitual = dailyRituals.find(({ start }) => start > currentTime);
   const today = new Intl.DateTimeFormat(dateLocale, {
     dateStyle: 'medium',
     timeZone: 'Asia/Kolkata',
@@ -284,7 +284,7 @@ function PoojaSchedule() {
     return () => window.clearInterval(timer);
   }, []);
 
-  function darshanTime(value: string) {
+  function renderTime(value: string) {
     return <time dateTime={value}>{timeFormat.format(scheduleTime(value))}</time>;
   }
 
@@ -297,29 +297,45 @@ function PoojaSchedule() {
         </header>
 
         <div className="pooja-timeline">
-          <p className="pooja-timeline-date">
+          <p id="pooja-ritual-date" className="pooja-timeline-date">
             <CalendarDays aria-hidden="true" />
             {t('landing.poojaScheduleToday', { date: today })}
           </p>
-          <ol className="pooja-timeline-list">
-            {dailyRituals.map((ritual) => {
-              const status = ritual.clock < currentTime ? 'completed' : ritual === nextRitual ? 'next' : 'upcoming';
-              return (
-                <li key={ritual.id} className={`pooja-timeline-entry pooja-timeline-${status}`}>
-                  <time className="num" dateTime={ritual.clock}>{timeFormat.format(ritual.date)}</time>
-                  <div className="pooja-ritual-card">
-                    <img src={`/images/pooja/${ritual.id}.webp`} alt="" loading="lazy" decoding="async" />
-                    <div className="pooja-ritual-copy">
-                      <h3>{t(ritual.title)}</h3>
-                      {language !== 'ta' && <p className="pooja-ritual-tamil" lang="ta">{t(ritual.title, { lng: 'ta' })}</p>}
-                      <p>{t(ritual.description)}</p>
-                      <span className="pooja-ritual-status">{t(ritualStatusLabels[status])}</span>
-                    </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+          <div className="pooja-ritual-table-wrap">
+            <table className="pooja-ritual-table" aria-labelledby="pooja-schedule-title pooja-ritual-date">
+              <thead>
+                <tr>
+                  <th scope="col">{t('landing.poojaRitual')}</th>
+                  <th scope="col">{t('landing.poojaTiming')}</th>
+                  <th scope="col">{t('landing.poojaAlangaram')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dailyRituals.map((ritual) => {
+                  const status =
+                    currentTime >= ritual.end ? 'completed'
+                    : currentTime >= ritual.start ? 'inProgress'
+                    : ritual === nextRitual ? 'next'
+                    : 'upcoming';
+                  return (
+                    <tr key={ritual.id} className={`pooja-ritual-${status}`}>
+                      <th scope="row">
+                        {t(`landing.dailyRituals.${ritual.id}.name`)}
+                        <span className="pooja-ritual-status">{t(ritualStatusLabels[status])}</span>
+                      </th>
+                      <td className="num pooja-ritual-time">
+                        {renderTime(ritual.start)}
+                        <wbr />
+                        {' – '}
+                        {renderTime(ritual.end)}
+                      </td>
+                      <td>{t(`landing.dailyRituals.${ritual.id}.alangaram`)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
 
         <div className="pooja-schedule-visit">
@@ -343,11 +359,11 @@ function PoojaSchedule() {
           <dl className="pooja-schedule-hours">
             <div>
               <dt>{t('hub.land.morning')}</dt>
-              <dd className="num">{darshanTime(morning.open)} – {darshanTime(morning.close)}</dd>
+              <dd className="num">{renderTime(morning.open)} – {renderTime(morning.close)}</dd>
             </div>
             <div>
               <dt>{t('hub.land.evening')}</dt>
-              <dd className="num">{darshanTime(evening.open)} – {darshanTime(evening.close)}</dd>
+              <dd className="num">{renderTime(evening.open)} – {renderTime(evening.close)}</dd>
             </div>
           </dl>
           <p>
@@ -429,167 +445,6 @@ function VelBanner() {
   );
 }
 
-/* ------------------------------------------------------- Festival feature */
-
-function FestivalsSection() {
-  const { t } = useTranslation();
-  const localised = useLocalisedField();
-  const fmt = useDateFormat();
-  const prefersReducedMotion = useReducedMotion();
-  const [featured, ...miniList] = getUpcomingEvents().filter((event) => event.type === 'festival').slice(0, 4);
-
-  if (!featured) {
-    return (
-      <section id="upcoming-festivals" className="festivals-section" aria-labelledby="festival-title">
-        <div className="festivals-shell section-head">
-          <h2 id="festival-title" className="display-lg">{t('hub.land.festivalTitle')}</h2>
-          <p className="mt-3">{t('landing.noUpcomingFestivals')}</p>
-          <Link to="/events" className="festival-calendar-link mt-4">
-            {t('hub.land.festivalCta')}
-            <ArrowRight aria-hidden="true" />
-          </Link>
-        </div>
-      </section>
-    );
-  }
-
-  const when = featured.date.toLocaleDateString(dateLocale, {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  });
-
-  return (
-    <motion.section
-      id="upcoming-festivals"
-      className="festivals-section"
-      aria-labelledby="festival-title"
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 36 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.16 }}
-      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {/* Scalloped m-corner temple-frame clipPath for the festival photo */}
-      <svg className="pointer-events-none absolute h-0 w-0" aria-hidden="true">
-        <defs>
-          <clipPath id="festival-photo-clip" clipPathUnits="objectBoundingBox">
-            <path d="M 0.06,0.007 C 0.045,0.007 0.035,0.018 0.035,0.039 C 0.018,0.039 0.005,0.054 0.005,0.079 L 0.005,0.921 C 0.005,0.946 0.018,0.961 0.035,0.961 C 0.035,0.982 0.045,0.993 0.06,0.993 L 0.94,0.993 C 0.955,0.993 0.965,0.982 0.965,0.961 C 0.982,0.961 0.995,0.946 0.995,0.921 L 0.995,0.079 C 0.995,0.054 0.982,0.039 0.965,0.039 C 0.965,0.018 0.955,0.007 0.94,0.007 Z" />
-          </clipPath>
-        </defs>
-      </svg>
-
-      <div className="festivals-shell">
-        <div className="section-head ways-head">
-          <h2 id="festival-title" className="display-lg">
-            {t('hub.land.festivalTitle')}
-          </h2>
-          <div className="ways-lotus-rule" aria-hidden="true">
-            <span className="ways-lotus-line" />
-            <LotusOrnament className="h-4 w-8 text-[#D99628]" />
-            <span className="ways-lotus-line ways-lotus-line-r" />
-          </div>
-        </div>
-
-        <div className="festivals-grid">
-          <div className="festivals-photo-wrap">
-            <div className="festivals-photo">
-              <img
-                src={featured.imageUrl}
-                alt=""
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-            <svg
-              viewBox="0 0 400 280"
-              preserveAspectRatio="none"
-              className="festivals-photo-border"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M 24,2 C 18,2 14,5 14,11 C 7,11 2,15 2,22 L 2,258 C 2,265 7,269 14,269 C 14,275 18,278 24,278 L 376,278 C 382,278 386,275 386,269 C 393,269 398,265 398,258 L 398,22 C 398,15 393,11 386,11 C 386,5 382,2 376,2 Z"
-                stroke="#D99628"
-                strokeWidth="2"
-              />
-              <path
-                d="M 27,7 C 22,7 19,10 19,15 C 12,15 7,19 7,25 L 7,255 C 7,261 12,265 19,265 C 19,270 22,273 27,273 L 373,273 C 378,273 381,270 381,265 C 388,265 393,261 393,255 L 393,25 C 393,19 388,15 381,15 C 381,10 378,7 373,7 Z"
-                stroke="#D99628"
-                strokeWidth="0.9"
-                opacity="0.5"
-              />
-            </svg>
-          </div>
-
-          <div className="festivals-panel">
-            <article className="festival-featured-card">
-              <svg
-                viewBox="0 0 420 180"
-                preserveAspectRatio="none"
-                className="festival-featured-frame"
-                fill="none"
-                aria-hidden="true"
-              >
-                <defs>
-                  <linearGradient id="festCardBg" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#FFFDF9" />
-                    <stop offset="100%" stopColor="#FAF1E2" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M 24,2 C 18,2 14,5 14,11 C 7,11 2,15 2,22 L 2,158 C 2,165 7,169 14,169 C 14,175 18,178 24,178 L 396,178 C 402,178 406,175 406,169 C 413,169 418,165 418,158 L 418,22 C 418,15 413,11 406,11 C 406,5 402,2 396,2 Z"
-                  fill="url(#festCardBg)"
-                  stroke="#E2B76B"
-                  strokeWidth="1.8"
-                />
-                <path
-                  d="M 27,6 C 22,6 19,9 19,14 C 12,14 7,18 7,24 L 7,156 C 7,162 12,166 19,166 C 19,171 22,174 27,174 L 393,174 C 398,174 401,171 401,166 C 408,166 413,162 413,156 L 413,24 C 413,18 408,14 401,14 C 401,9 398,6 393,6 Z"
-                  stroke="#D99628"
-                  strokeWidth="0.9"
-                  opacity="0.42"
-                />
-              </svg>
-              <div className="festival-featured-head">
-                <div className="festival-featured-meta">
-                  <span className="festival-featured-icon" aria-hidden="true">
-                    <CalendarDays />
-                  </span>
-                  <div>
-                    <h3>{localised(featured, 'name')}</h3>
-                    <p className="festival-featured-date">{when}</p>
-                  </div>
-                </div>
-                <Link to="/events" className="festival-details-btn">
-                  {t('hub.land.festivalDetails')}
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-              </div>
-              <p className="festival-featured-desc">{localised(featured, 'description')}</p>
-            </article>
-
-            <div className="festival-mini-grid">
-              {miniList.map((evt) => (
-                <Link key={evt.id} to="/events" className="festival-mini-card">
-                  <CalendarDays className="festival-mini-icon" aria-hidden="true" />
-                  <strong className="festival-mini-name">{localised(evt, 'name')}</strong>
-                  <span className="festival-mini-date">{fmt.dayMonth(evt.date)}</span>
-                </Link>
-              ))}
-            </div>
-
-            <div className="festival-calendar-link-wrap">
-              <Link to="/events" className="festival-calendar-link">
-                {t('hub.land.festivalCta')}
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-    </motion.section>
-  );
-}
-
 /* -------------------------------------------------------------- The page */
 
 export default function HomePage() {
@@ -656,6 +511,8 @@ export default function HomePage() {
             />
           </svg>
         </div>
+
+        <UpcomingEvents />
 
         {/* ------------------------------------------------ Ways to worship */}
         <motion.section
@@ -883,7 +740,6 @@ export default function HomePage() {
 
         <VelBanner />
         <PoojaSchedule />
-        <FestivalsSection />
       </div>
     </div>
   );

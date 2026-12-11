@@ -121,13 +121,15 @@ export const hi: TranslationShape = {
 
   darshan: {
     title: 'दर्शन टोकन बुक करें',
-    subtitle: 'समय आरक्षित करें और पहाड़ी सीढ़ी की कतार से बचें',
+    subtitle: 'होसुर के अलगन मुरुगन मंदिर में दर्शन के लिए तारीख और समय चुनें।',
     liveQueue: 'दर्शन कतार',
-    waitingNow: 'प्रतीक्षा में',
+    queueDetails: 'कतार का विवरण',
+    waitingNow: '{{count}} प्रतीक्षा में',
     stepSlot: 'समय चुनें',
     stepDetails: 'आपका विवरण',
     stepConfirm: 'पुष्टि',
     pickDate: 'तारीख चुनें',
+    changeDate: 'तारीख बदलें',
     pickSlot: 'समय स्लॉट चुनें',
     slotsLeft: 'शेष',
     slotFull: 'भरा हुआ',

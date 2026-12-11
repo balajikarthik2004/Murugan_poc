@@ -119,13 +119,15 @@ export const en = {
 
   darshan: {
     title: 'Book Darshan Token',
-    subtitle: 'Reserve a time slot and skip the hill-step queue',
+    subtitle: 'Choose a date and time for your visit to Azhagan Murugan Temple, Hosur.',
     liveQueue: 'Darshan queue',
-    waitingNow: 'waiting now',
+    queueDetails: 'Queue details',
+    waitingNow: '{{count}} waiting',
     stepSlot: 'Choose slot',
     stepDetails: 'Your details',
     stepConfirm: 'Confirm',
     pickDate: 'Select date',
+    changeDate: 'Change date',
     pickSlot: 'Select a time slot',
     slotsLeft: 'left',
     slotFull: 'Full',

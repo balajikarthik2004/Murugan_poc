@@ -1,14 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { motion } from 'framer-motion';
 import { QRCodeSVG } from 'qrcode.react';
 import { toast } from 'sonner';
-import { Check, Clock, Users } from 'lucide-react';
+import { ArrowRight, CalendarDays, Check, ChevronDown, Clock, Moon, Sun, Ticket, Users } from 'lucide-react';
 import {
+  TEMPLE,
   addDays,
   slotLabel,
+  to12Hour,
   type TimeSlot,
   type TokenPriority,
 } from '@shared/index';
@@ -18,17 +20,27 @@ import { useBookingStore } from '@/store/bookingStore';
 import {
   Badge,
   Button,
+  ButtonLink,
   Card,
-  CardTitle,
   Input,
   Select,
   Skeleton,
 } from '@/components/ui';
-import { PageHeader, PrototypeNote } from '@/components/common';
+import { GopuramIcon, PrototypeNote } from '@/components/common';
 import { cn } from '@/lib/cn';
 import { dateLocale } from '@/i18n';
 
 type Step = 'slot' | 'details' | 'done';
+type Period = 'morning' | 'evening';
+
+const periods = [
+  { id: 'morning', label: 'darshan.morningSlots', Icon: Sun },
+  { id: 'evening', label: 'darshan.eveningSlots', Icon: Moon },
+] as const;
+
+function slotPeriod(slot: TimeSlot): Period {
+  return slot.startTime < '13:00' ? 'morning' : 'evening';
+}
 
 interface FormValues {
   name: string;
@@ -44,10 +56,13 @@ export default function DarshanPage() {
   const activeToken = useBookingStore((s) => s.activeToken);
 
   const [step, setStep] = useState<Step>('slot');
-  const [date, setDate] = useState(() => new Date());
+  const [date, setDate] = useState<Date | null>(null);
   const [slots, setSlots] = useState<TimeSlot[] | null>(null);
   const [slot, setSlot] = useState<TimeSlot | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const previousStep = useRef(step);
+  const previousDate = useRef(date);
+  const stepPanel = useRef<HTMLDivElement>(null);
 
   const dates = useMemo(
     () => Array.from({ length: 7 }, (_, i) => addDays(new Date(), i)),
@@ -55,9 +70,8 @@ export default function DarshanPage() {
   );
 
   useEffect(() => {
+    if (!date) return;
     let cancelled = false;
-    setSlots(null);
-    setSlot(null);
     void getSlots(date).then((result) => {
       if (!cancelled) setSlots(result);
     });
@@ -66,12 +80,26 @@ export default function DarshanPage() {
     };
   }, [date]);
 
+  useEffect(() => {
+    if (previousStep.current !== step || previousDate.current !== date) {
+      previousStep.current = step;
+      previousDate.current = date;
+      stepPanel.current?.focus();
+    }
+  }, [step, date]);
+
+  function chooseDate(value: Date | null) {
+    setSlots(null);
+    setSlot(null);
+    setDate(value);
+  }
+
   const form = useForm<FormValues>({
     defaultValues: { name: '', phone: '', count: 1, priority: 'regular' },
   });
 
   async function onSubmit(values: FormValues) {
-    if (!slot) return;
+    if (!slot || !date) return;
     setSubmitting(true);
     try {
       const token = await bookToken({
@@ -95,152 +123,183 @@ export default function DarshanPage() {
 
   return (
     <>
-      <PageHeader
-        title={t('darshan.title')}
-        subtitle={t('darshan.subtitle')}
-        action={
-          activeToken && step !== 'done' ? (
-            <Button variant="outline" size="sm" onClick={() => navigate('/darshan/status')}>
-              {t('darshan.viewStatus')}
-            </Button>
-          ) : undefined
-        }
-      />
+      <header className="border-b border-temple-gold/30 bg-temple-deep">
+        <div className="container-page py-4 sm:py-6">
+          <div className="relative isolate overflow-hidden rounded-2xl border border-temple-gold/35 bg-[#082b22] sm:rounded-[1.5rem]">
+            <img
+              src="/assets/temple/shrine-murugan-illustration.png"
+              alt=""
+              decoding="async"
+              className="absolute inset-y-0 right-0 -z-20 h-full w-full object-cover object-[64%_26%] sm:w-[54%] sm:object-[center_28%]"
+            />
+            <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#082b22_0%,#082b22f2_38%,#082b227d_75%,#082b222e_100%)] sm:bg-[linear-gradient(90deg,#082b22_0%,#082b22_43%,#082b22b8_54%,transparent_74%)]" aria-hidden />
+            <div className="flex min-h-[13rem] items-center px-5 py-7 sm:min-h-[17rem] sm:px-10 lg:px-12">
+              <div className="max-w-[22rem] text-ivory sm:w-[57%] lg:max-w-lg">
+                <span className="mb-3 inline-grid h-10 w-10 place-items-center rounded-xl border border-temple-gold/40 bg-temple-gold/10 text-temple-gold-300">
+                  <GopuramIcon className="h-5 w-5" />
+                </span>
+                <h1 className="text-[clamp(1.7rem,4.3vw,3.2rem)] font-bold leading-[1.12] text-ivory">
+                  {t('darshan.title')}
+                </h1>
+                <p className="mt-2 max-w-sm text-sm leading-relaxed text-ivory/85 sm:text-base">
+                  {t('darshan.subtitle')}
+                </p>
+                {activeToken && step !== 'done' && (
+                  <ButtonLink
+                    to="/darshan/status"
+                    variant="secondary"
+                    className="mt-4"
+                    leftIcon={<Ticket className="h-4 w-4" aria-hidden />}
+                  >
+                    {t('darshan.viewStatus')}
+                  </ButtonLink>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
 
-      <div className="container-page grid gap-8 py-8 lg:grid-cols-[1fr_20rem]">
-        <div className="space-y-6">
+      <div className="container-page grid items-start gap-5 py-5 sm:gap-6 sm:py-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <Card className="min-w-0 overflow-hidden rounded-[1.5rem] p-0 sm:p-0">
           <Stepper step={step} />
 
-          {step === 'slot' && (
-            <SlotStep
-              dates={dates}
-              date={date}
-              onDate={setDate}
-              slots={slots}
-              slot={slot}
-              onSlot={setSlot}
-              onNext={() => setStep('details')}
-            />
-          )}
+          <div ref={stepPanel} tabIndex={-1} className="scroll-mt-24 p-4 outline-none sm:p-7">
+            {step === 'slot' && (
+              <SlotStep
+                key={date?.toISOString() ?? 'calendar'}
+                dates={dates}
+                date={date}
+                onDate={chooseDate}
+                slots={slots}
+                slot={slot}
+                onSlot={setSlot}
+                onNext={() => setStep('details')}
+              />
+            )}
 
-          {step === 'details' && slot && (
-            <Card className="space-y-5">
-              <CardTitle>{t('darshan.stepDetails')}</CardTitle>
-              <div className="rounded-lg bg-ivory p-3 text-sm">
-                <p className="text-slate">{t('darshan.slotTime')}</p>
-                <p className="font-semibold text-maroon">{slotLabel(slot)}</p>
-                <p className="text-xs text-slate">
-                  {date.toLocaleDateString(dateLocale, {
-                    weekday: 'long',
-                    day: 'numeric',
-                    month: 'long',
-                  })}
-                </p>
-              </div>
-
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
-                <Input
-                  label={t('darshan.name')}
-                  placeholder={t('darshan.namePlaceholder')}
-                  required
-                  error={form.formState.errors.name?.message}
-                  {...form.register('name', {
-                    required: t('common.required'),
-                    minLength: { value: 3, message: t('common.required') },
-                  })}
-                />
-
-                <Input
-                  label={t('darshan.phone')}
-                  placeholder={t('darshan.phonePlaceholder')}
-                  inputMode="numeric"
-                  required
-                  error={form.formState.errors.phone?.message}
-                  {...form.register('phone', {
-                    required: t('common.required'),
-                    pattern: {
-                      value: /^[6-9]\d{9}$/,
-                      message: t('darshan.phonePlaceholder'),
-                    },
-                  })}
-                />
-
-                <Select
-                  label={t('darshan.count')}
-                  required
-                  {...form.register('count', { valueAsNumber: true })}
-                >
-                  {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
-                    <option key={n} value={n}>
-                      {n}
-                    </option>
-                  ))}
-                </Select>
-
-                <Select label={t('darshan.priority')} {...form.register('priority')}>
-                  <option value="regular">{t('darshan.priorityRegular')}</option>
-                  <option value="senior">{t('darshan.prioritySenior')}</option>
-                  <option value="differently-abled">{t('darshan.priorityDisabled')}</option>
-                  <option value="vip">{t('darshan.priorityVip')}</option>
-                </Select>
-
-                <div className="flex gap-3 pt-2">
-                  <Button type="button" variant="ghost" onClick={() => setStep('slot')}>
-                    {t('common.back')}
-                  </Button>
-                  <Button type="submit" loading={submitting} fullWidth>
-                    {submitting ? t('darshan.booking') : t('darshan.bookToken')}
-                  </Button>
-                </div>
-              </form>
-              <PrototypeNote />
-            </Card>
-          )}
-
-          {step === 'done' && activeToken && (
-            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
-              <Card className="space-y-5 text-center">
-                <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-temple-green/15 text-temple-green">
-                  <Check className="h-7 w-7" aria-hidden />
-                </div>
-                <div>
-                  <CardTitle className="text-xl">{t('darshan.confirmed')}</CardTitle>
-                  <p className="mt-1 text-sm text-slate">{t('darshan.confirmedBody')}</p>
+            {step === 'details' && date && slot && (
+              <section className="space-y-5" aria-labelledby="darshan-details">
+                <h2 id="darshan-details" className="text-xl font-semibold sm:text-2xl">{t('darshan.stepDetails')}</h2>
+                <div className="flex items-start gap-3 rounded-2xl border border-line bg-ivory p-4">
+                  <CalendarDays className="mt-0.5 h-5 w-5 shrink-0 text-temple-deep" aria-hidden />
+                  <div>
+                    <p className="num text-sm font-semibold text-temple-deep">{slotLabel(slot)}</p>
+                    <p className="mt-0.5 text-sm text-ink-soft">
+                      {date.toLocaleDateString(dateLocale, {
+                        weekday: 'long',
+                        day: 'numeric',
+                        month: 'long',
+                      })}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="mx-auto w-fit rounded-xl bg-white p-4 ring-1 ring-maroon/10">
-                  <QRCodeSVG value={activeToken.qrCode} size={176} level="M" />
-                </div>
-
-                <dl className="grid grid-cols-2 gap-3 text-left">
-                  <Field label={t('darshan.tokenNumber')} value={activeToken.tokenNumber} mono />
-                  <Field label={t('darshan.slotTime')} value={activeToken.slotTime} />
-                  <Field label={t('darshan.name')} value={activeToken.devotee.name} />
-                  <Field
-                    label={t('darshan.devotees')}
-                    value={String(activeToken.devotee.count)}
+                <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 sm:grid-cols-2" noValidate>
+                  <Input
+                    label={t('darshan.name')}
+                    placeholder={t('darshan.namePlaceholder')}
+                    required
+                    error={form.formState.errors.name?.message}
+                    {...form.register('name', {
+                      required: t('common.required'),
+                      minLength: { value: 3, message: t('common.required') },
+                    })}
                   />
-                </dl>
 
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <Button fullWidth onClick={() => navigate('/darshan/status')}>
-                    {t('darshan.viewStatus')}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    fullWidth
-                    onClick={() => {
-                      form.reset();
-                      setStep('slot');
-                    }}
+                  <Input
+                    label={t('darshan.phone')}
+                    placeholder={t('darshan.phonePlaceholder')}
+                    inputMode="numeric"
+                    required
+                    error={form.formState.errors.phone?.message}
+                    {...form.register('phone', {
+                      required: t('common.required'),
+                      pattern: {
+                        value: /^[6-9]\d{9}$/,
+                        message: t('darshan.phonePlaceholder'),
+                      },
+                    })}
+                  />
+
+                  <Select
+                    label={t('darshan.count')}
+                    required
+                    {...form.register('count', { valueAsNumber: true })}
                   >
-                    {t('darshan.bookAnother')}
-                  </Button>
-                </div>
-              </Card>
-            </motion.div>
-          )}
-        </div>
+                    {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+                      <option key={n} value={n}>
+                        {n}
+                      </option>
+                    ))}
+                  </Select>
+
+                  <Select label={t('darshan.priority')} {...form.register('priority')}>
+                    <option value="regular">{t('darshan.priorityRegular')}</option>
+                    <option value="senior">{t('darshan.prioritySenior')}</option>
+                    <option value="differently-abled">{t('darshan.priorityDisabled')}</option>
+                    <option value="vip">{t('darshan.priorityVip')}</option>
+                  </Select>
+
+                  <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4 sm:col-span-2 sm:justify-end">
+                    <Button type="button" variant="ghost" onClick={() => setStep('slot')}>
+                      {t('common.back')}
+                    </Button>
+                    <Button type="submit" loading={submitting} className="flex-1 sm:flex-none">
+                      {submitting ? t('darshan.booking') : t('darshan.bookToken')}
+                    </Button>
+                  </div>
+                </form>
+                <PrototypeNote />
+              </section>
+            )}
+
+            {step === 'done' && activeToken && (
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+                <section className="mx-auto max-w-lg space-y-5 text-center" aria-labelledby="darshan-confirmed">
+                  <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-temple-green/15 text-temple-green">
+                    <Check className="h-7 w-7" aria-hidden />
+                  </div>
+                  <div>
+                    <h2 id="darshan-confirmed" className="text-2xl font-semibold">{t('darshan.confirmed')}</h2>
+                    <p className="mt-1 text-sm text-slate">{t('darshan.confirmedBody')}</p>
+                  </div>
+
+                  <div className="mx-auto w-fit rounded-xl bg-white p-4 ring-1 ring-maroon/10">
+                    <QRCodeSVG value={activeToken.qrCode} size={176} level="M" />
+                  </div>
+
+                  <dl className="grid grid-cols-2 gap-3 text-left">
+                    <Field label={t('darshan.tokenNumber')} value={activeToken.tokenNumber} mono />
+                    <Field label={t('darshan.slotTime')} value={activeToken.slotTime} />
+                    <Field label={t('darshan.name')} value={activeToken.devotee.name} />
+                    <Field
+                      label={t('darshan.devotees')}
+                      value={String(activeToken.devotee.count)}
+                    />
+                  </dl>
+
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <Button fullWidth onClick={() => navigate('/darshan/status')}>
+                      {t('darshan.viewStatus')}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      fullWidth
+                      onClick={() => {
+                        form.reset();
+                        chooseDate(null);
+                        setStep('slot');
+                      }}
+                    >
+                      {t('darshan.bookAnother')}
+                    </Button>
+                  </div>
+                </section>
+              </motion.div>
+            )}
+          </div>
+        </Card>
 
         <QueueSidebar />
       </div>
@@ -260,34 +319,37 @@ function Stepper({ step }: { step: Step }) {
   const activeIndex = steps.findIndex((s) => s.id === step);
 
   return (
-    <ol className="flex items-center gap-2">
+    <ol className="grid grid-cols-3 gap-2 border-b border-line bg-[#f5f0e5] px-3 py-4 sm:gap-4 sm:px-7">
       {steps.map((s, index) => {
         const done = index < activeIndex;
         const active = index === activeIndex;
         return (
-          <li key={s.id} className="flex flex-1 items-center gap-2">
+          <li
+            key={s.id}
+            aria-current={active ? 'step' : undefined}
+            className="flex min-w-0 flex-col items-center gap-1.5 text-center sm:flex-row sm:gap-2.5 sm:text-left"
+          >
             <span
+              aria-hidden="true"
               className={cn(
-                'grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-bold transition-all shadow-2xs',
-                done
-                  ? 'bg-temple-green text-white'
-                  : active
-                    ? 'bg-gold-gradient text-white shadow-soft ring-2 ring-temple-gold/30'
-                    : 'bg-sand/70 text-slate',
+                'num grid h-7 w-7 shrink-0 place-items-center rounded-full border text-xs font-bold sm:h-8 sm:w-8',
+                active || done
+                  ? 'border-temple-deep bg-temple-deep text-ivory'
+                  : 'border-line bg-ivory-hi text-ink-soft',
               )}
             >
               {done ? <Check className="h-4 w-4" aria-hidden /> : index + 1}
             </span>
             <span
               className={cn(
-                'hidden text-sm font-semibold sm:block',
-                active ? 'text-maroon font-bold' : 'text-slate',
+                'text-xs leading-tight sm:text-sm',
+                active ? 'font-bold text-temple-deep' : 'font-medium text-ink-soft',
               )}
             >
               {s.label}
             </span>
             {index < steps.length - 1 && (
-              <span className="h-px flex-1 bg-sand" aria-hidden />
+              <span className="hidden h-px flex-1 bg-line sm:block" aria-hidden />
             )}
           </li>
         );
@@ -306,135 +368,154 @@ function SlotStep({
   onNext,
 }: {
   dates: Date[];
-  date: Date;
-  onDate: (d: Date) => void;
+  date: Date | null;
+  onDate: (d: Date | null) => void;
   slots: TimeSlot[] | null;
   slot: TimeSlot | null;
   onSlot: (s: TimeSlot) => void;
   onNext: () => void;
 }) {
   const { t } = useTranslation();
+  const [period, setPeriod] = useState<Period>(slot ? slotPeriod(slot) : 'morning');
+  const visibleSlots = slots?.filter((s) => slotPeriod(s) === period);
 
-  const morning = slots?.filter((s) => Number(s.startTime.split(':')[0]) < 13) ?? [];
-  const evening = slots?.filter((s) => Number(s.startTime.split(':')[0]) >= 13) ?? [];
+  if (!date) {
+    return (
+      <fieldset>
+        <legend className="mb-3 font-display text-xl font-semibold text-temple-deep sm:text-2xl">
+          {t('darshan.pickDate')}
+        </legend>
+        <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+          {dates.map((d, index) => (
+            <button
+              key={d.toISOString()}
+              type="button"
+              aria-label={d.toLocaleDateString(dateLocale, { dateStyle: 'full' })}
+              onClick={() => onDate(d)}
+              className={cn(
+                'flex min-w-0 flex-col items-center rounded-xl border px-1 py-3 text-center leading-tight transition-colors hover:border-temple-deep/45 hover:bg-ivory',
+                index === 0 ? 'border-temple-gold/60 bg-[#f8f1e0]' : 'border-line bg-ivory-hi',
+              )}
+            >
+              <span className="text-[0.7rem] text-ink-soft">
+                {index === 0 ? t('common.today') : d.toLocaleDateString(dateLocale, { weekday: 'short' })}
+              </span>
+              <span className="num my-0.5 text-lg font-bold text-temple-deep">
+                {d.toLocaleDateString(dateLocale, { day: 'numeric' })}
+              </span>
+              <span className="text-[0.7rem] text-ink-soft">
+                {d.toLocaleDateString(dateLocale, { month: 'short' })}
+              </span>
+            </button>
+          ))}
+        </div>
+      </fieldset>
+    );
+  }
 
   return (
-    <Card className="space-y-6">
-      <div>
-        <CardTitle className="mb-3">{t('darshan.pickDate')}</CardTitle>
-        <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
-          {dates.map((d) => {
-            const active = d.toDateString() === date.toDateString();
-            return (
-              <button
-                key={d.toISOString()}
-                type="button"
-                onClick={() => onDate(d)}
-                className={cn(
-                  'flex min-w-[4.5rem] flex-col items-center rounded-2xl border-2 px-3 py-2.5 transition-all shadow-2xs',
-                  active
-                    ? 'border-temple-gold bg-[#FBEED6] text-maroon font-semibold'
-                    : 'border-sand bg-white hover:border-temple-gold/60',
-                )}
-              >
-                <span className="text-[0.65rem] uppercase tracking-wide text-slate">
-                  {d.toLocaleDateString(dateLocale, { weekday: 'short' })}
-                </span>
-                <span className="font-display text-lg text-maroon">{d.getDate()}</span>
-                <span className="text-[0.65rem] text-slate">
-                  {d.toLocaleDateString(dateLocale, { month: 'short' })}
-                </span>
-              </button>
-            );
-          })}
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-1.5 rounded-xl border border-line bg-ivory px-3 py-2 sm:px-4">
+        <p className="flex min-w-0 items-center gap-2 text-sm font-semibold text-temple-deep">
+          <CalendarDays className="h-4 w-4 shrink-0" aria-hidden />
+          {date.toLocaleDateString(dateLocale, { dateStyle: 'long' })}
+        </p>
+        <Button size="sm" variant="ghost" onClick={() => onDate(null)}>
+          {t('darshan.changeDate')}
+        </Button>
+      </div>
+
+      <section aria-labelledby="darshan-slots" aria-busy={!slots} className="space-y-3">
+        <h2 id="darshan-slots" className="text-xl font-semibold sm:text-2xl">{t('darshan.pickSlot')}</h2>
+        <div role="group" aria-labelledby="darshan-slots" className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-ivory p-1">
+          {periods.map(({ id, label, Icon }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={period === id}
+              onClick={() => setPeriod(id)}
+              className={cn(
+                'flex min-h-10 items-center justify-center gap-2 rounded-lg px-2 py-1.5 text-sm font-semibold transition-colors',
+                period === id ? 'bg-temple-deep text-ivory' : 'text-temple-deep hover:bg-ivory-lo',
+              )}
+            >
+              <Icon className="h-4 w-4 shrink-0" aria-hidden />
+              {t(label)}
+            </button>
+          ))}
         </div>
-      </div>
 
-      <div className="space-y-4">
-        <CardTitle>{t('darshan.pickSlot')}</CardTitle>
-
-        {!slots && (
-          <div className="grid gap-2 sm:grid-cols-3">
-            {Array.from({ length: 6 }, (_, i) => (
-              <Skeleton key={i} className="h-16" />
-            ))}
+        {!visibleSlots ? (
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" aria-hidden="true">
+            {Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-14" />)}
           </div>
+        ) : visibleSlots.length ? (
+          <SlotGroup slots={visibleSlots} selected={slot} onSelect={onSlot} />
+        ) : (
+          <p className="rounded-xl bg-ivory p-3 text-sm text-ink-soft">{t('common.noResults')}</p>
         )}
+      </section>
 
-        {slots && (
-          <>
-            <SlotGroup
-              label={t('darshan.morningSlots')}
-              slots={morning}
-              selected={slot}
-              onSelect={onSlot}
-            />
-            <SlotGroup
-              label={t('darshan.eveningSlots')}
-              slots={evening}
-              selected={slot}
-              onSelect={onSlot}
-            />
-          </>
-        )}
-      </div>
-
-      <Button disabled={!slot} fullWidth onClick={onNext}>
-        {t('common.next')}
-      </Button>
-    </Card>
+      {slot && (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+          <div>
+            <p className="text-xs font-medium text-ink-soft">{t('darshan.slotTime')}</p>
+            <p className="num text-sm font-semibold text-temple-deep">{slotLabel(slot)}</p>
+          </div>
+          <Button onClick={onNext} rightIcon={<ArrowRight className="h-4 w-4" aria-hidden />}>
+            {t('common.next')}
+          </Button>
+        </div>
+      )}
+    </div>
   );
 }
 
 function SlotGroup({
-  label,
   slots,
   selected,
   onSelect,
 }: {
-  label: string;
   slots: TimeSlot[];
   selected: TimeSlot | null;
   onSelect: (s: TimeSlot) => void;
 }) {
   const { t } = useTranslation();
-  if (slots.length === 0) return null;
-
   return (
-    <div className="space-y-2">
-      <p className="text-xs font-bold uppercase tracking-wider text-temple-saffron">{label}</p>
-      <div className="grid gap-2 sm:grid-cols-3">
-        {slots.map((s) => {
-          const left = s.maxCapacity - s.bookedCount;
-          const full = left <= 0 || s.isBlocked;
-          const active = selected?.id === s.id;
-          return (
-            <button
-              key={s.id}
-              type="button"
-              disabled={full}
-              onClick={() => onSelect(s)}
-              aria-pressed={active}
-              className={cn(
-                'flex flex-col items-start gap-0.5 rounded-xl border-2 p-3 text-left transition-colors',
-                full && 'cursor-not-allowed border-maroon/10 bg-slate/5 opacity-60',
-                !full && active && 'border-temple-gold bg-temple-gold/10',
-                !full && !active && 'border-maroon/10 hover:border-temple-gold/50',
-              )}
-            >
-              <span className="num text-sm font-semibold text-maroon">{slotLabel(s)}</span>
-              {s.specialLabel && (
-                <Badge tone="saffron" className="my-0.5">
-                  {s.specialLabel}
-                </Badge>
-              )}
-              <span className={cn('text-xs', full ? 'text-temple-crimson' : 'text-slate')}>
-                {full ? t('darshan.slotFull') : `${left} ${t('darshan.slotsLeft')}`}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      {slots.map((s) => {
+        const left = s.maxCapacity - s.bookedCount;
+        const full = left <= 0 || s.isBlocked;
+        const active = selected?.id === s.id;
+        return (
+          <button
+            key={s.id}
+            type="button"
+            disabled={full}
+            onClick={() => onSelect(s)}
+            aria-pressed={active}
+            className={cn(
+              'flex min-w-0 flex-col items-start gap-1 rounded-xl border p-2.5 text-left transition-colors sm:p-3',
+              full && 'cursor-not-allowed border-line bg-ivory-lo/70',
+              !full && active && 'border-temple-deep bg-[#edf3eb] ring-1 ring-inset ring-temple-deep',
+              !full && !active && 'border-line bg-ivory-hi hover:border-temple-deep/45 hover:bg-ivory',
+            )}
+          >
+            <span className="num flex items-start gap-1 text-xs font-semibold text-temple-deep sm:text-sm">
+              {slotLabel(s)}
+              {active && <Check className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />}
+            </span>
+            {s.specialLabel && (
+              <Badge tone="saffron" className="my-0.5">
+                {s.specialLabel === 'Vishwaroopa Darshan' ? t('home.abhishekamAt') : s.specialLabel}
+              </Badge>
+            )}
+            <span className={cn('num text-xs', full ? 'text-temple-crimson' : 'text-ink-soft')}>
+              {full ? t('darshan.slotFull') : `${left} ${t('darshan.slotsLeft')}`}
+            </span>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -445,37 +526,74 @@ function QueueSidebar() {
   const lines = useMemo(() => getQueueLines(), []);
 
   return (
-    <aside className="space-y-4">
-      <Card className="space-y-4">
-        <div className="flex items-center justify-between">
-          <CardTitle>{t('darshan.liveQueue')}</CardTitle>
-          <Badge>{t('landing.demo')}</Badge>
-        </div>
-
-        <div className="flex items-center gap-3 rounded-lg bg-ivory p-3">
-          <Clock className="h-5 w-5 text-temple-saffron" aria-hidden />
-          <div>
-            <p className="text-xs text-slate">{t('crowd.waitTime')}</p>
-            <p className="font-display text-xl text-maroon">
-              ~{snapshot.estimatedWaitMin} {t('common.minutes')}
-            </p>
+    <aside className="min-w-0">
+      <Card className="overflow-hidden rounded-[1.5rem] p-0 sm:p-0">
+        <div className="bg-temple-deep px-5 py-4 text-ivory">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold text-ivory">{t('darshan.liveQueue')}</h2>
+            <Badge>{t('landing.demo')}</Badge>
+          </div>
+          <div className="mt-3 flex items-center gap-3 border-t border-ivory/20 pt-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-ivory/10 text-temple-gold-300">
+              <Clock className="h-4 w-4" aria-hidden />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs text-ivory/80">{t('crowd.waitTime')}</p>
+              <p className="num text-xl font-bold">
+                ~{snapshot.estimatedWaitMin} <span className="text-sm font-medium">{t('common.minutes')}</span>
+              </p>
+            </div>
           </div>
         </div>
 
-        <ul className="space-y-3">
-          {lines.map((line) => (
-            <li key={line.id} className="space-y-1">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="text-sm font-medium text-charcoal">{line.name}</span>
-                <span className="num text-sm text-maroon">{line.waiting}</span>
-              </div>
-              <p className="text-xs text-slate">
-                <Users className="mr-1 inline h-3 w-3" aria-hidden />
-                ~{line.avgWaitMin} {t('common.minutes')} {t('darshan.waitingNow')}
-              </p>
-            </li>
-          ))}
-        </ul>
+        <section className="px-5 pb-4 pt-4" aria-labelledby="darshan-hours">
+          <h2 id="darshan-hours" className="text-lg font-semibold">{t('landing.hours')}</h2>
+          <dl className="mt-2 grid grid-cols-2 gap-2">
+            {periods.map(({ id, label, Icon }) => {
+              const { open, close } = TEMPLE.timings[id];
+              return (
+                <div key={id} className="rounded-xl border border-line bg-ivory px-2.5 py-2">
+                  <dt className="flex items-center gap-1.5 text-xs font-semibold text-ink-soft">
+                    <Icon className="h-3.5 w-3.5 shrink-0 text-temple-gold-700" aria-hidden />
+                    {t(label)}
+                  </dt>
+                  <dd className="num mt-1 flex flex-wrap gap-x-1 text-xs font-semibold text-temple-deep">
+                    <time dateTime={open}>{to12Hour(open)}</time>
+                    <span>&ndash;</span>
+                    <time dateTime={close}>{to12Hour(close)}</time>
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+          <p className="mt-2 text-xs leading-relaxed text-ink-soft">{t('landing.poojaScheduleNote')}</p>
+        </section>
+
+        <details className="group border-t border-line">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-5 py-2.5 text-sm font-semibold text-temple-deep hover:bg-ivory [&::-webkit-details-marker]:hidden">
+            <Users className="h-4 w-4 shrink-0" aria-hidden />
+            {t('darshan.queueDetails')}
+            <ChevronDown className="ml-auto h-4 w-4 shrink-0 group-open:rotate-180" aria-hidden />
+          </summary>
+          <ul className="divide-y divide-line px-5 pb-2">
+            {lines.map((line) => (
+              <li key={line.id} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 py-2 text-xs">
+                <span className="font-medium text-temple-deep">{line.name}</span>
+                <span className="num text-ink-soft">
+                  {t('darshan.waitingNow', { count: line.waiting })} &middot; ~{line.avgWaitMin} {t('common.minutes')}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </details>
+        <ButtonLink
+          to="/crowd"
+          variant="ghost"
+          className="w-full justify-between rounded-none border-t border-line"
+          rightIcon={<ArrowRight className="h-4 w-4" aria-hidden />}
+        >
+          {t('nav.crowd')}
+        </ButtonLink>
       </Card>
     </aside>
   );
@@ -485,7 +603,7 @@ function Field({ label, value, mono }: { label: string; value: string; mono?: bo
   return (
     <div className="rounded-lg bg-ivory p-3">
       <dt className="text-xs text-slate">{label}</dt>
-      <dd className={cn('num text-sm font-semibold text-maroon', mono && 'code')}>{value}</dd>
+      <dd className={cn('num break-words text-sm font-semibold text-maroon', mono && 'code')}>{value}</dd>
     </div>
   );
 }
