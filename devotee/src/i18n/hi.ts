@@ -120,7 +120,9 @@ export const hi: TranslationShape = {
   },
 
   darshan: {
-    options: 'दर्शन के विकल्प',
+    options: 'दर्शन चुनें',
+    changeKind: 'दर्शन बदलें',
+    typeTime: 'दर्शन और समय',
     free: 'निःशुल्क दर्शन',
     paid: 'सशुल्क कतार',
     brahma: 'ब्रह्म मुहूर्त विशेष दर्शन',

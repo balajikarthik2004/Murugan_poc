@@ -15,22 +15,27 @@ export function DarshanLabel({ kind }: { kind: DarshanKind }) {
 }
 
 export function DarshanOptions({ value, onChange }: {
-  value?: DarshanKind;
-  onChange?: (kind: DarshanKind) => void;
+  value: DarshanKind | null;
+  onChange: (kind: DarshanKind | null) => void;
 }) {
   const { t } = useTranslation();
+  if (value) {
+    return (
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-ivory p-3 text-sm text-temple-deep">
+        <div className="min-w-0 flex-1"><DarshanLabel kind={value} /></div>
+        <button type="button" className="min-h-10 font-semibold underline underline-offset-4" onClick={() => onChange(null)}>
+          {t('darshan.changeKind')}
+        </button>
+      </div>
+    );
+  }
   return (
     <fieldset className="min-w-0 text-left text-sm text-temple-deep">
       <legend className="mb-3 text-lg font-semibold">{t('darshan.options')}</legend>
-      <div className={`grid gap-2 ${onChange ? '' : 'md:grid-cols-2'}`}>
+      <div className="grid gap-2">
         {kinds.map((kind) => (
-          <label key={kind} className={`flex items-start gap-3 rounded-xl border p-3
-            ${onChange ? 'cursor-pointer hover:border-temple-deep' : ''}
-            ${value === kind ? 'border-temple-deep bg-ivory' : 'border-line bg-white'}`}>
-            {onChange && (
-              <input type="radio" name="darshanKind" className="mt-1 accent-temple-deep"
-                checked={value === kind} onChange={() => onChange(kind)} />
-            )}
+          <button key={kind} type="button" onClick={() => onChange(kind)}
+            className="flex items-center gap-3 rounded-xl border border-line bg-white p-3 text-left hover:border-temple-deep hover:bg-ivory">
             <span className="min-w-0 flex-1">
               <DarshanLabel kind={kind} />
               {(kind === 'brahma' || kind === 'special') && (
@@ -42,7 +47,8 @@ export function DarshanOptions({ value, onChange }: {
                 ))}
               </span>
             </span>
-          </label>
+            <span aria-hidden="true" className="text-xl">›</span>
+          </button>
         ))}
       </div>
     </fieldset>

@@ -120,7 +120,9 @@ export const ta: TranslationShape = {
   },
 
   darshan: {
-    options: 'தரிசன வகைகள்',
+    options: 'தரிசனத்தைத் தேர்வு செய்யவும்',
+    changeKind: 'தரிசனத்தை மாற்றவும்',
+    typeTime: 'தரிசனமும் நேரமும்',
     free: 'இலவச தரிசனம்',
     paid: 'கட்டண வரிசை',
     brahma: 'பிரம்ம முகூர்த்த சிறப்பு தரிசனம்',

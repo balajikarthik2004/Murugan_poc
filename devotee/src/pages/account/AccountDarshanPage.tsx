@@ -59,7 +59,7 @@ export default function AccountDarshanPage() {
   const days = useMemo(() => nextDays(), []);
   const [date, setDate] = useState(days[0]);
   const [slots, setSlots] = useState<TimeSlot[] | null>(null);
-  const [kind, setKind] = useState<DarshanKind>('free');
+  const [kind, setKind] = useState<DarshanKind | null>(null);
   const [slot, setSlot] = useState<TimeSlot | null>(null);
   const [count, setCount] = useState(1);
   const [priority, setPriority] = useState<TokenPriority>('regular');
@@ -78,7 +78,7 @@ export default function AccountDarshanPage() {
   }, [date]);
 
   async function confirm() {
-    if (!slot) return;
+    if (!slot || !kind) return;
     setBooking(true);
     try {
       const token = await bookToken({
@@ -101,7 +101,7 @@ export default function AccountDarshanPage() {
   }
 
   const grouped = useMemo(() => {
-    if (!slots) return null;
+    if (!slots || !kind) return null;
     const open = slots.filter((s) => !s.isBlocked && allowsDarshan(kind, s));
     return {
       morning: open.filter((s) => Number(s.startTime.slice(0, 2)) < 13),
@@ -158,7 +158,7 @@ export default function AccountDarshanPage() {
       <div className="grid grid-cols-2 gap-2.5 rounded-3xl border border-[#E8E2D5] bg-white p-3 shadow-xs sm:grid-cols-4">
         {[
           { num: 1, label: t('darshan.pickDate') },
-          { num: 2, label: t('darshan.pickSlot') },
+          { num: 2, label: t('darshan.typeTime') },
           { num: 3, label: t('darshan.stepDetails') },
           { num: 4, label: t('darshan.stepConfirm') },
         ].map((step) => {
@@ -197,7 +197,6 @@ export default function AccountDarshanPage() {
       {/* ----------------------------------------- Main 2-Column Booking Flow */}
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-5">
-          <DarshanOptions value={kind} onChange={(next) => { setKind(next); setSlot(null); }} />
           <section className="rounded-3xl border border-[#E8E2D5] bg-white p-5 shadow-xs sm:p-6">
             <div className="mb-4 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
@@ -221,7 +220,7 @@ export default function AccountDarshanPage() {
                   <button
                     key={day.toISOString()}
                     type="button"
-                    onClick={() => setDate(day)}
+                    onClick={() => { if (day !== date) { setKind(null); setDate(day); } }}
                     aria-pressed={selected}
                     className={cn(
                       'flex w-[5.25rem] shrink-0 flex-col items-center gap-0.5 rounded-2xl border px-2 py-3 transition-all',
@@ -257,11 +256,13 @@ export default function AccountDarshanPage() {
                 2
               </span>
               <h2 className="omg-heading text-base font-bold text-[#0B2F25]">
-                {t('darshan.pickSlot')}
+                {t('darshan.typeTime')}
               </h2>
             </div>
 
-            {!grouped ? (
+            <DarshanOptions value={kind} onChange={(next) => { setKind(next); setSlot(null); }} />
+            {kind && <h3 className="my-4 font-semibold">{t('darshan.pickSlot')}</h3>}
+            {!kind ? null : !grouped ? (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {Array.from({ length: 6 }, (_, i) => (
                   <Skeleton key={i} className="h-16 rounded-2xl" />
@@ -420,7 +421,7 @@ export default function AccountDarshanPage() {
               {localised(TEMPLE, 'name')}
             </h3>
 
-            <div className="mt-3 text-sm text-white"><DarshanLabel kind={kind} /></div>
+            {kind && <div className="mt-3 text-sm text-white"><DarshanLabel kind={kind} /></div>}
             <dl className="mt-4 space-y-2.5 rounded-2xl border border-white/10 bg-white/10 p-4 text-xs backdrop-blur-sm">
               <div className="flex justify-between gap-3">
                 <dt className="text-white/70">{t('darshan.name')}</dt>
@@ -450,7 +451,7 @@ export default function AccountDarshanPage() {
 
             <button
               type="button"
-              disabled={!slot || booking}
+              disabled={!kind || !slot || booking}
               onClick={confirm}
               className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#D99628] to-[#C48437] px-6 text-sm font-bold text-white shadow-md shadow-black/20 transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45"
             >
@@ -460,7 +461,7 @@ export default function AccountDarshanPage() {
 
             {!slot && (
               <p className="mt-2.5 text-center text-[11px] text-white/65">
-                Pick a morning or evening time slot in Step 2 to generate your e-pass.
+                {t(kind ? 'darshan.pickSlot' : 'darshan.options')}
               </p>
             )}
           </section>

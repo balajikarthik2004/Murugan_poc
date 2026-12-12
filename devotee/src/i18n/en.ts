@@ -118,7 +118,9 @@ export const en = {
   },
 
   darshan: {
-    options: 'Darshan options',
+    options: 'Choose darshan',
+    changeKind: 'Change darshan',
+    typeTime: 'Darshan & time',
     free: 'Free darshan',
     paid: 'Paid queue',
     brahma: 'Brahma Muhurtham special darshan',

@@ -60,7 +60,7 @@ export default function DarshanPage() {
   const [step, setStep] = useState<Step>('slot');
   const [date, setDate] = useState<Date | null>(null);
   const [slots, setSlots] = useState<TimeSlot[] | null>(null);
-  const [kind, setKind] = useState<DarshanKind>('free');
+  const [kind, setKind] = useState<DarshanKind | null>(null);
   const [slot, setSlot] = useState<TimeSlot | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const previousStep = useRef(step);
@@ -94,6 +94,7 @@ export default function DarshanPage() {
   function chooseDate(value: Date | null) {
     setSlots(null);
     setSlot(null);
+    setKind(null);
     setDate(value);
   }
 
@@ -102,7 +103,7 @@ export default function DarshanPage() {
   });
 
   async function onSubmit(values: FormValues) {
-    if (!slot || !date) return;
+    if (!slot || !date || !kind) return;
     setSubmitting(true);
     try {
       const token = await bookToken({
@@ -166,18 +167,19 @@ export default function DarshanPage() {
 
       <div className="container-page grid items-start gap-5 py-5 sm:gap-6 sm:py-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Card className="min-w-0 overflow-hidden rounded-[1.5rem] p-0 sm:p-0">
-          <Stepper step={step} />
+          <Stepper step={step === 'slot' && !date ? 'date' : step} />
 
           <div ref={stepPanel} tabIndex={-1} className="scroll-mt-24 p-4 outline-none sm:p-7">
             {step === 'slot' && (
               <div className="space-y-6">
-                <DarshanOptions value={kind} onChange={(next) => { setKind(next); setSlot(null); }} />
                 <SlotStep
                   key={`${kind}-${date?.toISOString() ?? 'calendar'}`}
                   dates={dates}
                   date={date}
                   onDate={chooseDate}
-                  slots={slots?.filter((item) => allowsDarshan(kind, item)) ?? null}
+                  kind={kind}
+                  onKind={(next) => { setKind(next); setSlot(null); }}
+                  slots={kind && slots ? slots.filter((item) => allowsDarshan(kind, item)) : null}
                   slot={slot}
                   onSlot={setSlot}
                   onNext={() => setStep('details')}
@@ -185,7 +187,7 @@ export default function DarshanPage() {
               </div>
             )}
 
-            {step === 'details' && date && slot && (
+            {step === 'details' && date && slot && kind && (
               <section className="space-y-5" aria-labelledby="darshan-details">
                 <DarshanLabel kind={kind} />
                 <h2 id="darshan-details" className="text-xl font-semibold sm:text-2xl">{t('darshan.stepDetails')}</h2>
@@ -318,17 +320,18 @@ export default function DarshanPage() {
 
 /* ---------------------------------------------------------------- Pieces */
 
-function Stepper({ step }: { step: Step }) {
+function Stepper({ step }: { step: Step | 'date' }) {
   const { t } = useTranslation();
-  const steps: Array<{ id: Step; label: string }> = [
-    { id: 'slot', label: t('darshan.stepSlot') },
+  const steps: Array<{ id: Step | 'date'; label: string }> = [
+    { id: 'date', label: t('darshan.pickDate') },
+    { id: 'slot', label: t('darshan.typeTime') },
     { id: 'details', label: t('darshan.stepDetails') },
     { id: 'done', label: t('darshan.stepConfirm') },
   ];
   const activeIndex = steps.findIndex((s) => s.id === step);
 
   return (
-    <ol className="grid grid-cols-3 gap-2 border-b border-line bg-[#f5f0e5] px-3 py-4 sm:gap-4 sm:px-7">
+    <ol className="grid grid-cols-4 gap-2 border-b border-line bg-[#f5f0e5] px-3 py-4 sm:gap-4 sm:px-7">
       {steps.map((s, index) => {
         const done = index < activeIndex;
         const active = index === activeIndex;
@@ -371,6 +374,8 @@ function SlotStep({
   dates,
   date,
   onDate,
+  kind,
+  onKind,
   slots,
   slot,
   onSlot,
@@ -379,9 +384,11 @@ function SlotStep({
   dates: Date[];
   date: Date | null;
   onDate: (d: Date | null) => void;
+  kind: DarshanKind | null;
+  onKind: (kind: DarshanKind | null) => void;
   slots: TimeSlot[] | null;
   slot: TimeSlot | null;
-  onSlot: (s: TimeSlot) => void;
+  onSlot: (s: TimeSlot | null) => void;
   onNext: () => void;
 }) {
   const { t } = useTranslation();
@@ -434,15 +441,17 @@ function SlotStep({
         </Button>
       </div>
 
-      <section aria-labelledby="darshan-slots" aria-busy={!slots} className="space-y-3">
+      <DarshanOptions value={kind} onChange={onKind} />
+
+      {kind && <section aria-labelledby="darshan-slots" aria-busy={!slots} className="space-y-3">
         <h2 id="darshan-slots" className="text-xl font-semibold sm:text-2xl">{t('darshan.pickSlot')}</h2>
-        <div role="group" aria-labelledby="darshan-slots" className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-ivory p-1">
+        <div role="group" aria-labelledby="darshan-slots" className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl border border-line bg-ivory p-1">
           {periods.filter(({ id }) => !slots || slots.some((s) => slotPeriod(s) === id)).map(({ id, label, Icon }) => (
             <button
               key={id}
               type="button"
               aria-pressed={period === id}
-              onClick={() => setPeriod(id)}
+              onClick={() => { if (period !== id) onSlot(null); setPeriod(id); }}
               className={cn(
                 'flex min-h-10 items-center justify-center gap-2 rounded-lg px-2 py-1.5 text-sm font-semibold transition-colors',
                 period === id ? 'bg-temple-deep text-ivory' : 'text-temple-deep hover:bg-ivory-lo',
@@ -463,7 +472,7 @@ function SlotStep({
         ) : (
           <p className="rounded-xl bg-ivory p-3 text-sm text-ink-soft">{t('common.noResults')}</p>
         )}
-      </section>
+      </section>}
 
       {slot && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
