@@ -104,7 +104,7 @@ export function buildSnapshot(
 /** Hourly footfall curve for a given day — used by charts on both portals. */
 export function dailyCurve(date: Date): SeriesPoint[] {
   const points: SeriesPoint[] = [];
-  for (let hour = 5; hour <= 21; hour += 1) {
+  for (let hour = 4; hour <= 21; hour += 1) {
     const at = new Date(date);
     at.setHours(hour, 0, 0, 0);
     points.push({

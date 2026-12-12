@@ -1,4 +1,4 @@
-import { SLOT_DEFINITIONS } from '../constants';
+import { SLOT_DEFINITIONS, type DarshanKind } from '../constants';
 import type { DarshanToken, TimeSlot, TokenPriority, TokenStatus } from '../types';
 import { createRng, pick, randomInt, startOfDay, to12Hour, tokenNumber } from '../utils';
 import { crowdMultiplierForDay } from './events';
@@ -131,7 +131,7 @@ export function queueLines(date: Date = new Date()) {
   const tokens = tokensForDay(date).filter((t) => t.status === 'checked-in');
   const lines = [
     { id: 'free', name: 'Free Darshan', nameTA: 'இலவச தரிசனம்', share: 0.58 },
-    { id: 'paid', name: 'Special Darshan (₹100)', nameTA: 'சிறப்பு தரிசனம்', share: 0.24 },
+    { id: 'paid', name: '₹101 Queue', nameTA: '₹101 வரிசை', share: 0.24 },
     { id: 'priority', name: 'Senior / Differently-abled', nameTA: 'முன்னுரிமை வரிசை', share: 0.12 },
     { id: 'vip', name: 'VIP Darshan', nameTA: 'விஐபி தரிசனம்', share: 0.06 },
   ];
@@ -154,6 +154,7 @@ export function createToken(input: {
   phone: string;
   count: number;
   slot: TimeSlot;
+  darshanKind: DarshanKind;
   priority: TokenPriority;
   date: Date;
 }): DarshanToken {
@@ -164,6 +165,7 @@ export function createToken(input: {
     id: `tok-live-${Date.now()}`,
     tokenNumber: number,
     devotee: { name: input.name, phone: input.phone, count: input.count },
+    darshanKind: input.darshanKind,
     slotId: input.slot.id,
     slotTime: slotLabel(input.slot),
     status: 'booked',

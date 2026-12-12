@@ -140,8 +140,7 @@ export function rankToDensity(rank: number): DensityLevel {
  */
 export function hourlyCrowdFactor(hour: number, minute = 0): number {
   const t = hour + minute / 60;
-  // Temple is closed 12:30-16:00 and 21:00-05:30.
-  if (t < 5.5 || (t > 12.5 && t < 16) || t >= 21) return 0.04;
+  if (t < 4 || (t >= 13.5 && t < 15.5) || t >= 21) return 0.04;
   const morningPeak = Math.exp(-Math.pow(t - 10, 2) / 4.5);
   const eveningPeak = Math.exp(-Math.pow(t - 18.5, 2) / 3.2);
   const base = 0.18;

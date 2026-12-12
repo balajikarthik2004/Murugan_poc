@@ -33,9 +33,9 @@ export const TEMPLE = {
   constructionBudgetCr: 4,
   distanceFromBangaloreKm: 33,
   timings: {
-    morning: { open: '05:30', close: '12:30' },
-    evening: { open: '16:00', close: '21:00' },
-    abhishekam: '06:00',
+    morning: { open: '04:00', close: '13:30' },
+    evening: { open: '15:30', close: '21:00' },
+    abhishekam: '11:30',
     deeparadhanai: '6:30 PM',
   },
 } as const;
@@ -518,14 +518,36 @@ export const PARKING_CONFIG = {
 
 /* ------------------------------------------------------------- Time slots */
 
+const queueHours = [TEMPLE.timings.morning, TEMPLE.timings.evening];
+
+export const DARSHAN_OPTIONS = {
+  free: { price: 0, hours: queueHours },
+  paid: { price: 101, hours: queueHours },
+  brahma: { price: 1501, hours: [{ open: '04:00', close: '06:00' }] },
+  special: { price: 1001, hours: [{ open: '06:00', close: '11:30' }, TEMPLE.timings.evening] },
+  abhishekam: { price: 1501, hours: [{ open: TEMPLE.timings.abhishekam, close: '12:30' }] },
+} as const;
+
+export type DarshanKind = keyof typeof DARSHAN_OPTIONS;
+
+export function allowsDarshan(kind: DarshanKind, slot: { startTime: string; endTime: string }) {
+  return DARSHAN_OPTIONS[kind].hours.some(({ open, close }) =>
+    slot.startTime >= open && slot.endTime <= close,
+  );
+}
+
 export const SLOT_DEFINITIONS = [
-  { start: '05:30', end: '06:30', capacity: 300, label: 'Vishwaroopa Darshan' },
+  { start: '04:00', end: '05:00', capacity: 300 },
+  { start: '05:00', end: '06:00', capacity: 300 },
+  { start: '06:00', end: '06:30', capacity: 150 },
   { start: '06:30', end: '07:30', capacity: 400 },
   { start: '07:30', end: '08:30', capacity: 450 },
   { start: '08:30', end: '09:30', capacity: 450 },
   { start: '09:30', end: '10:30', capacity: 500 },
   { start: '10:30', end: '11:30', capacity: 450 },
   { start: '11:30', end: '12:30', capacity: 350 },
+  { start: '12:30', end: '13:30', capacity: 350 },
+  { start: '15:30', end: '16:00', capacity: 175 },
   { start: '16:00', end: '17:00', capacity: 350 },
   { start: '17:00', end: '18:00', capacity: 450 },
   { start: '18:00', end: '19:00', capacity: 500, label: 'Deeparadhanai' },

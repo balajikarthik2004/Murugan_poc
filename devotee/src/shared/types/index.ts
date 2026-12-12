@@ -78,6 +78,7 @@ export interface DarshanToken {
   devotee: { name: string; phone: string; count: number };
   slotId: string;
   slotTime: string;
+  darshanKind?: import('../constants').DarshanKind;
   status: TokenStatus;
   qrCode: string;
   bookedAt: Date;

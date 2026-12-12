@@ -1,3 +1,4 @@
+import { DarshanOptions } from '@/components/temple/DarshanOptions';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -165,7 +166,7 @@ function openState(now: Date) {
   if (minutes >= toMin(evening.open) && minutes < toMin(evening.close)) {
     return { open: true, until: evening.close };
   }
-  const next = minutes < toMin(morning.open) ? morning.open : evening.open;
+  const next = minutes < toMin(morning.open) || minutes >= toMin(evening.close) ? morning.open : evening.open;
   return { open: false, until: next };
 }
 
@@ -375,6 +376,13 @@ function PoojaSchedule() {
             <ArrowRight aria-hidden="true" />
           </Link>
         </div>
+      </div>
+      <div className="mt-5 rounded-2xl border border-line bg-ivory p-4 sm:p-6">
+        <DarshanOptions />
+        <Link to="/darshan" className="temple-button temple-button-green mt-4">
+          {t('hub.land.bookDarshan')}
+          <ArrowRight aria-hidden="true" />
+        </Link>
       </div>
     </section>
   );

@@ -120,6 +120,14 @@ export const hi: TranslationShape = {
   },
 
   darshan: {
+    options: 'दर्शन के विकल्प',
+    free: 'निःशुल्क दर्शन',
+    paid: 'सशुल्क कतार',
+    brahma: 'ब्रह्म मुहूर्त विशेष दर्शन',
+    special: 'विशेष दर्शन',
+    abhishekam: 'अभिषेक दर्शन',
+    archanai: 'अर्चना सहित',
+    noFee: 'निःशुल्क',
     title: 'दर्शन टोकन बुक करें',
     subtitle: 'होसुर के अलगन मुरुगन मंदिर में दर्शन के लिए तारीख और समय चुनें।',
     liveQueue: 'दर्शन कतार',

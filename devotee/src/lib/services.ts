@@ -27,6 +27,8 @@ import {
   NOTIFICATIONS,
   receiptNumber,
   type CrowdSnapshot,
+  allowsDarshan,
+  type DarshanKind,
   type DarshanToken,
   type Donation,
   type DonationType,
@@ -85,6 +87,7 @@ export interface BookTokenInput {
   phone: string;
   count: number;
   slot: TimeSlot;
+  darshanKind: DarshanKind;
   priority: TokenPriority;
   date: Date;
 }
@@ -92,7 +95,7 @@ export interface BookTokenInput {
 /** Books a darshan token. Rejects when the chosen slot is full. */
 export async function bookToken(input: BookTokenInput): Promise<DarshanToken> {
   await delay(null, 1200);
-  if (input.slot.bookedCount + input.count > input.slot.maxCapacity) {
+  if (!allowsDarshan(input.darshanKind, input.slot) || input.slot.bookedCount + input.count > input.slot.maxCapacity) {
     throw new Error('SLOT_FULL');
   }
   return createToken(input);

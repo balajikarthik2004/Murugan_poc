@@ -1,3 +1,5 @@
+import { DarshanLabel, DarshanOptions } from '@/components/temple/DarshanOptions';
+import { allowsDarshan, type DarshanKind } from '@shared/index';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -58,6 +60,7 @@ export default function DarshanPage() {
   const [step, setStep] = useState<Step>('slot');
   const [date, setDate] = useState<Date | null>(null);
   const [slots, setSlots] = useState<TimeSlot[] | null>(null);
+  const [kind, setKind] = useState<DarshanKind>('free');
   const [slot, setSlot] = useState<TimeSlot | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const previousStep = useRef(step);
@@ -107,6 +110,7 @@ export default function DarshanPage() {
         phone: values.phone,
         count: Number(values.count),
         slot,
+        darshanKind: kind,
         priority: values.priority,
         date,
       });
@@ -166,20 +170,24 @@ export default function DarshanPage() {
 
           <div ref={stepPanel} tabIndex={-1} className="scroll-mt-24 p-4 outline-none sm:p-7">
             {step === 'slot' && (
-              <SlotStep
-                key={date?.toISOString() ?? 'calendar'}
-                dates={dates}
-                date={date}
-                onDate={chooseDate}
-                slots={slots}
-                slot={slot}
-                onSlot={setSlot}
-                onNext={() => setStep('details')}
-              />
+              <div className="space-y-6">
+                <DarshanOptions value={kind} onChange={(next) => { setKind(next); setSlot(null); }} />
+                <SlotStep
+                  key={`${kind}-${date?.toISOString() ?? 'calendar'}`}
+                  dates={dates}
+                  date={date}
+                  onDate={chooseDate}
+                  slots={slots?.filter((item) => allowsDarshan(kind, item)) ?? null}
+                  slot={slot}
+                  onSlot={setSlot}
+                  onNext={() => setStep('details')}
+                />
+              </div>
             )}
 
             {step === 'details' && date && slot && (
               <section className="space-y-5" aria-labelledby="darshan-details">
+                <DarshanLabel kind={kind} />
                 <h2 id="darshan-details" className="text-xl font-semibold sm:text-2xl">{t('darshan.stepDetails')}</h2>
                 <div className="flex items-start gap-3 rounded-2xl border border-line bg-ivory p-4">
                   <CalendarDays className="mt-0.5 h-5 w-5 shrink-0 text-temple-deep" aria-hidden />
@@ -269,6 +277,7 @@ export default function DarshanPage() {
                     <QRCodeSVG value={activeToken.qrCode} size={176} level="M" />
                   </div>
 
+                  {activeToken.darshanKind && <DarshanLabel kind={activeToken.darshanKind} />}
                   <dl className="grid grid-cols-2 gap-3 text-left">
                     <Field label={t('darshan.tokenNumber')} value={activeToken.tokenNumber} mono />
                     <Field label={t('darshan.slotTime')} value={activeToken.slotTime} />
@@ -428,7 +437,7 @@ function SlotStep({
       <section aria-labelledby="darshan-slots" aria-busy={!slots} className="space-y-3">
         <h2 id="darshan-slots" className="text-xl font-semibold sm:text-2xl">{t('darshan.pickSlot')}</h2>
         <div role="group" aria-labelledby="darshan-slots" className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-ivory p-1">
-          {periods.map(({ id, label, Icon }) => (
+          {periods.filter(({ id }) => !slots || slots.some((s) => slotPeriod(s) === id)).map(({ id, label, Icon }) => (
             <button
               key={id}
               type="button"

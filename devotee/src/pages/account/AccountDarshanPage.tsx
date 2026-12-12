@@ -1,3 +1,5 @@
+import { DarshanLabel, DarshanOptions } from '@/components/temple/DarshanOptions';
+import { allowsDarshan, type DarshanKind } from '@shared/index';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -57,6 +59,7 @@ export default function AccountDarshanPage() {
   const days = useMemo(() => nextDays(), []);
   const [date, setDate] = useState(days[0]);
   const [slots, setSlots] = useState<TimeSlot[] | null>(null);
+  const [kind, setKind] = useState<DarshanKind>('free');
   const [slot, setSlot] = useState<TimeSlot | null>(null);
   const [count, setCount] = useState(1);
   const [priority, setPriority] = useState<TokenPriority>('regular');
@@ -83,6 +86,7 @@ export default function AccountDarshanPage() {
         phone: profile.phone,
         count,
         slot,
+        darshanKind: kind,
         priority,
         date,
       });
@@ -98,12 +102,12 @@ export default function AccountDarshanPage() {
 
   const grouped = useMemo(() => {
     if (!slots) return null;
-    const open = slots.filter((s) => !s.isBlocked);
+    const open = slots.filter((s) => !s.isBlocked && allowsDarshan(kind, s));
     return {
       morning: open.filter((s) => Number(s.startTime.slice(0, 2)) < 13),
       evening: open.filter((s) => Number(s.startTime.slice(0, 2)) >= 13),
     };
-  }, [slots]);
+  }, [slots, kind]);
 
   const currentStep = activeToken ? 4 : slot ? 3 : 2;
   const densityColor = DENSITY_COLORS[snapshot.overallDensity] ?? '#16834A';
@@ -193,7 +197,7 @@ export default function AccountDarshanPage() {
       {/* ----------------------------------------- Main 2-Column Booking Flow */}
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-5">
-          {/* 1. Pick a day */}
+          <DarshanOptions value={kind} onChange={(next) => { setKind(next); setSlot(null); }} />
           <section className="rounded-3xl border border-[#E8E2D5] bg-white p-5 shadow-xs sm:p-6">
             <div className="mb-4 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
@@ -416,6 +420,7 @@ export default function AccountDarshanPage() {
               {localised(TEMPLE, 'name')}
             </h3>
 
+            <div className="mt-3 text-sm text-white"><DarshanLabel kind={kind} /></div>
             <dl className="mt-4 space-y-2.5 rounded-2xl border border-white/10 bg-white/10 p-4 text-xs backdrop-blur-sm">
               <div className="flex justify-between gap-3">
                 <dt className="text-white/70">{t('darshan.name')}</dt>
@@ -476,6 +481,7 @@ export default function AccountDarshanPage() {
                 </div>
                 <p className="text-center code text-base font-bold text-[#0B2F25]">
                   {activeToken.tokenNumber}
+                  {activeToken.darshanKind && <DarshanLabel kind={activeToken.darshanKind} />}
                 </p>
                 <p className="flex items-start gap-2 rounded-xl bg-[#FAF6F0] p-3 text-[11px] leading-relaxed text-slate-600">
                   <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#165B43]" aria-hidden />

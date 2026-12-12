@@ -118,6 +118,14 @@ export const en = {
   },
 
   darshan: {
+    options: 'Darshan options',
+    free: 'Free darshan',
+    paid: 'Paid queue',
+    brahma: 'Brahma Muhurtham special darshan',
+    special: 'Special darshan',
+    abhishekam: 'Abhishekam darshan',
+    archanai: 'Includes Archanai',
+    noFee: 'Free',
     title: 'Book Darshan Token',
     subtitle: 'Choose a date and time for your visit to Azhagan Murugan Temple, Hosur.',
     liveQueue: 'Darshan queue',
