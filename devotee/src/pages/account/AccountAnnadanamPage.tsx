@@ -37,7 +37,7 @@ export default function AccountAnnadanamPage() {
         backLabel={t('hub.nav.dashboard')}
         right={
           <Link
-            to="/annadanam"
+            to="/donate"
             className="inline-flex items-center gap-1.5 rounded-full bg-[#0B2F25] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#0D3B2E]"
           >
             {t('account.sponsorMeal')}
@@ -105,7 +105,7 @@ export default function AccountAnnadanamPage() {
             {t('account.annadanamToday')}
           </h2>
           <Link
-            to="/annadanam"
+            to="/donate"
             className="inline-flex items-center gap-1.5 rounded-full border border-[#E8E2D5] bg-[#FAF6F0] px-4 py-1.5 text-xs font-bold text-[#0B2F25] hover:border-[#C48437]"
           >
             {t('account.sponsorMeal')}

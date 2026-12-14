@@ -125,8 +125,8 @@ export function UpcomingEvents() {
             <div className="upcoming-event-links">
               <EventSeva event={next} />
               {next.type === 'annadanam' && (
-                <Link to="/annadanam" className="upcoming-events-action">
-                  {t('nav.annadanam')}
+                <Link to="/donate" className="upcoming-events-action">
+                  {t('nav.donate')}
                   <ArrowRight aria-hidden="true" />
                 </Link>
               )}

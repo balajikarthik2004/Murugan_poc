@@ -1,5 +1,11 @@
 Azhagan Murugan Temple website mockup assets
 
+## Homepage donation card
+
+The built-in OpenAI ImageGen tool generated `donation-hundi.jpg` for the arched Donation card.
+
+Landscape 3:2 realistic editorial photograph for a Tamil Murugan temple website Donation card. An adult South Indian devotee’s right hand with simple fine gold bangles reaching from the left, holding a single brass-toned coin delicately between thumb and forefinger directly over the narrow slot of a beautiful traditional brushed brass temple donation box (hundi). Capture the clear gesture of giving. The coin is about to enter the slot at center frame. Let the box occupy the lower third, visible bevelled lid, engraved lotus border and a small decorative traditional Tamil Murugan vel emblem on the front. A few fresh jasmine blossoms and orange marigolds along the edges. In the background, an unmistakable, softly out-of-focus garlanded golden Lord Murugan shrine at center-right surrounded by glowing oil lamps, deep emerald temple drapery. Rich warm ambient light, detailed skin texture and believable hand anatomy, natural perspective, delicate highlights, elegant uncluttered devotional atmosphere. Focus and contrast on the coin and hand. An arch mask will crop the top corners so keep all important elements within the middle 65 percent and below the upper quarter. Edge-to-edge image, no frame, no text, no typography, no logos, no watermarks.
+
 ## Pooja booking artwork
 
 The built-in OpenAI ImageGen tool generated one image for each pooja or seva. The

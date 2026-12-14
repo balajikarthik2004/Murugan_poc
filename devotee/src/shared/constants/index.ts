@@ -442,6 +442,8 @@ export const DONATION_CAUSES = [
     goal: 40000000,
     raised: 28650000,
     icon: 'hammer',
+    image: '/assets/temple/visit-complex.jpg',
+    imagePos: 'center 42%',
   },
   {
     id: 'annadanam',
@@ -454,6 +456,8 @@ export const DONATION_CAUSES = [
     goal: 6000000,
     raised: 4120000,
     icon: 'utensils',
+    image: '/images/events/annadanam.jpg',
+    imagePos: 'center 60%',
   },
   {
     id: 'education',
@@ -466,6 +470,8 @@ export const DONATION_CAUSES = [
     goal: 2500000,
     raised: 980000,
     icon: 'graduation-cap',
+    image: '/images/pooja/vel-pooja.webp',
+    imagePos: 'center 45%',
   },
   {
     id: 'hundi',
@@ -478,6 +484,8 @@ export const DONATION_CAUSES = [
     goal: 0,
     raised: 7340000,
     icon: 'gift',
+    image: '/images/pooja/archana.webp',
+    imagePos: 'center 55%',
   },
 ] as const;
 
@@ -489,6 +497,12 @@ export const DONATION_MAX = 1000000;
 
 /** Gifts at or above this are eligible for an 80G exemption certificate. */
 export const DONATION_80G_MIN = 500;
+
+/** Share of a temple donation that is deductible under 80G(2)(b). */
+export const DONATION_80G_DEDUCTIBLE = 0.5;
+
+/** The slabs a donor picks from when estimating what 80G is worth to them. */
+export const INCOME_TAX_SLABS = [5, 20, 30] as const;
 
 /** Income-tax PAN: five letters, four digits, one letter. */
 export const PAN_PATTERN = /^[A-Z]{5}[0-9]{4}[A-Z]$/;

@@ -32,7 +32,6 @@ const SHEET_GROUPS = [
     titleKey: 'hub.nav.groupGiving',
     links: [
       { to: '/donate', key: 'nav.donate' },
-      { to: '/annadanam', key: 'nav.annadanam' },
       { to: '/account/store', key: 'hub.nav.store' },
     ],
   },
@@ -91,14 +90,15 @@ export function Header() {
         className={cn(
           'flex items-center justify-between gap-3 lg:gap-6',
           landing
-            ? 'page-content min-h-[3.75rem] rounded-full border border-[#D99628]/50 bg-[#FFFFFF] px-5 py-1.5 shadow-[0_14px_38px_-12px_rgba(11,48,38,0.35)] sm:px-7'
+            ? 'page-content min-h-[3.75rem] rounded-full border border-[#D99628]/50 bg-[#FFFFFF] px-3 py-1.5 shadow-[0_14px_38px_-12px_rgba(11,48,38,0.35)] sm:px-7'
             : 'container-page min-h-[4.25rem] py-2',
         )}
       >
         {/* ------------------------------------------------- Brand lockup */}
         <Link
           to="/"
-          className="flex min-w-0 items-center gap-2.5 lg:gap-3"
+          className="flex min-w-0 items-center gap-2.5 lg:gap-3 [&>picture]:shrink-0"
+          aria-label={localised(TEMPLE, 'name')}
           onClick={() => setMenuOpen(false)}
         >
           <TempleLogo
@@ -106,7 +106,7 @@ export function Header() {
             rounded="rounded-full"
             className="h-10 w-10 shrink-0 ring-1 ring-temple-gold/55 lg:h-11 lg:w-11"
           />
-          <span className="min-w-0">
+          <span className="hidden min-w-0 sm:block">
             <span className="block truncate font-display text-[0.95rem] font-semibold leading-tight tracking-tight text-[#102E27] sm:text-[1.08rem] [&:lang(ta)]:font-tamil">
               {localised(TEMPLE, 'name')}
             </span>
@@ -157,7 +157,9 @@ export function Header() {
         {/* ------------------------------------------------------ Actions */}
         <div className="flex shrink-0 items-center gap-2 lg:gap-2.5">
           <LanguageSwitcher inline />
-          <AccountButton />
+          <div className="hidden min-[380px]:contents">
+            <AccountButton />
+          </div>
           <button
             ref={menuButton}
             type="button"

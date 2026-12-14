@@ -101,7 +101,6 @@ const FOOTER_COLUMNS = [
     titleKey: 'hub.nav.groupGiving',
     links: [
       { to: '/donate', key: 'nav.donate' },
-      { to: '/annadanam', key: 'nav.annadanam' },
       { to: '/account/store', key: 'hub.nav.store' },
       { to: '/account/membership', key: 'hub.nav.membership' },
     ],

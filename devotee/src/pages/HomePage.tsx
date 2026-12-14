@@ -145,7 +145,7 @@ const WAYS = [
     titleKey: 'hub.land.giveCard',
     bodyKey: 'hub.land.giveCardBody',
     ctaKey: 'hub.land.giveCta',
-    image: 'festival-card-lamp.png',
+    image: 'donation-hundi.jpg',
     imagePos: 'object-center',
     Icon: GivingHandsIcon,
   },
@@ -600,7 +600,7 @@ export default function HomePage() {
                 <div className="way-art-wrap">
                   <div className="way-art">
                     <img
-                      src={TEMPLE_ASSETS + image}
+                      src={image.startsWith('/') ? image : TEMPLE_ASSETS + image}
                       alt=""
                       className={imagePos}
                       loading="lazy"

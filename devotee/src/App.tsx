@@ -30,7 +30,6 @@ const EventsPage = lazy(() => import('@/pages/EventsPage'));
 const MarriagePage = lazy(() => import('@/pages/MarriagePage'));
 const SevaPage = lazy(() => import('@/pages/SevaPage'));
 const DonatePage = lazy(() => import('@/pages/DonatePage'));
-const AnnadanamPage = lazy(() => import('@/pages/AnnadanamPage'));
 const TemplePage = lazy(() => import('@/pages/TemplePage'));
 const GalleryPage = lazy(() => import('@/pages/GalleryPage'));
 const ContactPage = lazy(() => import('@/pages/ContactPage'));
@@ -83,7 +82,8 @@ export default function App() {
             <Route path="/marriage" element={<MarriagePage />} />
             <Route path="/seva" element={<SevaPage />} />
             <Route path="/donate" element={<DonatePage />} />
-            <Route path="/annadanam" element={<AnnadanamPage />} />
+            {/* The public annadanam page folded into giving; keep old links alive. */}
+            <Route path="/annadanam" element={<Navigate to="/donate" replace />} />
             <Route path="/temple" element={<TemplePage />} />
             <Route path="/gallery" element={<GalleryPage />} />
             <Route path="/contact" element={<ContactPage />} />

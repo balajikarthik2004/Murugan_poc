@@ -27,6 +27,58 @@
   box-shadow: inset 0 0 0 1px #16604a;
 }
 
+/* Photo strip: the cause is easier to feel than to read. */
+.donate-cause-art {
+  position: relative;
+  display: block;
+  margin: -16px -16px 4px;
+  height: 118px;
+  overflow: hidden;
+  border-radius: 14px 14px 0 0;
+}
+
+.donate-cause-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .5s ease;
+}
+
+.donate-cause:hover .donate-cause-art img { transform: scale(1.045); }
+
+.donate-cause-art::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(180deg, #06241bb3 0%, transparent 42%, #06241b24 100%);
+}
+
+.donate-cause-icon,
+.donate-cause-check {
+  position: absolute;
+  top: 10px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+
+.donate-cause-icon {
+  inset-inline-start: 10px;
+  color: #fbd995;
+  background: #0b3228c4;
+  border: 1px solid #fbd99540;
+  backdrop-filter: blur(3px);
+}
+
+.donate-cause-check {
+  inset-inline-end: 10px;
+  color: #06241b;
+  background: #fbd995;
+}
+
 .donate-cause-stats {
   display: flex;
   flex-wrap: wrap;
@@ -160,4 +212,86 @@
 @media (max-width: 600px) {
   .donate-amount-hero { padding: 18px; }
   .donate-cause { padding: 14px; }
+  /* Bleed has to match the card's padding, or the photo overhangs the border. */
+  .donate-cause-art { margin: -14px -14px 4px; height: 104px; }
+}
+
+/* ------------------------------------------------------------ Tax benefit */
+
+.donate-tax {
+  border: 1px solid #16604a2e;
+  border-radius: 14px;
+  background: #f2f8f4;
+  padding: 13px 14px;
+}
+
+.donate-tax-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f4535;
+}
+
+.donate-tax .offer-choice { min-height: 36px; font-size: 12px; }
+
+.donate-tax-rows {
+  margin-top: 12px;
+  border-top: 1px solid #16604a24;
+  padding-top: 10px;
+  font-size: 13px;
+}
+
+.donate-tax-rows > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+}
+
+.donate-tax-rows dt { color: #4a5b53; }
+.donate-tax-rows dd { font-weight: 600; color: #16241e; }
+.donate-tax-saved { font-size: 16px; color: #0f6b43; }
+
+.donate-tax-note {
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 1.55;
+  color: #5b6b63;
+}
+
+/* -------------------------------------------------------------------- FAQ */
+
+.donate-faq details {
+  border-top: 1px solid #ece4d3;
+}
+
+.donate-faq details:first-child { border-top: 0; }
+
+.donate-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 2px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f4535;
+  list-style: none;
+}
+
+.donate-faq summary::-webkit-details-marker { display: none; }
+.donate-faq summary:hover { color: #8a5f1c; }
+.donate-faq summary svg { flex: none; transition: transform .2s ease; }
+.donate-faq details[open] summary svg { transform: rotate(180deg); }
+
+.donate-faq p {
+  padding: 0 2px 12px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #4a5b53;
 }

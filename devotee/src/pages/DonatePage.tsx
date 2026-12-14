@@ -6,32 +6,37 @@ import {
   useEffect,
   useId,
   useMemo,
+  useRef,
   useState,
   type InputHTMLAttributes,
   type ReactNode,
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
-import { motion } from 'framer-motion';
+import { animate, motion, useInView, useReducedMotion } from 'framer-motion';
 import { toast } from 'sonner';
 import {
   ArrowRight,
   BookOpen,
   Check,
+  ChevronDown,
   Download,
   HandHeart,
   Heart,
+  HelpCircle,
   Landmark,
   Printer,
   Repeat,
   ReceiptText,
   Share2,
   ShieldCheck,
+  Sprout,
   Sparkles,
   Users,
   Utensils,
 } from 'lucide-react';
 import {
+  DONATION_80G_DEDUCTIBLE,
   DONATION_80G_MIN,
   DONATION_CAUSES,
   DONATION_FREQUENCIES,
@@ -39,6 +44,7 @@ import {
   DONATION_MAX,
   DONATION_MIN,
   DONATION_PRESETS,
+  INCOME_TAX_SLABS,
   PAN_PATTERN,
   TEMPLE,
   formatINR,
@@ -86,6 +92,7 @@ export function DonateForm({ event, embedded = false }: { event?: TempleEvent; e
   const [amount, setAmount] = useState(1001);
   const [customAmount, setCustomAmount] = useState<string | null>(null);
   const [frequency, setFrequency] = useState<DonationFrequency>('once');
+  const [slab, setSlab] = useState(30);
   const contact = useOfferingDetails();
   const [review, setReview] = useState<FormValues | null>(null);
   const [receipt, setReceipt] = useState<Donation | null>(null);
@@ -165,6 +172,21 @@ export function DonateForm({ event, embedded = false }: { event?: TempleEvent; e
       donation.address ? `${t('donate.address')}: ${donation.address}` : '',
       t('offering.donateComplete'),
     ].filter(Boolean);
+  }
+
+  async function shareCause() {
+    const raised = activeCause && 'raised' in activeCause ? formatINRCompact(activeCause.raised) : '';
+    const text = t('donate.shareCauseText', { cause: causeName, temple: TEMPLE.name, raised });
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: causeName, text, url: window.location.href });
+        return;
+      }
+      await navigator.clipboard.writeText(`${text}\n${window.location.href}`);
+      toast.success(t('donate.shareCauseCopied'));
+    } catch {
+      // Share sheet dismissed, or the clipboard is blocked. Nothing to report.
+    }
   }
 
   async function shareReceipt(donation: Donation) {
@@ -294,12 +316,23 @@ export function DonateForm({ event, embedded = false }: { event?: TempleEvent; e
                       aria-pressed={active}
                       className={cn('card donate-cause', active && 'border-temple-deep')}
                     >
-                      <div className="flex w-full items-center justify-between">
-                        <span className="grid h-9 w-9 place-items-center rounded-lg bg-temple-gold-100 text-temple-gold-700">
-                          <Icon size={18} aria-hidden />
+                      <span className="donate-cause-art">
+                        <img
+                          src={item.image}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          style={{ objectPosition: item.imagePos }}
+                        />
+                        <span className="donate-cause-icon">
+                          <Icon size={16} aria-hidden />
                         </span>
-                        {active && <Check size={18} className="text-temple-deep" aria-hidden />}
-                      </div>
+                        {active && (
+                          <span className="donate-cause-check">
+                            <Check size={14} aria-hidden />
+                          </span>
+                        )}
+                      </span>
                       <h3 className="font-display text-base font-semibold text-temple-deep [text-wrap:wrap]">
                         {localised(item, 'name')}
                       </h3>
@@ -311,7 +344,7 @@ export function DonateForm({ event, embedded = false }: { event?: TempleEvent; e
                           <ProgressBar value={item.raised} max={item.goal} label={localised(item, 'name')} />
                           <p className="donate-cause-stats">
                             <span>
-                              <strong>{formatINRCompact(item.raised)}</strong> {t('donate.raised')}
+                              <strong><CountUp to={item.raised} /></strong> {t('donate.raised')}
                             </span>
                             <span>
                               <strong>{pct}%</strong> {t('donate.funded')}
@@ -324,7 +357,7 @@ export function DonateForm({ event, embedded = false }: { event?: TempleEvent; e
                       ) : (
                         <p className="donate-cause-stats">
                           <span>
-                            <strong>{formatINRCompact(item.raised)}</strong> {t('donate.raised')}
+                            <strong><CountUp to={item.raised} /></strong> {t('donate.raised')}
                           </span>
                         </p>
                       )}
@@ -438,9 +471,19 @@ export function DonateForm({ event, embedded = false }: { event?: TempleEvent; e
                 <Heart size={17} aria-hidden className="text-temple-crimson" />
                 {t('donate.supportersTitle')}
               </CardTitle>
-              <Badge tone="neutral" icon={<Users size={12} aria-hidden />}>
-                {formatNumber(supporterCount)} {t('donate.supporters')}
-              </Badge>
+              <div className="flex items-center gap-2">
+                <Badge tone="neutral" icon={<Users size={12} aria-hidden />}>
+                  {formatNumber(supporterCount)} {t('donate.supporters')}
+                </Badge>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  leftIcon={<Share2 size={14} aria-hidden />}
+                  onClick={() => void shareCause()}
+                >
+                  {t('donate.shareCause')}
+                </Button>
+              </div>
             </div>
             <p className="pb-2 text-sm text-ink-soft">{t('donate.supportersBody')}</p>
             {supporters.length === 0 ? (
@@ -468,6 +511,24 @@ export function DonateForm({ event, embedded = false }: { event?: TempleEvent; e
                 ))}
               </ul>
             )}
+          </section>
+
+          <section className="card p-4 sm:p-6">
+            <CardTitle className="mb-3 flex items-center gap-2">
+              <HelpCircle size={17} aria-hidden className="text-temple-gold-700" />
+              {t('donate.faqTitle')}
+            </CardTitle>
+            <div className="donate-faq">
+              {([1, 2, 3, 4] as const).map((n) => (
+                <details key={n}>
+                  <summary>
+                    {t(`donate.faqQ${n}`)}
+                    <ChevronDown size={16} aria-hidden />
+                  </summary>
+                  <p>{t(`donate.faqA${n}`)}</p>
+                </details>
+              ))}
+            </div>
           </section>
         </div>
 
@@ -535,6 +596,7 @@ export function DonateForm({ event, embedded = false }: { event?: TempleEvent; e
                   />
                   {wants80G && (
                     <>
+                      <TaxBenefit amount={effectiveAmount} slab={slab} onSlab={setSlab} />
                       <Input
                         label={t('donate.pan')}
                         required
@@ -611,6 +673,91 @@ export function DonateForm({ event, embedded = false }: { event?: TempleEvent; e
 
 function capitalise(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+/* ---------------------------------------------------------------- CountUp */
+
+/**
+ * Counts a rupee figure up once, the first time it scrolls into view.
+ *
+ * A campaign total that lands already finished reads as a static label; one
+ * that climbs reads as money still coming in, which is what it is. Honoured
+ * only when the devotee has not asked for reduced motion.
+ */
+function CountUp({ to }: { to: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.4 });
+  const still = useReducedMotion();
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    if (still || !inView) {
+      node.textContent = formatINRCompact(to);
+      return;
+    }
+    const controls = animate(0, to, {
+      duration: 1.1,
+      ease: 'easeOut',
+      onUpdate: (value) => {
+        node.textContent = formatINRCompact(Math.round(value));
+      },
+    });
+    return () => controls.stop();
+  }, [inView, still, to]);
+
+  return <span ref={ref}>{formatINRCompact(to)}</span>;
+}
+
+/* ------------------------------------------------------------- TaxBenefit */
+
+/**
+ * What the 80G certificate is actually worth to this donor.
+ *
+ * Half the gift is deductible, and the saving depends on the slab, so the
+ * slab is asked for rather than assumed. Deliberately framed as an estimate:
+ * the temple is not in a position to give tax advice.
+ */
+function TaxBenefit({ amount, slab, onSlab }: { amount: number; slab: number; onSlab: (slab: number) => void }) {
+  const { t } = useTranslation();
+  const deductible = Math.round(amount * DONATION_80G_DEDUCTIBLE);
+  const saved = Math.round((deductible * slab) / 100);
+
+  return (
+    <div className="donate-tax">
+      <p className="donate-tax-head">
+        <Sprout size={15} aria-hidden />
+        {t('donate.taxTitle')}
+      </p>
+      <fieldset className="mt-2.5">
+        <legend className="mb-1.5 text-xs font-semibold text-ink-soft">{t('donate.taxSlab')}</legend>
+        <div className="grid grid-cols-3 gap-1.5">
+          {INCOME_TAX_SLABS.map((rate) => (
+            <button
+              key={rate}
+              type="button"
+              aria-pressed={slab === rate}
+              onClick={() => onSlab(rate)}
+              className="offer-choice num"
+            >
+              {rate}%
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <dl className="donate-tax-rows">
+        <div>
+          <dt>{t('donate.taxDeductible')}</dt>
+          <dd className="num">{formatINR(deductible)}</dd>
+        </div>
+        <div>
+          <dt>{t('donate.taxSaved')}</dt>
+          <dd className="num donate-tax-saved">{formatINR(saved)}</dd>
+        </div>
+      </dl>
+      <p className="donate-tax-note">{t('donate.taxNote')}</p>
+    </div>
+  );
 }
 
 /* ------------------------------------------------------------- CheckField */

@@ -26,7 +26,9 @@
 .offer-head div { margin-top: 9px; justify-content: space-between; font-size: 18px; }
 .offer-head div strong:last-child { max-width: 55%; font-variant-numeric: tabular-nums; }
 .offer-panel form { min-width: 0; }
-.offer-panel input, .offer-panel select { min-height: 44px; }
+/* Tap-target height is for text controls; a checkbox stretched to 44px
+   renders its glyph adrift from its label. */
+.offer-panel input:not([type='checkbox']), .offer-panel select { min-height: 44px; }
 .offer-panel fieldset { min-width: 0; }
 .offer-optional { border-block: 1px solid var(--offer-line); padding: 12px 0; }
 .offer-optional summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--offer-green); }
