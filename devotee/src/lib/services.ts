@@ -33,6 +33,7 @@ import {
   type DarshanToken,
   type Donation,
   type DonationType,
+  type DonationFrequency,
   type PaymentMethod,
   type SevaBooking,
   type SevaDefinition,
@@ -157,12 +158,19 @@ export interface DonateInput {
   amount: number;
   type: DonationType;
   paymentMethod: PaymentMethod;
+  frequency?: DonationFrequency;
+  /** Supplied only when the donor asked for an 80G exemption certificate. */
+  panNumber?: string;
+  address?: string;
+  dedication?: string;
+  anonymous?: boolean;
 }
 
 /** Simulated payment + receipt generation. No real gateway is contacted. */
 export async function submitDonation(input: DonateInput): Promise<Donation> {
   await delay(null, 2000);
   const date = new Date();
+  const pan = input.panNumber?.trim().toUpperCase();
   return {
     id: `don-live-${Date.now()}`,
     eventId: input.eventId,
@@ -173,7 +181,13 @@ export async function submitDonation(input: DonateInput): Promise<Donation> {
     type: input.type,
     paymentMethod: input.paymentMethod,
     receiptNumber: receiptNumber('AMT', date, Math.floor(Math.random() * 90000) + 10000),
-    is80G: false,
+    // An 80G certificate needs a PAN on file, so the two travel together.
+    is80G: Boolean(pan),
+    panNumber: pan || undefined,
+    address: input.address?.trim() || undefined,
+    frequency: input.frequency ?? 'once',
+    dedication: input.dedication?.trim() || undefined,
+    anonymous: input.anonymous,
     date,
   };
 }

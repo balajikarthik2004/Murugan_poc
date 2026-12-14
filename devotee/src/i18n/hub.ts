@@ -38,8 +38,8 @@ export const hubEn = {
     poojaCard: 'Pooja & Seva',
     poojaCardBody: 'Offer poojas, abhishekam and special sevas for the wellbeing of you and your family.',
     poojaCta: 'Book Pooja',
-    giveCard: 'Annadanam',
-    giveCardBody: "Support the temple's annadanam and be a part of the sacred service of feeding devotees.",
+    giveCard: 'Donation',
+    giveCardBody: "Support the temple's annadanam, construction and daily poojas, and be a part of the sacred service at Murugan's hill.",
     giveCta: 'Donate Now',
 
     velTitleLine1: 'A moment',
@@ -326,8 +326,8 @@ export const hubTa: HubShape = {
     poojaCard: 'பூஜை & சேவை',
     poojaCardBody: 'உங்கள் குடும்ப நலனுக்காக பூஜைகள், அபிஷேகம் மற்றும் சிறப்பு சேவைகள் செய்யுங்கள்.',
     poojaCta: 'பூஜை பதிவு',
-    giveCard: 'அன்னதானம்',
-    giveCardBody: 'கோயில் அன்னதானத்திற்கு உதவுங்கள், பக்தர்களுக்கு உணவளிக்கும் புனித சேவையில் பங்கேற்கவும்.',
+    giveCard: 'நன்கொடை',
+    giveCardBody: 'கோயிலின் அன்னதானம், கட்டுமானம், நாள்தோறும் நடக்கும் பூஜைகளுக்கு உதவுங்கள்; முருகன் மலையின் புனிதத் தொண்டில் பங்கேற்கவும்.',
     giveCta: 'நன்கொடை அளிக்க',
 
     velTitleLine1: 'முருகனின் முன்',
@@ -605,8 +605,8 @@ export const hubHi: HubShape = {
     poojaCard: 'पूजा और सेवा',
     poojaCardBody: 'अपने और अपने परिवार के कल्याण के लिए पूजा, अभिषेक और विशेष सेवाएँ अर्पित करें।',
     poojaCta: 'पूजा बुक करें',
-    giveCard: 'अन्नदान',
-    giveCardBody: 'मंदिर के अन्नदान में सहयोग करें और भक्तों को भोजन कराने की पवित्र सेवा का हिस्सा बनें।',
+    giveCard: 'दान',
+    giveCardBody: 'मंदिर के अन्नदान, निर्माण और दैनिक पूजाओं में सहयोग करें और मुरुगन की पहाड़ी पर पवित्र सेवा का हिस्सा बनें।',
     giveCta: 'अभी दान करें',
 
     velTitleLine1: 'मुरुगन के समक्ष',

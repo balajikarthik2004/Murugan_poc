@@ -60,14 +60,14 @@ function NamasteIcon({ className }: { className?: string }) {
   );
 }
 
-function AnnadanamBowlIcon({ className }: { className?: string }) {
+/* Two hands cradling a heart — the giving card covers every cause, not just
+   the annadanam hall, so the bowl it used to show would read too narrowly. */
+function GivingHandsIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <path d="M4 12h16a8 8 0 0 1-16 0Z" />
-      <path d="M8.5 19.5h7" />
-      <path d="M12 12V7" />
-      <path d="M12 9.5c-2.2 0-3.5-1.4-3.5-3.5 2.1 0 3.5 1.3 3.5 3.5Z" />
-      <path d="M12 8.5c2.2 0 3.5-1.4 3.5-3.5-2.1 0-3.5 1.3-3.5 3.5Z" />
+      <path d="M12 10.6c-1.5-1.7-3.8-1.4-3.8.6 0 1.4 2 2.9 3.8 4.1 1.8-1.2 3.8-2.7 3.8-4.1 0-2-2.3-2.3-3.8-.6Z" />
+      <path d="M3.6 12.4a2.2 2.2 0 0 1 3.1 0l1.9 1.9v5.2" />
+      <path d="M20.4 12.4a2.2 2.2 0 0 0-3.1 0l-1.9 1.9v5.2" />
     </svg>
   );
 }
@@ -141,13 +141,13 @@ const WAYS = [
     Icon: NamasteIcon,
   },
   {
-    to: '/annadanam',
+    to: '/donate',
     titleKey: 'hub.land.giveCard',
     bodyKey: 'hub.land.giveCardBody',
     ctaKey: 'hub.land.giveCta',
     image: 'festival-card-lamp.png',
     imagePos: 'object-center',
-    Icon: AnnadanamBowlIcon,
+    Icon: GivingHandsIcon,
   },
 ] as const;
 

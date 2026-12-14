@@ -175,6 +175,38 @@ export function revenueByMonth(): SeriesPoint[] {
   return [...buckets.entries()].reverse().map(([label, value]) => ({ label, value }));
 }
 
+/** How many distinct devotees have given to one cause. */
+export function supporterCountForType(type: DonationType): number {
+  const phones = new Set<string>();
+  for (const d of DONATIONS) if (d.type === type) phones.add(d.phone);
+  return phones.size;
+}
+
+/**
+ * The newest gifts to one cause, for the supporters list on the donate page.
+ *
+ * Only the first name is kept: the wall is there to show that others are
+ * giving, not to publish anybody's details.
+ */
+export function recentSupportersForType(
+  type: DonationType,
+  limit = 6,
+): Array<{ id: string; name: string; amount: number; date: Date; city?: string }> {
+  const out: Array<{ id: string; name: string; amount: number; date: Date; city?: string }> = [];
+  for (const d of DONATIONS) {
+    if (d.type !== type) continue;
+    out.push({
+      id: d.id,
+      name: d.donorName.split(' ')[0],
+      amount: d.amount,
+      date: d.date,
+      city: d.city,
+    });
+    if (out.length === limit) break;
+  }
+  return out;
+}
+
 /** Top donors by cumulative amount. */
 export function topDonors(limit = 10) {
   const byDonor = new Map<string, { name: string; phone: string; total: number; count: number; city?: string }>();

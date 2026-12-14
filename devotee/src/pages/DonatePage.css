@@ -1,0 +1,163 @@
+/**
+ * Donate page.
+ *
+ * The amount panel and the cause cards carry most of the page's weight, so
+ * they get their own rules here rather than a pile of utility classes; the
+ * shared offering shell (panel, choice chips, review dialog) still lives in
+ * components/temple/Offerings.css.
+ */
+
+.donate-cause {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  text-align: start;
+  overflow-wrap: anywhere;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+
+.donate-cause:hover { border-color: #bc8639; }
+
+.donate-cause[aria-pressed='true'] {
+  border-color: #16604a;
+  background: #f1f8f3;
+  box-shadow: inset 0 0 0 1px #16604a;
+}
+
+.donate-cause-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 12px;
+  color: #5b6b63;
+  font-variant-numeric: tabular-nums;
+}
+
+.donate-cause-stats strong { color: #0f4535; }
+
+/* ------------------------------------------------------------- Amount */
+
+.donate-amount-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  padding: 22px 24px;
+  color: white;
+  background: linear-gradient(98deg, #082e25 10%, #082e25e0 46%, #082e2545),
+    url('/assets/temple/festival-card-lamp.png') right center/cover;
+}
+
+.donate-amount-hero .donate-amount-value {
+  display: block;
+  margin-top: 10px;
+  font-size: clamp(2rem, 9vw, 2.75rem);
+  line-height: 1.1;
+  font-weight: 700;
+  color: #fbd995;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.donate-impact {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px dashed #c9a86a;
+  border-radius: 14px;
+  background: #fdf6e7;
+  padding: 12px 14px;
+}
+
+.donate-impact-value {
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f4535;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rupee sign sits inside the field so the amount reads as money. */
+.donate-custom { position: relative; }
+.donate-custom input { padding-left: 2rem; }
+
+.donate-custom-prefix {
+  position: absolute;
+  top: 2.4rem;
+  left: 0.9rem;
+  font-size: 16px;
+  font-weight: 600;
+  color: #5b6b63;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------- Supporters */
+
+.donate-supporter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #ece4d3;
+}
+
+.donate-supporter:first-child { border-top: 0; }
+
+.donate-supporter-initial {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #f3e7cb;
+  color: #8a5f1c;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* ------------------------------------------------------------- Receipt */
+
+.donate-receipt {
+  position: relative;
+  border: 1px solid #e2d6bb;
+  border-radius: 16px;
+  background: white;
+  padding: 22px;
+}
+
+.donate-receipt::before,
+.donate-receipt::after {
+  position: absolute;
+  inset-inline: 14px;
+  height: 3px;
+  content: '';
+  background: repeating-linear-gradient(90deg, #d4a843 0 7px, transparent 7px 14px);
+}
+
+.donate-receipt::before { top: 8px; }
+.donate-receipt::after { bottom: 8px; }
+
+.donate-receipt-80g {
+  border: 1px solid #16604a33;
+  border-radius: 12px;
+  background: #f1f8f3;
+  padding: 12px 14px;
+}
+
+@media print {
+  body * { visibility: hidden; }
+  .donate-receipt, .donate-receipt * { visibility: visible; }
+  .donate-receipt {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    border: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .donate-amount-hero { padding: 18px; }
+  .donate-cause { padding: 14px; }
+}

@@ -138,6 +138,9 @@ export type DonationType =
   | 'general';
 export type PaymentMethod = 'online' | 'cash' | 'cheque' | 'upi';
 
+/** How often a gift repeats. Recurring gifts are simulated in the prototype. */
+export type DonationFrequency = 'once' | 'monthly' | 'annual';
+
 export interface Donation {
   eventId?: string;
   id: string;
@@ -152,6 +155,15 @@ export interface Donation {
   panNumber?: string;
   date: Date;
   city?: string;
+  /* Fields below are captured by the devotee portal's donation flow. They are
+     optional so the seeded admin data stays valid without a migration. */
+  frequency?: DonationFrequency;
+  /** Donor asked to be left off the public supporters list. */
+  anonymous?: boolean;
+  /** Sankalpam text — the person the offering is made for. */
+  dedication?: string;
+  /** Postal address, required on the 80G certificate. */
+  address?: string;
 }
 
 /* ------------------------------------------------------------------- Seva */

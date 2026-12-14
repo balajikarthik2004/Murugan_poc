@@ -483,6 +483,60 @@ export const DONATION_CAUSES = [
 
 export const DONATION_PRESETS = [101, 251, 501, 1001, 2501, 5001, 11001, 25001];
 
+/** Smallest and largest gift the online flow accepts, in rupees. */
+export const DONATION_MIN = 10;
+export const DONATION_MAX = 1000000;
+
+/** Gifts at or above this are eligible for an 80G exemption certificate. */
+export const DONATION_80G_MIN = 500;
+
+/** Income-tax PAN: five letters, four digits, one letter. */
+export const PAN_PATTERN = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
+
+export const DONATION_FREQUENCIES = [
+  { id: 'once', labelKey: 'donate.freqOnce' },
+  { id: 'monthly', labelKey: 'donate.freqMonthly' },
+  { id: 'annual', labelKey: 'donate.freqAnnual' },
+] as const;
+
+/**
+ * What a rupee buys, per cause.
+ *
+ * `rupeesPerUnit` is the temple's own working figure for one unit of the
+ * work — one meal, one square foot of granite, one day of a student's
+ * upkeep. The donate page multiplies it out live so a devotee sees the gift
+ * as service rendered rather than as a number.
+ */
+export const DONATION_IMPACT: Record<
+  string,
+  { rupeesPerUnit: number; unit: string; unitTA: string; unitHI: string }
+> = {
+  construction: {
+    rupeesPerUnit: 250,
+    unit: 'granite blocks for the mandapam',
+    unitTA: 'மண்டபத்திற்கான கருங்கல் கற்கள்',
+    unitHI: 'मंडपम हेतु ग्रेनाइट शिलाएँ',
+  },
+  annadanam: {
+    rupeesPerUnit: 50,
+    unit: 'meals for devotees',
+    unitTA: 'பக்தர்களுக்கு உணவு',
+    unitHI: 'भक्तों हेतु भोजन',
+  },
+  education: {
+    rupeesPerUnit: 250,
+    unit: "days of a student's upkeep",
+    unitTA: 'மாணவர் பராமரிப்பு நாட்கள்',
+    unitHI: 'विद्यार्थी भरण-पोषण दिवस',
+  },
+  hundi: {
+    rupeesPerUnit: 100,
+    unit: 'archanai offerings',
+    unitTA: 'அர்ச்சனைகள்',
+    unitHI: 'अर्चनाएँ',
+  },
+};
+
 /* --------------------------------------------------------- Tamil calendar */
 
 export const TAMIL_MONTHS = [
