@@ -12,9 +12,12 @@ interface CrowdState {
   /** Zone id -> custom thresholds. */
   thresholds: Record<string, Zone['thresholds']>;
   liveAlerts: CrowdAlert[];
+  resolvedSeeded: Set<string>;
+  acknowledge: (id: string) => void;
   lockdown: boolean;
   isLive: boolean;
 
+  refresh: () => void;
   start: () => void;
   stop: () => void;
   setGate: (zoneId: string, open: boolean) => void;
@@ -90,7 +93,13 @@ export const useCrowdStore = create<CrowdState>((set, get) => ({
   previousTotal: 0,
   gates: initialGates,
   thresholds: initialThresholds,
+  refresh: () =>
+    set((state) => ({
+      snapshot: applyThresholds(getSnapshot(new Date(), state.gates), state.thresholds),
+    })),
   liveAlerts: [],
+  resolvedSeeded: new Set(),
+  acknowledge: (id) => set((state) => ({ resolvedSeeded: new Set(state.resolvedSeeded).add(id) })),
   lockdown: false,
   isLive: false,
 
@@ -143,9 +152,7 @@ export const useCrowdStore = create<CrowdState>((set, get) => ({
   },
 
   setLockdown: (on) => {
-    const gates = Object.fromEntries(
-      Object.keys(get().gates).map((id) => [id, on ? false : true]),
-    );
+    const gates = Object.fromEntries(Object.keys(get().gates).map((id) => [id, on ? false : true]));
     set({
       lockdown: on,
       gates,

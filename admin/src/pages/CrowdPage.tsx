@@ -1,3 +1,4 @@
+import { Ledger, Tabs, Metrics } from '@/components/Portal';
 import { useMemo, useState } from 'react';
 import {
   Area,
@@ -40,14 +41,29 @@ import {
   Modal,
   Panel,
   ProgressBar,
-  StatCard,
   Toggle,
 } from '@/components/ui';
 import { TempleZoneMap } from '@/components/crowd/TempleZoneMap';
 import { cn } from '@/lib/cn';
 
 export default function CrowdPage() {
-  const { snapshot, trend } = useLiveCrowd();
+  const { snapshot: current, trend } = useLiveCrowd();
+  const [frozen, freeze] = useState<typeof current | null>(null);
+  const snapshot = frozen ?? current;
+  const max = snapshot.zones.reduce((n, z) => n + z.maxCapacity, 0);
+  const capacity = Math.round((snapshot.totalCount * 100) / max);
+  const waiting = snapshot.zones.find((z) => z.id === 'queue-corridor')?.currentCount ?? 0;
+  const present = snapshot.totalCount - waiting;
+  const [full, expand] = useState(false);
+  const [filter, pick] = useState(0);
+  const [query, search] = useState('');
+  const [balanced, balance] = useState(false);
+  const filtered = snapshot.zones.filter(
+    (z) =>
+      z.name.toLowerCase().includes(query.toLowerCase()) &&
+      (!filter || { critical: 1, high: 1, moderate: 2, low: 3 }[z.densityLevel] === filter),
+  );
+
   const setGate = useCrowdStore((s) => s.setGate);
   const setLockdown = useCrowdStore((s) => s.setLockdown);
   const setThresholds = useCrowdStore((s) => s.setThresholds);
@@ -68,16 +84,14 @@ export default function CrowdPage() {
       .reduce((sum, t) => sum + t.devotee.count, 0);
   }, [tokens]);
 
-  const prediction = useMemo(
-    () => getPrediction(new Date(), bookedNextHour),
-    [bookedNextHour],
-  );
+  const prediction = useMemo(() => getPrediction(new Date(), bookedNextHour), [bookedNextHour]);
 
   const gateZones = snapshot.zones.filter((z) => z.isGateControlled);
   const nowHour = `${String(new Date().getHours()).padStart(2, '0')}:00`;
 
   function toggleGate(zone: Zone) {
     const next = !zone.gateOpen;
+    freeze(null);
     setGate(zone.id, next);
     toast[next ? 'success' : 'warning'](
       next ? `${zone.name} — entry resumed` : `${zone.name} — entry held`,
@@ -87,14 +101,31 @@ export default function CrowdPage() {
   return (
     <>
       <PageTitle
-        title="Crowd Management"
-        subtitle="Live zone density, flow, gate control and prediction"
+        title="AI Heatmap"
+        subtitle="Monitor crowd density, movement, and capacity across temple zones."
         action={
           <>
-            <LiveDot />
+            {!frozen && <LiveDot />}
+            <button className="action" onClick={() => freeze(frozen ? null : current)}>
+              {frozen ? 'Resume Simulation' : 'Live Simulation'}
+            </button>
+            <button
+              className="action"
+              onClick={() => {
+                freeze(null);
+                useCrowdStore.getState().refresh();
+              }}
+            >
+              Refresh sensor baseline
+            </button>
+            <button className="action" onClick={() => expand(true)}>
+              Full View
+            </button>
             <Button
               variant={lockdown ? 'danger' : 'outline'}
-              leftIcon={lockdown ? <Unlock className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
+              leftIcon={
+                lockdown ? <Unlock className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />
+              }
               onClick={() => setConfirmLockdown(true)}
             >
               {lockdown ? 'Lift lockdown' : 'Emergency lockdown'}
@@ -103,49 +134,50 @@ export default function CrowdPage() {
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          label="On premises"
-          value={formatNumber(snapshot.totalCount)}
-          icon={<Activity className="h-4 w-4" />}
-          delta={{
-            value: trend === 'rising' ? 'Rising' : trend === 'falling' ? 'Easing' : 'Steady',
-            direction: trend === 'rising' ? 'up' : trend === 'falling' ? 'down' : 'flat',
-          }}
-        />
-        <StatCard
-          label="Overall density"
-          value={snapshot.overallDensity.toUpperCase()}
-          icon={<Gauge className="h-4 w-4" />}
-          tone={
-            snapshot.overallDensity === 'critical'
-              ? 'crimson'
-              : snapshot.overallDensity === 'high'
-                ? 'saffron'
-                : 'green'
-          }
-        />
-        <StatCard
-          label="Darshan wait"
-          value={snapshot.estimatedWaitMin}
-          unit="min"
-          icon={<TrendingUp className="h-4 w-4" />}
-        />
-        <StatCard
-          label="Next hour forecast"
-          value={formatNumber(prediction.nextHour)}
-          icon={<Radio className="h-4 w-4" />}
-          tone="gold"
-          footer={
-            <span className="text-2xs text-slate">{prediction.confidence}% confidence</span>
-          }
+      <div className="board">
+        <Metrics
+          items={[
+            [
+              'Inside Now',
+              formatNumber(present),
+              trend,
+              'Excluding queue',
+              (100 * present) / max,
+              Activity,
+            ],
+            [
+              'In Queues',
+              formatNumber(waiting),
+              snapshot.estimatedWaitMin + 'm',
+              'Darshan wait',
+              (waiting * 100) / Math.max(1, snapshot.totalCount),
+              TrendingUp,
+              '#bf2929',
+            ],
+            [
+              'In Premises',
+              formatNumber(snapshot.totalCount),
+              capacity + '% used',
+              snapshot.overallDensity,
+              capacity,
+              Gauge,
+              '#d58c10',
+            ],
+            [
+              'Total Capacity',
+              formatNumber(max),
+              formatNumber(max - snapshot.totalCount) + ' free',
+              'Maximum capacity',
+              100 - capacity,
+              Radio,
+            ],
+          ]}
         />
       </div>
-
-      <div className="mt-4 grid gap-4 xl:grid-cols-[1.6fr_1fr]">
+      <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,2.5fr)_minmax(260px,1fr)]">
         {/* Map */}
         <Panel
-          title="Live density map"
+          title="Live Radar Tracking"
           action={
             <div className="flex items-center gap-3">
               <Legend />
@@ -232,9 +264,75 @@ export default function CrowdPage() {
         </div>
       </div>
 
+      <Modal open={full} title="Temple heatmap" size="lg" onClose={() => expand(false)}>
+        <TempleZoneMap
+          zones={snapshot.zones}
+          onSelect={(z) => {
+            expand(false);
+            setSelected(z);
+          }}
+          showFlow={showFlow}
+          className="w-full aspect-[10/7]"
+        />
+      </Modal>
+      <div className="board mt-4">
+        <section className="box">
+          <div className="row flex-wrap">
+            <h2>AZHAGAN MURUGAN TEMPLE ZONE BREAKDOWN</h2>
+            <button
+              className="action solid"
+              disabled={balanced || lockdown}
+              onClick={() => {
+                gateZones
+                  .filter((z) => !z.gateOpen && occupancyPct(z) < 0.7)
+                  .forEach((z) => setGate(z.id, true));
+                balance(true);
+                freeze(null);
+                toast.success('Demo balancing protocol applied');
+              }}
+            >
+              {balanced ? 'Balancing Protocol Applied' : 'Execute Crowd Balancing Protocol'}
+            </button>
+          </div>
+          <input
+            placeholder="Search zone, gopuram..."
+            value={query}
+            onChange={(e) => search(e.target.value)}
+            className="mt-4"
+          />
+          <Tabs
+            items={['All Zones', 'Critical & Busy', 'Moderate', 'Normal & Clear']}
+            active={filter}
+            select={pick}
+          />
+          <Ledger
+            title={filtered.length + ' zones'}
+            headers={[
+              'Zone / Landmark',
+              'Capacity',
+              'Current Devotees',
+              '% Full',
+              'Status',
+              'Est. Wait',
+              'Actions',
+            ]}
+            rows={filtered.map((z) => [
+              z.name,
+              z.maxCapacity,
+              z.currentCount,
+              Math.round(100 * occupancyPct(z)) + '%',
+              z.densityLevel,
+              timeToClearMin(z) + ' mins',
+              <button className="action" onClick={() => setSelected(z)}>
+                View zone
+              </button>,
+            ])}
+          />
+        </section>
+      </div>
       {/* Zone cards */}
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {snapshot.zones.map((zone) => {
+        {filtered.map((zone) => {
           const pct = Math.round(occupancyPct(zone) * 100);
           return (
             <button
@@ -282,18 +380,39 @@ export default function CrowdPage() {
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} vertical={false} />
-              <XAxis dataKey="label" tick={{ fontSize: 10, fill: CHART.axis }} tickLine={false} axisLine={false} />
+              <XAxis
+                dataKey="label"
+                tick={{ fontSize: 10, fill: CHART.axis }}
+                tickLine={false}
+                axisLine={false}
+              />
               <YAxis tick={{ fontSize: 10, fill: CHART.axis }} tickLine={false} axisLine={false} />
               <Tooltip contentStyle={CHART.tooltip} />
-              <ReferenceLine x={nowHour} stroke={CHART.crimson} strokeDasharray="4 4" label={{ value: 'now', fill: CHART.crimson, fontSize: 10 }} />
-              <Area type="monotone" dataKey="value" stroke={CHART.gold} strokeWidth={2} fill="url(#crowdTrend)" name="On premises" />
+              <ReferenceLine
+                x={nowHour}
+                stroke={CHART.crimson}
+                strokeDasharray="4 4"
+                label={{ value: 'now', fill: CHART.crimson, fontSize: 10 }}
+              />
+              <Area
+                type="monotone"
+                dataKey="value"
+                stroke={CHART.gold}
+                strokeWidth={2}
+                fill="url(#crowdTrend)"
+                name="On premises"
+              />
             </AreaChart>
           </ResponsiveContainer>
         </div>
       </Panel>
 
       {/* Zone drawer */}
-      <Drawer open={Boolean(selected)} onClose={() => setSelected(null)} title={selected?.name ?? ''}>
+      <Drawer
+        open={Boolean(selected)}
+        onClose={() => setSelected(null)}
+        title={selected?.name ?? ''}
+      >
         {selected && (
           <ZoneDetail
             zone={selected}
@@ -340,6 +459,7 @@ export default function CrowdPage() {
             variant={lockdown ? 'primary' : 'danger'}
             fullWidth
             onClick={() => {
+              freeze(null);
               setLockdown(!lockdown);
               toast[lockdown ? 'success' : 'error'](
                 lockdown ? 'Lockdown lifted — gates reopened' : 'LOCKDOWN ACTIVE — all gates held',
@@ -457,11 +577,7 @@ function ZoneDetail({
           Edit thresholds
         </Button>
         {zone.isGateControlled && (
-          <Button
-            variant={zone.gateOpen ? 'danger' : 'primary'}
-            fullWidth
-            onClick={onToggleGate}
-          >
+          <Button variant={zone.gateOpen ? 'danger' : 'primary'} fullWidth onClick={onToggleGate}>
             {zone.gateOpen ? 'Hold entry at this gate' : 'Resume entry'}
           </Button>
         )}

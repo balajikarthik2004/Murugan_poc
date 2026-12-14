@@ -96,9 +96,9 @@ export const useAuthStore = create<AuthState>((set) => ({
 /** Which nav sections each role may see. */
 export const ROLE_PERMISSIONS: Record<StaffRole, string[]> = {
   'super-admin': ['*'],
-  'crowd-officer': ['/', '/crowd', '/cctv', '/queue', '/parking', '/notifications'],
-  accounts: ['/', '/donations', '/seva', '/annadanam', '/reports'],
-  priest: ['/', '/seva', '/events', '/annadanam'],
+  'crowd-officer': ['/', '/crowd', '/cctv', '/queue', '/bookings', '/notifications'],
+  accounts: ['/', '/events', '/campaigns', '/donations', '/seva', '/annadanam', '/reports'],
+  priest: ['/', '/campaigns', '/operations', '/seva', '/events', '/annadanam'],
   volunteer: ['/', '/annadanam', '/events'],
 };
 

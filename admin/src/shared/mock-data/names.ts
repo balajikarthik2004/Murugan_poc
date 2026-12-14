@@ -62,7 +62,7 @@ export const DEPARTMENTS = [
   'Poojas & Rituals',
   'Annadanam',
   'Maintenance',
-  'Parking',
+  'Visitor Services',
   'IT & CCTV',
 ];
 

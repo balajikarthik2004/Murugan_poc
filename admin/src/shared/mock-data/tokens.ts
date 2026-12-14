@@ -138,7 +138,7 @@ export function queueLines(date: Date = new Date()) {
   const totalWaiting = tokens.reduce((sum, t) => sum + t.devotee.count, 0);
   return lines.map((line) => {
     const waiting = Math.round(totalWaiting * line.share);
-    const throughput = line.id === 'vip' ? 28 : line.id === 'priority' ? 22 : 45;
+    const throughput = line.id === 'vip' ? 2 : line.id === 'priority' ? 3 : 5;
     return {
       ...line,
       waiting,

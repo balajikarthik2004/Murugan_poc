@@ -78,9 +78,9 @@ export const TEMPLE_EVENTS: TempleEvent[] = [
     date: new Date('2027-01-01T11:00:00'),
     type: 'annadanam',
     description:
-      'Mass annadanam on New Year day. Over 5,000 meals served to devotees at the Annadanam hall.',
+      'Mass annadanam on New Year day. Over 500 meals served to devotees at the Annadanam hall.',
     descriptionTA:
-      'புத்தாண்டு தினத்தில் மகா அன்னதானம். அன்னதான மண்டபத்தில் 5,000-க்கும் மேற்பட்ட பக்தர்களுக்கு உணவு.',
+      'புத்தாண்டு தினத்தில் மகா அன்னதானம். அன்னதான மண்டபத்தில் 500-க்கும் மேற்பட்ட பக்தர்களுக்கு உணவு.',
     expectedCrowd: 'high',
     crowdMultiplier: 1.8,
     imageUrl: img('annadanam'),
@@ -112,8 +112,8 @@ export const TEMPLE_EVENTS: TempleEvent[] = [
     nameHI: 'थैपूसम अन्नदान',
     date: new Date('2027-01-22T10:00:00'),
     type: 'annadanam',
-    description: 'Continuous annadanam through Thaipusam day — target 12,000 meals.',
-    descriptionTA: 'தைப்பூச நாள் முழுவதும் தொடர் அன்னதானம் — இலக்கு 12,000 உணவு.',
+    description: 'Continuous annadanam through Thaipusam day — target 800 meals.',
+    descriptionTA: 'தைப்பூச நாள் முழுவதும் தொடர் அன்னதானம் — இலக்கு 800 உணவு.',
     expectedCrowd: 'extreme',
     crowdMultiplier: 3.6,
     imageUrl: img('annadanam'),
@@ -315,14 +315,35 @@ export const TEMPLE_EVENTS: TempleEvent[] = [
   },
 ];
 
-/** Events sorted ascending by date. */
-export const EVENTS_BY_DATE = [...TEMPLE_EVENTS].sort(
-  (a, b) => a.date.getTime() - b.date.getTime(),
-);
+// Keep the admin calendar and the local crowd simulator on the same schedule.
+const eventKey = 'amt.event-edits.v1';
+type EventChanges = Record<string,TempleEvent>;
+function restoredEvents(): EventChanges {
+  try {
+    return JSON.parse(localStorage.getItem(eventKey) ?? '{}', (key, value) =>
+      key === 'date' || key === 'endDate' ? new Date(value) : value);
+  } catch {
+    return {};
+  }
+}
+let changes = restoredEvents();
+function orderedEvents() {
+  return [...TEMPLE_EVENTS.filter(e=>!changes[e.id]), ...Object.values(changes)]
+    .sort((a,b)=>+a.date - +b.date);
+}
+export let EVENTS_BY_DATE = orderedEvents();
+
+export function saveCalendarEvent(event:TempleEvent) {
+  const next = {...changes, [event.id]:event};
+  localStorage.setItem(eventKey,JSON.stringify(next));
+  changes = next;
+  EVENTS_BY_DATE = orderedEvents();
+  return EVENTS_BY_DATE;
+}
 
 /** The next event starting at or after `from`. */
 export function nextEvent(from: Date = new Date()): TempleEvent | undefined {
-  return EVENTS_BY_DATE.find((e) => (e.endDate ?? e.date).getTime() >= from.getTime());
+  return EVENTS_BY_DATE.find((e) => !e.cancelled && (e.endDate ?? e.date).getTime() >= from.getTime());
 }
 
 /** All events active on a given calendar day. */
@@ -331,7 +352,8 @@ export function eventsOnDay(day: Date): TempleEvent[] {
   dayStart.setHours(0, 0, 0, 0);
   const dayEnd = new Date(day);
   dayEnd.setHours(23, 59, 59, 999);
-  return TEMPLE_EVENTS.filter((e) => {
+  return EVENTS_BY_DATE.filter((e) => {
+    if(e.cancelled)return false;
     const start = e.date.getTime();
     const end = (e.endDate ?? e.date).getTime();
     return start <= dayEnd.getTime() && end >= dayStart.getTime();

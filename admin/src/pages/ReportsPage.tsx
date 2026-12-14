@@ -23,7 +23,7 @@ import {
 } from '@/components/ui';
 import { cn } from '@/lib/cn';
 
-type MetricId = 'footfall' | 'tokens' | 'revenue' | 'alerts' | 'incidents' | 'parking' | 'annadanam';
+type MetricId = 'footfall' | 'tokens' | 'revenue' | 'alerts' | 'incidents' | 'annadanam';
 
 const METRICS: Array<{ id: MetricId; label: string; description: string }> = [
   { id: 'footfall', label: 'Footfall', description: 'Daily and hourly visitor counts by zone' },
@@ -31,7 +31,6 @@ const METRICS: Array<{ id: MetricId; label: string; description: string }> = [
   { id: 'revenue', label: 'Revenue', description: 'Donations and seva income by purpose and method' },
   { id: 'alerts', label: 'Crowd alerts', description: 'Threshold breaches, levels and resolution times' },
   { id: 'incidents', label: 'Incidents', description: 'Medical, security and facility incidents' },
-  { id: 'parking', label: 'Parking', description: 'Occupancy, turnover and overflow activation' },
   { id: 'annadanam', label: 'Annadanam', description: 'Meals planned and served, sponsorship' },
 ];
 
@@ -74,7 +73,6 @@ export default function ReportsPage() {
     if (selectedMetrics.has('revenue')) rows += donations.length;
     if (selectedMetrics.has('alerts')) rows += alerts.length;
     if (selectedMetrics.has('incidents')) rows += incidents.length;
-    if (selectedMetrics.has('parking')) rows += 624;
     if (selectedMetrics.has('annadanam')) rows += 30;
     return rows;
   }, [selectedMetrics, footfall.length, totalTokens, donations.length, alerts.length, incidents.length]);

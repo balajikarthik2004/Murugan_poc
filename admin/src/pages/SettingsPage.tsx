@@ -24,7 +24,7 @@ const AUDIT_LOG = [
   { at: '09:18', user: 'S. Anbarasu', action: 'Raised Hilltop Steps red threshold to 92%' },
   { at: '08:55', user: 'System', action: 'Auto-alert: Queue Corridor crossed 85%' },
   { at: '08:30', user: 'K. Vijayalakshmi', action: 'Generated 80G batch — 94 certificates' },
-  { at: '07:12', user: 'S. Anbarasu', action: 'Scheduled maintenance for CAM-07' },
+  { at: '07:12', user: 'S. Anbarasu', action: 'Scheduled maintenance for CAM-05' },
   { at: '06:40', user: 'System', action: 'Daily slot capacities published' },
 ];
 

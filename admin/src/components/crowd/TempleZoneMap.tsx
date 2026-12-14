@@ -41,7 +41,26 @@ export function TempleZoneMap({
           </pattern>
         </defs>
 
+        <image
+          href="/about-temple-aerial.jpg"
+          width="1000"
+          height="700"
+          preserveAspectRatio="xMidYMid slice"
+          opacity=".78"
+        />
         <rect width="1000" height="700" fill="url(#adminGrid)" />
+        <text
+          x="26"
+          y="40"
+          fill="white"
+          fontWeight="bold"
+          fontSize="17"
+          stroke="#072820"
+          strokeWidth="5"
+          paintOrder="stroke"
+        >
+          MURUGAN TEMPLE · SIMULATED ZONES
+        </text>
 
         {/* Hill contours */}
         {[620, 530, 440, 350, 260, 180].map((y, i) => (
@@ -60,7 +79,12 @@ export function TempleZoneMap({
             const to = byId.get(edge.to);
             if (!from || !to) return null;
             return (
-              <FlowEdge key={`${edge.from}-${edge.to}`} from={from} to={to} bottleneck={edge.bottleneck} />
+              <FlowEdge
+                key={`${edge.from}-${edge.to}`}
+                from={from}
+                to={to}
+                bottleneck={edge.bottleneck}
+              />
             );
           })}
 
@@ -98,7 +122,9 @@ export function TempleZoneMap({
                 strokeOpacity={selected ? 1 : 0.75}
               />
 
-              {zone.id === 'hilltop-steps' && <polygon points={zone.shape} fill="url(#adminSteps)" />}
+              {zone.id === 'hilltop-steps' && (
+                <polygon points={zone.shape} fill="url(#adminSteps)" />
+              )}
 
               {zone.densityLevel === 'critical' && (
                 <motion.polygon
@@ -113,11 +139,19 @@ export function TempleZoneMap({
 
               {/* Density is carried by a dot beside the name, so the count
                   itself can stay white and legible at any fill level. */}
-              <circle cx={zone.coordinates.x - labelHalf(zone.name) - 11} cy={zone.coordinates.y - 23} r="5" fill={color} />
+              <circle
+                cx={zone.coordinates.x - labelHalf(zone.name) - 11}
+                cy={zone.coordinates.y - 23}
+                r="5"
+                fill={color}
+              />
               <text
                 x={zone.coordinates.x + 6}
                 y={zone.coordinates.y - 18}
                 textAnchor="middle"
+                stroke="#08291f"
+                strokeWidth="5"
+                paintOrder="stroke"
                 className="fill-white text-[18px] font-semibold"
               >
                 {zone.name}
@@ -136,7 +170,10 @@ export function TempleZoneMap({
                 y={zone.coordinates.y + 40}
                 textAnchor="middle"
                 className="text-[15px]"
-                style={{ fill: color, fontFamily: 'JetBrains Mono, monospace' }}
+                stroke="#08291f"
+                strokeWidth="4"
+                paintOrder="stroke"
+                style={{ fill: '#efffec', fontFamily: 'JetBrains Mono, monospace' }}
               >
                 {Math.round(pct * 100)}% of {zone.maxCapacity}
               </text>
@@ -186,7 +223,13 @@ function FlowEdge({ from, to, bottleneck }: { from: Zone; to: Zone; bottleneck: 
 
   return (
     <g>
-      <path d={path} stroke={stroke} strokeWidth={bottleneck ? 2.5 : 1.5} strokeDasharray="9 7" fill="none" />
+      <path
+        d={path}
+        stroke={stroke}
+        strokeWidth={bottleneck ? 2.5 : 1.5}
+        strokeDasharray="9 7"
+        fill="none"
+      />
       {[0, 0.33, 0.66].map((offset) => (
         <motion.circle
           key={offset}

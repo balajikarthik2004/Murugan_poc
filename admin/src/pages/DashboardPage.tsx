@@ -1,336 +1,403 @@
-import { useMemo } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import {
-  Area,
-  AreaChart,
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
-import {
-  Camera,
-  CircleDollarSign,
-  ParkingSquare,
-  Ticket,
-  TriangleAlert,
-  UsersRound,
-  UtensilsCrossed,
-} from 'lucide-react';
-import {
-  DENSITY_COLORS,
-  formatINRCompact,
-  formatNumber,
-  occupancyPct,
-} from '@shared/index';
-import {
-  getActiveAlerts,
-  getAnnadanamToday,
-  getCommandCenterStats,
-  getDailyCurve,
-  getDonationsToday,
-  getParkingSummary,
-  getTokenHistory,
-  getTokens,
-  getTotalRevenue,
-} from '@/lib/services';
-import { useCrowdStore } from '@/store/crowdStore';
+import { useMemo, useState } from 'react';
+import { Activity, Clock, UsersRound, Gauge, Sparkles, Timer } from 'lucide-react';
+import { toast } from 'sonner';
+import { TEMPLE, formatNumber as fmt, occupancyPct } from '@shared/index';
+import { getDailyCurve, getTodayFootfall } from '@/lib/services';
 import { useLiveCrowd } from '@/hooks';
-import { PageTitle } from '@/components/layout';
-import { Badge, Button, CHART, LiveDot, Panel, ProgressBar, StatCard } from '@/components/ui';
-import { cn } from '@/lib/cn';
+import { useCrowdStore } from '@/store/crowdStore';
+import { Graph, Meter, Metrics, Tabs, useDemo, colors } from '@/components/Portal';
+import { Modal } from '@/components/ui';
 
+const lanes = ['Common', '₹20 Ticket', '₹100 Ticket', 'VIP'];
+const history = Array.from({ length: 12 }, (_, i) => ({
+  label: 9 + Math.floor(i / 2) + ':' + (i % 2 ? '30' : '00'),
+  ...Object.fromEntries(
+    lanes.map((l, j) => [
+      l,
+      Math.round(
+        [52, 46, 28, 8][j] * (0.62 + 0.03 * i + 0.14 * Math.sin(i + j) * Math.sin((11 - i) / 3)),
+      ),
+    ]),
+  ),
+}));
+const suggestions = [
+  [
+    'Urgent',
+    'Open Main Entry Gate',
+    'Resume batches at the main entrance to ease the approaching queue.',
+  ],
+  ['Warning', 'Reinforce darshan lanes', 'Assign two additional attendants to the busiest queues.'],
+  ['Info', 'Evening Rush Preparation', 'Position staff at the hilltop steps for the evening peak.'],
+  ['Success', 'Queue flow review', 'Record the latest queue review for the duty team.'],
+];
 export default function DashboardPage() {
-  const navigate = useNavigate();
   const { snapshot, trend } = useLiveCrowd();
-  const liveAlerts = useCrowdStore((s) => s.liveAlerts);
-
-  const stats = useMemo(() => getCommandCenterStats(), []);
+  const setGate = useCrowdStore((s) => s.setGate);
+  const [period, setPeriod] = useState(0),
+    [lane, setLane] = useState(0);
+  const [done, mark] = useDemo<string[]>('suggestions', []);
+  const [queue, save] = useDemo('queue-v2', {
+    paused: false,
+    extra: false,
+    merged: false,
+    clear: false,
+    auto: true,
+    rate: 10,
+    target: 45,
+    hide: false,
+  });
+  const [dialog, open] = useState('');
+  const [announcement, announce] = useDemo('announcement', '');
+  const corridor = snapshot.zones.find((z) => z.id === 'queue-corridor')!;
   const curve = useMemo(() => getDailyCurve(), []);
-  const tokenSeries = useMemo(() => getTokenHistory(7), []);
-  const tokens = useMemo(() => getTokens(), []);
-  const parking = useMemo(() => getParkingSummary(snapshot.takenAt), [snapshot.takenAt]);
-  const donationsToday = useMemo(() => getDonationsToday(), []);
-  const annadanam = useMemo(() => getAnnadanamToday(), []);
-  const seededAlerts = useMemo(() => getActiveAlerts(), []);
-
-  const todayRevenue = donationsToday.reduce((sum, d) => sum + d.amount, 0);
-  const redeemed = tokens.filter(
-    (t) => t.status === 'completed' || t.status === 'checked-in',
-  ).length;
-  const parkingTotal = parking.reduce((sum, z) => sum + z.total, 0);
-  const parkingOccupied = parking.reduce((sum, z) => sum + z.occupied, 0);
-
-  const alertFeed = [...liveAlerts, ...seededAlerts].slice(0, 10);
-
+  const peak = curve.reduce((a, b) => (a.value > b.value ? a : b));
+  const now = snapshot.takenAt.getHours();
+  const next = curve
+    .filter((p) => parseInt(p.label) > now)
+    .reduce((a, b) => (a.value > b.value ? a : b), { label: 'Tomorrow', value: 0 });
+  const data = curve
+    .map((p) => ({
+      label: p.label,
+      Actual: parseInt(p.label) <= now ? p.value : null,
+      'AI Prediction': parseInt(p.label) >= now ? p.value : null,
+    }))
+    .filter((p) => !period || (period === 1 ? parseInt(p.label) < 13 : parseInt(p.label) >= 13));
+  const max = snapshot.zones.reduce((s, z) => s + z.maxCapacity, 0);
+  const pct = Math.round((snapshot.totalCount * 100) / max);
+  const busy = snapshot.zones.reduce((a, b) => (occupancyPct(a) > occupancyPct(b) ? a : b));
+  const density = Math.round(occupancyPct(busy) * 100);
+  const waits = [52, 46, 28, 8];
+  const boundaries = [0, 0.42, 0.78, 0.96, 1].map((f) => Math.round(f * corridor.currentCount));
+  const records = lanes.map((label, i) => ({
+    label: label.replace(' Ticket', '') + ' Darshan',
+    count: boundaries[i + 1] - boundaries[i],
+    cap: [75, 65, 32, 8][i],
+    wait: waits[i],
+    staff: [3, 2, 2, 1][i] + (done[1] === 'Executed' && i < 2 ? 1 : 0),
+  }));
+  if (queue.merged)
+    records.splice(0, 2, {
+      label: 'Common & ₹20',
+      count: boundaries[2],
+      cap: 140,
+      wait: 49,
+      staff: records[0].staff + records[1].staff,
+    });
+  if (queue.extra) {
+    const moved = Math.floor(records[0].count / 4);
+    records[0].count -= moved;
+    records[0].wait -= 12;
+    records.push({ label: 'Special Darshan', count: moved, cap: 36, wait: 16, staff: 2 });
+  }
+  if (queue.clear)
+    records.forEach((r) => {
+      r.count = 0;
+      r.wait = 0;
+    });
+  function complete(i: number, execute: boolean) {
+    const updated = done.slice();
+    updated[i] = execute ? 'Executed' : 'Dismissed';
+    mark(updated);
+    if (execute && i === 0 && !useCrowdStore.getState().lockdown) setGate('entry-gate', true);
+    if (execute) toast.success('Demo action recorded · ' + suggestions[i][1]);
+  }
+  const patch = (change: Partial<typeof queue>) => save({ ...queue, ...change });
+  if (queue.auto && !queue.paused && records[0].wait > queue.target && records[0].count > 0) {
+    const spare = records.find((r) => r.wait < queue.target / 2 && r.staff > 1);
+    if (spare) {
+      spare.staff--;
+      records[0].staff++;
+      records[0].wait = Math.round((records[0].wait * (records[0].staff - 1)) / records[0].staff);
+    }
+  }
+  const wait = records[0].count ? records[0].wait : 0;
   return (
-    <>
-      <PageTitle
-        title="Command Centre"
-        subtitle={`Live operations · ${snapshot.takenAt.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}`}
-        action={<LiveDot />}
-      />
-
-      {/* Stat cards */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-        <StatCard
-          label="Live crowd"
-          value={formatNumber(snapshot.totalCount)}
-          icon={<UsersRound className="h-4 w-4" />}
-          tone={snapshot.overallDensity === 'critical' ? 'crimson' : 'neutral'}
-          delta={{
-            value: trend === 'rising' ? 'Rising' : trend === 'falling' ? 'Easing' : 'Steady',
-            direction: trend === 'rising' ? 'up' : trend === 'falling' ? 'down' : 'flat',
-          }}
-          onClick={() => navigate('/crowd')}
-        />
-        <StatCard
-          label="Tokens today"
-          value={formatNumber(tokens.length)}
-          icon={<Ticket className="h-4 w-4" />}
-          footer={
-            <span className="text-2xs text-slate">
-              {redeemed} redeemed · {Math.round((redeemed / Math.max(1, tokens.length)) * 100)}%
-            </span>
-          }
-          onClick={() => navigate('/queue')}
-        />
-        <StatCard
-          label="Revenue today"
-          value={formatINRCompact(todayRevenue)}
-          icon={<CircleDollarSign className="h-4 w-4" />}
-          tone="green"
-          footer={
-            <span className="text-2xs text-slate">
-              {formatINRCompact(getTotalRevenue())} lifetime
-            </span>
-          }
-          onClick={() => navigate('/donations')}
-        />
-        <StatCard
-          label="Cameras"
-          value={`${stats.camerasOnline}/${stats.camerasTotal}`}
-          icon={<Camera className="h-4 w-4" />}
-          tone={stats.camerasOnline < stats.camerasTotal ? 'saffron' : 'green'}
-          onClick={() => navigate('/cctv')}
-        />
-        <StatCard
-          label="Parking"
-          value={`${Math.round((parkingOccupied / parkingTotal) * 100)}%`}
-          icon={<ParkingSquare className="h-4 w-4" />}
-          footer={
-            <span className="text-2xs text-slate">
-              {formatNumber(parkingTotal - parkingOccupied)} free
-            </span>
-          }
-          onClick={() => navigate('/parking')}
-        />
-        <StatCard
-          label="Open alerts"
-          value={alertFeed.filter((a) => !a.resolvedAt).length}
-          icon={<TriangleAlert className="h-4 w-4" />}
-          tone={alertFeed.some((a) => a.level === 'red' && !a.resolvedAt) ? 'crimson' : 'gold'}
-          footer={
-            <span className="text-2xs text-slate">{stats.openIncidents} open incidents</span>
-          }
-          onClick={() => navigate('/crowd/alerts')}
-        />
-      </div>
-
-      <div className="mt-4 grid gap-4 xl:grid-cols-3">
-        {/* Crowd trend */}
-        <Panel
-          className="xl:col-span-2"
-          title="Footfall through the day"
-          action={<LiveDot label="Simulated" tone="gold" />}
-        >
-          <div className="h-60">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={curve} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="dashCrowd" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={CHART.gold} stopOpacity={0.5} />
-                    <stop offset="100%" stopColor={CHART.gold} stopOpacity={0.02} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} vertical={false} />
-                <XAxis
-                  dataKey="label"
-                  tick={{ fontSize: 10, fill: CHART.axis }}
-                  tickLine={false}
-                  axisLine={false}
-                  interval={1}
-                />
-                <YAxis tick={{ fontSize: 10, fill: CHART.axis }} tickLine={false} axisLine={false} />
-                <Tooltip contentStyle={CHART.tooltip} />
-                <Area
-                  type="monotone"
-                  dataKey="value"
-                  stroke={CHART.gold}
-                  strokeWidth={2}
-                  fill="url(#dashCrowd)"
-                  name="On premises"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </Panel>
-
-        {/* Alerts feed */}
-        <Panel
-          title="Alerts feed"
-          action={
-            <Link to="/crowd/alerts" className="text-2xs text-temple-gold hover:underline">
-              View all
-            </Link>
-          }
-          bodyClassName="p-0"
-        >
-          <ul className="max-h-60 divide-y divide-admin-border/60 overflow-y-auto">
-            {alertFeed.length === 0 && (
-              <li className="px-4 py-8 text-center text-xs text-slate">No alerts right now</li>
-            )}
-            {alertFeed.map((alert) => (
-              <li key={alert.id} className="flex items-start gap-2.5 px-4 py-2.5">
-                <span
-                  className={cn(
-                    'mt-1 h-2 w-2 shrink-0 rounded-full',
-                    alert.level === 'red'
-                      ? 'bg-temple-crimson'
-                      : alert.level === 'orange'
-                        ? 'bg-temple-saffron'
-                        : 'bg-temple-gold',
-                  )}
-                  aria-hidden
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs text-ink">{alert.zoneName}</p>
-                  <p className="text-2xs text-slate">{alert.message}</p>
-                  <p className="mt-0.5 font-mono text-2xs text-slate/70">
-                    {alert.triggeredAt.toLocaleTimeString('en-IN', {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}{' '}
-                    · {alert.occupancyPct}%
-                  </p>
-                </div>
-                {alert.resolvedAt ? (
-                  <Badge tone="green">Resolved</Badge>
-                ) : (
-                  <Badge tone={alert.level === 'red' ? 'crimson' : 'saffron'}>Open</Badge>
-                )}
-              </li>
-            ))}
-          </ul>
-        </Panel>
-      </div>
-
-      <div className="mt-4 grid gap-4 xl:grid-cols-3">
-        {/* Zones */}
-        <Panel title="Zone density" className="xl:col-span-2" bodyClassName="p-0">
-          <ul className="divide-y divide-admin-border/60">
-            {snapshot.zones.map((zone) => {
-              const pct = Math.round(occupancyPct(zone) * 100);
-              return (
-                <li key={zone.id} className="flex items-center gap-3 px-4 py-2.5">
-                  <span
-                    className="h-2.5 w-2.5 shrink-0 rounded-full"
-                    style={{ backgroundColor: DENSITY_COLORS[zone.densityLevel] }}
-                    aria-hidden
-                  />
-                  <span className="w-40 shrink-0 truncate text-xs text-ink">{zone.name}</span>
-                  <ProgressBar
-                    value={zone.currentCount}
-                    max={zone.maxCapacity}
-                    tone={pct > 90 ? 'crimson' : pct > 75 ? 'saffron' : 'green'}
-                    className="flex-1"
-                    label={`${zone.name} ${pct}%`}
-                  />
-                  <span className="w-20 shrink-0 text-right font-mono text-xs tabular text-ink-soft">
-                    {formatNumber(zone.currentCount)}
-                  </span>
-                  <span className="w-10 shrink-0 text-right font-mono text-xs tabular text-ink">
-                    {pct}%
-                  </span>
-                  {!zone.gateOpen && <Badge tone="crimson">Gate held</Badge>}
-                </li>
-              );
-            })}
-          </ul>
-        </Panel>
-
-        {/* Tokens issued vs redeemed */}
-        <Panel title="Tokens — issued vs redeemed">
-          <div className="h-48">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={tokenSeries} margin={{ top: 4, right: 8, left: -22, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} vertical={false} />
-                <XAxis
-                  dataKey="label"
-                  tick={{ fontSize: 10, fill: CHART.axis }}
-                  tickLine={false}
-                  axisLine={false}
-                />
-                <YAxis tick={{ fontSize: 10, fill: CHART.axis }} tickLine={false} axisLine={false} />
-                <Tooltip contentStyle={CHART.tooltip} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
-                <Bar dataKey="value" fill={CHART.gold} name="Issued" radius={[2, 2, 0, 0]} />
-                <Bar dataKey="secondary" fill={CHART.green} name="Redeemed" radius={[2, 2, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </Panel>
-      </div>
-
-      {/* Quick actions */}
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Panel title="Annadanam today">
-          <div className="flex items-end justify-between gap-4">
+    <div className="board">
+      <section className="summary">
+        <div>
+          <h1>{TEMPLE.name}</h1>
+          <p>Crowd Intelligence Dashboard</p>
+          <span>● Live &nbsp; · Updated {snapshot.takenAt.toLocaleTimeString('en-GB')}</span>
+        </div>
+        <div className="capacity">
+          <div style={{ background: 'conic-gradient(#e49d27 ' + pct + '%, #ffffff25 0)' }}>
             <div>
-              <p className="stat-value">{formatNumber(annadanam.servedMeals)}</p>
-              <p className="text-2xs text-slate">
-                of {formatNumber(annadanam.plannedMeals)} planned · {annadanam.volunteers} volunteers
-              </p>
+              <b>{pct}%</b>Capacity
             </div>
-            <UtensilsCrossed className="h-8 w-8 text-temple-green/50" aria-hidden />
           </div>
-          <ProgressBar
-            value={annadanam.servedMeals}
-            max={annadanam.plannedMeals}
-            tone="green"
-            className="mt-3"
-            label="Meals served"
+          <div>
+            <strong>{fmt(snapshot.totalCount)}</strong>Devotees currently inside
+          </div>
+        </div>
+        <div>
+          {[
+            ["Today's total devotees", fmt(getTodayFootfall())],
+            ['Peak (' + peak.label + ')', fmt(peak.value)],
+            ['Darshan flow rate', fmt(queue.paused ? 0 : queue.rate * 60) + ' / hr'],
+            ['Next peak (' + next.label + ')', next.value ? fmt(next.value) + ' expected' : '—'],
+          ].map(([l, v]) => (
+            <div key={l} className="row">
+              {l}
+              <b>{v}</b>
+            </div>
+          ))}
+        </div>
+      </section>
+      <Metrics
+        items={[
+          [
+            'Current Queue Wait',
+            <>
+              {wait}
+              <small> mins</small>
+            </>,
+            queue.paused ? 'Paused' : wait > queue.target ? 'Busy' : 'Normal',
+            records[0].label + ' · ' + (queue.auto ? 'Auto' : 'Manual'),
+            (wait / 75) * 100,
+            Clock,
+            '#995904',
+          ],
+          [
+            'Crowd Capacity',
+            <>
+              {pct}
+              <small> %</small>
+            </>,
+            trend,
+            fmt(snapshot.totalCount) + ' inside · Max ' + fmt(max),
+            pct,
+            UsersRound,
+            colors[2],
+          ],
+          [
+            'In Queue',
+            records.reduce((sum, r) => sum + r.count, 0),
+            queue.paused ? 'Paused' : 'Active',
+            records.length + ' darshan lanes',
+            queue.clear ? 0 : occupancyPct(corridor) * 100,
+            Activity,
+            colors[1],
+          ],
+          [
+            'Congestion Level',
+            busy.densityLevel.toUpperCase(),
+            density + '% density',
+            busy.name,
+            density,
+            Gauge,
+            colors[density >= 85 ? 4 : density >= 70 ? 2 : 3],
+          ],
+        ]}
+      />
+      <section>
+        <h2 className="section-label">
+          <Sparkles /> AI Smart Suggestions
+        </h2>
+        <div className="tiles">
+          {suggestions.map(([level, title, text], i) => (
+            <article key={title} className="box suggestion">
+              <span
+                className="tag"
+                style={{
+                  color: colors[[4, 2, 1, 3][i]],
+                  background: colors[[4, 2, 1, 3][i]] + '15',
+                }}
+              >
+                {level.toUpperCase()}
+              </span>
+              <h3>{title}</h3>
+              <p>{text}</p>
+              <div className="row">
+                {done[i] ? (
+                  <>
+                    <b>{done[i]}</b>
+                    <button
+                      className="action"
+                      onClick={() => mark(done.map((d, j) => (j === i ? '' : d)))}
+                    >
+                      Show again
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button className="action solid" onClick={() => complete(i, true)}>
+                      Execute
+                    </button>
+                    <button className="action" onClick={() => complete(i, false)}>
+                      Dismiss
+                    </button>
+                  </>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+      <div className="split">
+        <section className="box chart">
+          <div className="row flex-wrap">
+            <h2>
+              <Activity /> Today's Hourly Footfall
+            </h2>
+            <Tabs items={['All Day', 'Morning', 'Evening']} active={period} select={setPeriod} />
+          </div>
+          <p>Recorded actuals & AI projected rush (5 AM – 9 PM)</p>
+          <div className="row chart-stats">
+            {[
+              ['Currently inside', fmt(snapshot.totalCount)],
+              ['Day peak', fmt(peak.value) + ' (' + peak.label + ')'],
+              ['Devotees today', fmt(getTodayFootfall())],
+            ].map(([l, v]) => (
+              <div key={l}>
+                {l.toUpperCase()}
+                <h3>{v}</h3>
+              </div>
+            ))}
+          </div>
+          <Graph data={data} series={['Actual', 'AI Prediction']} />
+          <footer>━ Recorded Actuals &nbsp; ··· AI Prediction</footer>
+        </section>
+        <section className="box chart">
+          <div className="row">
+            <h2>
+              <Clock /> Queue Wait Time Trend
+            </h2>
+            <span className="tag">Avg: {lane ? waits[lane - 1] : 34} mins</span>
+          </div>
+          <p>6-hour telemetry across 4 queue lines (9:00 AM – 2:30 PM)</p>
+          <Tabs
+            items={['All Lanes', ...lanes.map((l, i) => l + ' ' + waits[i] + 'm')]}
+            active={lane}
+            select={setLane}
           />
-          <p className="mt-2 text-2xs text-slate">
-            Sponsor: {annadanam.sponsorName ?? 'Open for sponsorship'}
-          </p>
-        </Panel>
-
-        <Panel title="Quick actions">
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            <Button variant="outline" onClick={() => navigate('/crowd')}>
-              Crowd map
-            </Button>
-            <Button variant="outline" onClick={() => navigate('/cctv')}>
-              Camera grid
-            </Button>
-            <Button variant="outline" onClick={() => navigate('/crowd/incidents')}>
-              Log incident
-            </Button>
-            <Button variant="outline" onClick={() => navigate('/queue/slots')}>
-              Edit slots
-            </Button>
-            <Button variant="outline" onClick={() => navigate('/notifications')}>
-              Send notice
-            </Button>
-            <Button variant="outline" onClick={() => navigate('/reports')}>
-              Build report
-            </Button>
-          </div>
-        </Panel>
+          <Graph
+            data={history}
+            series={lane ? [lanes[lane - 1]] : lanes}
+            threshold={queue.target}
+          />
+          <footer>
+            Simulated wait duration across darshan lanes.
+            <p>
+              {wait > queue.target
+                ? 'Common queue is ' +
+                  (wait - queue.target) +
+                  ' min over the ' +
+                  queue.target +
+                  ' min threshold'
+                : 'Common queue within target'}
+            </p>
+          </footer>
+        </section>
       </div>
-    </>
+      <section>
+        <h2 className="section-label">
+          <Timer /> Live Queue Management
+        </h2>
+        <div className="tiles">
+          {records.map((r) => (
+            <article className="box" key={r.label}>
+              <div className="row">
+                <h3>{r.label}</h3>
+                <span className="tag">{queue.paused ? 'PAUSED' : '● ACTIVE'}</span>
+              </div>
+              <p className="my-4">
+                <strong className="text-2xl">{r.count}</strong> / {r.cap} inside
+              </p>
+              <Meter value={(100 * r.count) / r.cap} />
+              <div className="row mt-6 border-t pt-4">
+                WAIT TIME <b>{r.wait} mins</b> ATTENDANTS <b>{r.staff}</b>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+      <div className="thirds">
+        <div className="box">
+          <h3>AI Optimization Recommended</h3>
+          <h2 className="my-4">
+            {queue.extra ? 'Special Darshan Lane Open' : 'Open Special Darshan Lane'}
+          </h2>
+          {!queue.extra && !queue.hide && (
+            <>
+              <p className="mb-6">Split the main queue to reduce projected wait times.</p>
+              <button className="action solid" onClick={() => patch({ extra: true })}>
+                Execute
+              </button>{' '}
+              <button className="action" onClick={() => patch({ hide: true })}>
+                Dismiss
+              </button>
+            </>
+          )}
+          {announcement && <p>Last demo announcement · {announcement}</p>}
+        </div>
+        <div className="box grid gap-2">
+          <h3>Queue Actions</h3>
+          <button className="action" onClick={() => patch({ extra: !queue.extra })}>
+            {queue.extra ? 'Close Special Lane' : 'Open New Lane'}
+          </button>
+          <button className="action" onClick={() => patch({ paused: !queue.paused, clear: false })}>
+            {queue.paused ? 'Resume Intake' : 'Pause Intake'}
+          </button>
+          <button className="action" onClick={() => open('Announce Wait')}>
+            Announce Wait
+          </button>
+          <button className="action" onClick={() => patch({ merged: !queue.merged })}>
+            {queue.merged ? 'Separate Lanes' : 'Merge Common & ₹20'}
+          </button>
+          <button className="action" onClick={() => open('Emergency Clear')}>
+            Emergency Clear
+          </button>
+        </div>
+        <div className="box grid gap-4">
+          <h3>Queue Config</h3>
+          {(['rate', 'target'] as const).map((k) => (
+            <label key={k}>
+              <span className="row">
+                {k === 'rate' ? 'Max intake rate' : 'Target wait time'}
+                <b>
+                  {queue[k]} {k === 'rate' ? 'ppl/m' : 'mins'}
+                </b>
+              </span>
+              <input
+                className="w-full accent-temple-green"
+                type="range"
+                min={k === 'rate' ? 1 : 10}
+                max={k === 'rate' ? 15 : 120}
+                step={k === 'rate' ? 1 : 5}
+                value={queue[k]}
+                onChange={(e) => patch({ [k]: +e.target.value })}
+              />
+            </label>
+          ))}
+          <div className="row">
+            Auto-balance
+            <button
+              className="action"
+              aria-pressed={queue.auto}
+              onClick={() => patch({ auto: !queue.auto })}
+            >
+              {queue.auto ? '● ON' : 'OFF'}
+            </button>
+          </div>
+        </div>
+      </div>
+      <Modal title={dialog} open={!!dialog} onClose={() => open('')}>
+        <p>
+          {dialog === 'Emergency Clear'
+            ? 'Clear all simulated queues and pause intake?'
+            : 'Announce the current ' + wait + ' minute wait in the demo?'}
+        </p>
+        <button
+          className="solid mt-4"
+          onClick={() => {
+            if (dialog === 'Emergency Clear') patch({ clear: true, paused: true });
+            else announce(wait + ' minute wait');
+            open('');
+          }}
+        >
+          Confirm
+        </button>
+      </Modal>
+    </div>
   );
 }

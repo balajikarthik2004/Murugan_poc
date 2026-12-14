@@ -10,26 +10,22 @@ import {
 } from '../utils';
 import { crowdMultiplierForDay } from './events';
 
-/**
- * Live crowd simulation.
- *
- * Both portals run this same simulator from the same seed and clock, so the
- * devotee site and the admin command centre always agree on the numbers.
- */
+/** Simulation for the six monitored areas at Azhagan Murugan Temple. */
 
 /** Share of the temple's live population that each zone typically holds. */
 const ZONE_SHARE: Record<string, number> = {
-  parking: 0.3,
-  'entry-gate': 0.16,
-  'hilltop-steps': 0.14,
-  'queue-corridor': 0.2,
-  sanctum: 0.05,
-  pradakshina: 0.1,
-  'annadanam-hall': 0.05,
+  'entry-gate': 0.22,
+  'hilltop-steps': 0.16,
+  'queue-corridor': 0.3,
+  sanctum: 0.07,
+  pradakshina: 0.15,
+  'annadanam-hall': 0.1,
 };
 
 /** Peak simultaneous occupancy of the whole temple on an ordinary day. */
-const BASE_PEAK_POPULATION = 1850;
+const BASE_PEAK_POPULATION = 340;
+const CAPACITY = ZONE_SEED.reduce((sum, zone) => sum + zone.maxCapacity, 0);
+const PEAK_LIMIT = Math.round(CAPACITY * 0.75);
 
 let drift = 0;
 let driftTarget = 0;
@@ -50,7 +46,7 @@ export function totalPopulationAt(date: Date, noise = 0): number {
   const dow = dayOfWeekFactor(date.getDay());
   const festival = crowdMultiplierForDay(date);
   const raw = BASE_PEAK_POPULATION * factor * dow * festival * (1 + noise);
-  return Math.max(0, Math.round(raw));
+  return Math.max(0, Math.min(PEAK_LIMIT, Math.round(raw)));
 }
 
 /**
@@ -85,10 +81,10 @@ export function buildSnapshot(
     return zone;
   });
 
-  const darshanPath = zones.filter((z) => z.id !== 'parking' && z.id !== 'annadanam-hall');
+  const darshanPath = zones.filter((z) => z.id !== 'annadanam-hall');
   const queued = darshanPath.reduce((sum, z) => sum + z.currentCount, 0);
   const sanctum = zones.find((z) => z.id === 'sanctum');
-  const throughput = sanctum ? sanctum.throughputPerMin : 45;
+  const throughput = sanctum?.throughputPerMin ?? 10;
 
   return {
     takenAt: date,
@@ -115,10 +111,15 @@ export function dailyCurve(date: Date): SeriesPoint[] {
 
 /**
  * Cumulative footfall for a day (entries, not simultaneous occupancy).
- * Roughly the hourly curve integrated against zone throughput.
+ * Estimate entries from increases in occupancy and background turnover.
  */
 export function dailyFootfall(date: Date): number {
-  return dailyCurve(date).reduce((sum, p) => sum + Math.round(p.value * 0.72), 0);
+  // Count the first arrivals and each subsequent rise, plus turnover during steady periods.
+  const curve = dailyCurve(date);
+  return curve.reduce((sum, { value }, i) => {
+    const previous = curve[i - 1]?.value ?? 0;
+    return sum + Math.max(0, value - previous) + Math.round(Math.min(value, previous) * 0.015);
+  }, 0);
 }
 
 /** Footfall history for the last `days` days, newest last. */
@@ -156,7 +157,7 @@ export function predictCrowd(
   const baseNextHour = totalPopulationAt(nextHourAt);
   const tokenPressure = Math.round(bookedNextHour * 0.65);
   return {
-    nextHour: baseNextHour + tokenPressure,
+    nextHour: Math.min(CAPACITY, baseNextHour + tokenPressure),
     nextDay: dailyFootfall(nextDayAt),
     // Confidence is lower on festival days, where behaviour is harder to model.
     confidence: crowdMultiplierForDay(nextDayAt) > 1.5 ? 74 : 91,

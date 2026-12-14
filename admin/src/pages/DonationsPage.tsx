@@ -1,3 +1,4 @@
+import { Graph, Ledger, Meter, Metrics, Tabs, useDemo, colors } from '@/components/Portal';
 import { useMemo, useState } from 'react';
 import type { ColumnDef } from '@tanstack/react-table';
 import {
@@ -14,12 +15,7 @@ import {
 } from 'recharts';
 import { toast } from 'sonner';
 import { FileCheck2, TrendingUp } from 'lucide-react';
-import {
-  formatINR,
-  formatINRCompact,
-  maskPhone,
-  type Donation,
-} from '@shared/index';
+import { formatINR, formatINRCompact, maskPhone, type Donation } from '@shared/index';
 import {
   getDonations,
   getDonationsToday,
@@ -27,7 +23,6 @@ import {
   getRevenueByType,
   getRevenueHistory,
   getTopDonors,
-  getTotalRevenue,
 } from '@/lib/services';
 import { PageTitle } from '@/components/layout';
 import {
@@ -38,7 +33,6 @@ import {
   Drawer,
   Modal,
   Panel,
-  StatCard,
   useChartPalette,
 } from '@/components/ui';
 
@@ -54,7 +48,55 @@ export default function DonationsPage() {
   const [selected, setSelected] = useState<Donation | null>(null);
   const [batchOpen, setBatchOpen] = useState(false);
 
-  const total = getTotalRevenue();
+  const [period, pick] = useState(1);
+  const [transfers, save] = useDemo<{ from: string; to: string; amount: number }[]>(
+    'transfers',
+    [],
+  );
+  const funds = byType.map((f) => ({
+    ...f,
+    value: transfers.reduce(
+      (sum, t) => sum + (t.to === f.label ? t.amount : t.from === f.label ? -t.amount : 0),
+      f.value,
+    ),
+  }));
+  const meals = today.filter((d) => d.type === 'annadanam').reduce((a, d) => a + d.amount, 0);
+  const digital = today
+    .filter((d) => ['upi', 'online'].includes(d.paymentMethod))
+    .reduce((a, d) => a + d.amount, 0);
+  const cash = today
+    .filter((d) => d.paymentMethod === 'cash' && d.type === 'hundi')
+    .reduce((a, d) => a + d.amount, 0);
+  const recent = donations
+    .slice()
+    .sort((a, b) => +b.date - +a.date)
+    .slice(0, 10);
+  const hourly = Array.from({ length: 12 }, (_, i) => ({
+    label: i * 2 + ':00',
+    value: today
+      .filter((d) => Math.floor(d.date.getHours() / 2) === i)
+      .reduce((a, d) => a + d.amount, 0),
+  }));
+  function download() {
+    const rows = [
+      ['Donor', 'Fund', 'Amount', 'Method', 'Date'],
+      ...recent.map((d) => [
+        d.donorName,
+        d.type,
+        String(d.amount),
+        d.paymentMethod,
+        d.date.toISOString(),
+      ]),
+    ];
+    const csv = rows
+      .map((r) => r.map((cell) => '"' + cell.replace(/"/g, '""') + '"').join(','))
+      .join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = 'recent-donations.csv';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
   const todayTotal = today.reduce((sum, d) => sum + d.amount, 0);
   const pending80G = donations.filter((d) => d.is80G).length;
 
@@ -72,7 +114,11 @@ export default function DonationsPage() {
         accessorKey: 'date',
         cell: ({ row }) => (
           <span className="font-mono text-2xs text-slate">
-            {row.original.date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: '2-digit' })}
+            {row.original.date.toLocaleDateString('en-IN', {
+              day: '2-digit',
+              month: 'short',
+              year: '2-digit',
+            })}
           </span>
         ),
       },
@@ -113,7 +159,11 @@ export default function DonationsPage() {
         header: '80G',
         accessorKey: 'is80G',
         cell: ({ row }) =>
-          row.original.is80G ? <Badge tone="green">80G</Badge> : <span className="text-slate">—</span>,
+          row.original.is80G ? (
+            <Badge tone="green">80G</Badge>
+          ) : (
+            <span className="text-slate">—</span>
+          ),
       },
       {
         header: '',
@@ -131,8 +181,8 @@ export default function DonationsPage() {
   return (
     <>
       <PageTitle
-        title="Donation Tracker"
-        subtitle="Hundi, seva, annadanam and construction receipts across six months"
+        title="Donations & Funds"
+        subtitle="Review collections and temple fund activity."
         action={
           <Button
             variant="primary"
@@ -144,20 +194,115 @@ export default function DonationsPage() {
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          label="Total collected"
-          value={formatINRCompact(total)}
-          tone="green"
-          icon={<TrendingUp className="h-4 w-4" />}
-          footer={<span className="text-2xs text-slate">{donations.length} receipts</span>}
+      <div className="board">
+        <Metrics
+          items={[
+            [
+              'Total Collections (Today)',
+              formatINR(todayTotal),
+              today.length + ' receipts',
+              'Target ₹1.5L',
+              todayTotal / 1500,
+              TrendingUp,
+            ],
+            ['Annadhanam Fund', formatINR(meals), 'Today', 'Goal ₹60k', meals / 600],
+            [
+              'Digital Payments',
+              formatINR(digital),
+              'Online',
+              'UPI & cards',
+              (100 * digital) / Math.max(1, todayTotal),
+            ],
+            [
+              'Offline Hundi',
+              formatINR(cash),
+              'Cash',
+              'Share of total',
+              (100 * cash) / Math.max(1, todayTotal),
+            ],
+          ]}
         />
-        <StatCard label="Today" value={formatINRCompact(todayTotal)} tone="gold" footer={<span className="text-2xs text-slate">{today.length} receipts</span>} />
-        <StatCard
-          label="Average gift"
-          value={formatINRCompact(Math.round(total / Math.max(1, donations.length)))}
-        />
-        <StatCard label="80G eligible" value={pending80G} tone="blue" />
+        <div className="wide-grid">
+          <section className="box">
+            <div className="row">
+              <h2>Donation Trends</h2>
+              <Tabs items={['Daily', 'Weekly', 'Monthly']} select={pick} active={period} />
+            </div>
+            <p>COLLECTION VOLUME · {['TODAY', 'LAST 7 DAYS', 'LAST 30 DAYS'][period]}</p>
+            <Graph
+              data={period === 0 ? hourly : history.slice(period === 1 ? -7 : -30)}
+              series={['value']}
+            />
+          </section>
+          <section className="box">
+            <h3>DISTRIBUTION · FUND BALANCES</h3>
+            {funds.map((f, i) => (
+              <div className="mt-5" key={f.label}>
+                <div className="row mb-2">
+                  {f.label}
+                  <b>{formatINR(f.value)}</b>
+                </div>
+                <Meter
+                  value={(100 * f.value) / Math.max(...funds.map((x) => x.value), 1)}
+                  color={colors[i % 5]}
+                />
+              </div>
+            ))}
+          </section>
+        </div>
+        <div className="wide-grid">
+          <Ledger
+            title="RECENT TRANSACTIONS"
+            action={
+              <button className="action" onClick={download}>
+                EXPORT CSV
+              </button>
+            }
+            headers={['Donor', 'Fund Category', 'Amount', 'Method', 'Time']}
+            rows={recent.map((d) => [
+              <button onClick={() => setSelected(d)}>{d.donorName}</button>,
+              d.type,
+              formatINR(d.amount),
+              d.paymentMethod,
+              d.date.toLocaleString('en-IN'),
+            ])}
+          />
+          <form
+            className="box flex flex-col gap-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const data = new FormData(e.currentTarget);
+              const from = String(data.get('from')),
+                to = String(data.get('to')),
+                amount = Number(data.get('amount'));
+              if (from === to || amount > (funds.find((f) => f.label === from)?.value ?? 0))
+                return toast.error('Choose different funds and check the available balance');
+              save([...transfers, { from, to, amount }]);
+              e.currentTarget.reset();
+              toast.success('Demo transfer recorded');
+            }}
+          >
+            <h2>Quick Transfer</h2>
+            <p>Simulated fund balances only</p>
+            {['from', 'to'].map((k, i) => (
+              <label key={k}>
+                {k.toUpperCase()} ACCOUNT
+                <select className="block w-full mt-2" name={k} defaultValue={funds[i]?.label}>
+                  {funds.map((f) => (
+                    <option key={f.label}>{f.label}</option>
+                  ))}
+                </select>
+              </label>
+            ))}
+            <input name="amount" type="number" min="1" placeholder="Amount (₹)" required />
+            <button className="solid">Transfer Funds</button>
+            {transfers.map((t, i) => (
+              <p key={i}>
+                {t.from} → {t.to} · {formatINR(t.amount)}
+              </p>
+            ))}
+          </form>
+        </div>
       </div>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-3">
@@ -172,7 +317,13 @@ export default function DonationsPage() {
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} vertical={false} />
-                <XAxis dataKey="label" tick={{ fontSize: 9, fill: CHART.axis }} tickLine={false} axisLine={false} interval={3} />
+                <XAxis
+                  dataKey="label"
+                  tick={{ fontSize: 9, fill: CHART.axis }}
+                  tickLine={false}
+                  axisLine={false}
+                  interval={3}
+                />
                 <YAxis
                   tick={{ fontSize: 10, fill: CHART.axis }}
                   tickLine={false}
@@ -183,7 +334,13 @@ export default function DonationsPage() {
                   contentStyle={CHART.tooltip}
                   formatter={(value: number) => [formatINR(value), 'Collected']}
                 />
-                <Area type="monotone" dataKey="value" stroke={CHART.green} strokeWidth={2} fill="url(#revFill)" />
+                <Area
+                  type="monotone"
+                  dataKey="value"
+                  stroke={CHART.green}
+                  strokeWidth={2}
+                  fill="url(#revFill)"
+                />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -192,7 +349,11 @@ export default function DonationsPage() {
         <Panel title="By purpose">
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={byType} layout="vertical" margin={{ top: 4, right: 12, left: 10, bottom: 0 }}>
+              <BarChart
+                data={byType}
+                layout="vertical"
+                margin={{ top: 4, right: 12, left: 10, bottom: 0 }}
+              >
                 <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} horizontal={false} />
                 <XAxis
                   type="number"
@@ -231,14 +392,23 @@ export default function DonationsPage() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={byMonth} margin={{ top: 4, right: 8, left: -8, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} vertical={false} />
-                <XAxis dataKey="label" tick={{ fontSize: 10, fill: CHART.axis }} tickLine={false} axisLine={false} />
+                <XAxis
+                  dataKey="label"
+                  tick={{ fontSize: 10, fill: CHART.axis }}
+                  tickLine={false}
+                  axisLine={false}
+                />
                 <YAxis
                   tick={{ fontSize: 10, fill: CHART.axis }}
                   tickLine={false}
                   axisLine={false}
                   tickFormatter={(v: number) => formatINRCompact(v)}
                 />
-                <Tooltip contentStyle={CHART.tooltip} cursor={{ fill: 'rgba(255,255,255,0.04)' }} formatter={(value: number) => [formatINR(value), 'Collected']} />
+                <Tooltip
+                  contentStyle={CHART.tooltip}
+                  cursor={{ fill: 'rgba(255,255,255,0.04)' }}
+                  formatter={(value: number) => [formatINR(value), 'Collected']}
+                />
                 <Bar dataKey="value" fill={CHART.gold} radius={[2, 2, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -347,7 +517,11 @@ export default function DonationsPage() {
                       className="flex items-center justify-between rounded border border-admin-border px-2.5 py-1.5"
                     >
                       <span className="font-mono text-2xs text-slate">
-                        {d.date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: '2-digit' })}
+                        {d.date.toLocaleDateString('en-IN', {
+                          day: '2-digit',
+                          month: 'short',
+                          year: '2-digit',
+                        })}
                       </span>
                       <span className="text-2xs text-ink-soft">{d.type}</span>
                       <span className="font-mono text-2xs text-ink">{formatINR(d.amount)}</span>

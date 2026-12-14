@@ -1,3 +1,4 @@
+import {Link} from 'react-router-dom'
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { CalendarPlus, ChevronLeft, ChevronRight, Users } from 'lucide-react';
@@ -229,6 +230,7 @@ export default function EventsPage() {
               <Badge tone="gold">×{selected.crowdMultiplier} crowd</Badge>
             </div>
 
+            <Link className="solid inline-block" to="/campaigns" state={{festival:selected}}>Plan campaign</Link>
             <p className="text-xs leading-relaxed text-ink-soft">{selected.description}</p>
             <p className="font-tamil text-xs leading-relaxed text-slate">{selected.descriptionTA}</p>
 
@@ -328,7 +330,7 @@ export default function EventsPage() {
                 />
               </label>
               <p className="mt-1 text-2xs text-slate">
-                Drives slot capacity, parking and the crowd forecast for this day.
+                Drives slot capacity and the crowd forecast for this day.
               </p>
             </div>
           </div>

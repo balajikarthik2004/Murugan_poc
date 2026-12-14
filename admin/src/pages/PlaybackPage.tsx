@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Bookmark, Download, Pause, Play, SkipBack, SkipForward, Trash2 } from 'lucide-react';
 import { getCameras } from '@/lib/services';
-import { useLiveCrowd } from '@/hooks';
 import { PageTitle } from '@/components/layout';
 import { Badge, Button, EmptyState, Panel, Select, StatCard } from '@/components/ui';
 import { CameraPlayer } from '@/components/cctv/CameraPlayer';
@@ -23,7 +22,6 @@ const RETENTION = [
 ];
 
 export default function PlaybackPage() {
-  const { snapshot } = useLiveCrowd();
   const cameras = useMemo(() => getCameras(), []);
   const online = useMemo(() => cameras.filter((c) => c.status === 'online'), [cameras]);
 
@@ -35,7 +33,6 @@ export default function PlaybackPage() {
   const [marks, setMarks] = useState<Mark[]>([]);
 
   const camera = cameras.find((c) => c.id === cameraId) ?? cameras[0];
-  const zone = snapshot.zones.find((z) => z.id === camera.zoneId);
 
   // Position 0 is the oldest retained footage; `retention.minutes` is now.
   const timestamp = new Date(Date.now() - (retention.minutes - position) * 60000);
@@ -110,10 +107,9 @@ export default function PlaybackPage() {
         >
           <CameraPlayer
             camera={camera}
-            zone={zone}
+            timestamp={timestamp}
             playing={playing}
             nightVision={timestamp.getHours() >= 19 || timestamp.getHours() < 6}
-            showOverlay
             speed={speed}
           />
 

@@ -1,3 +1,4 @@
+import {campaignLog} from '@/lib/campaigns'
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Bell, Send } from 'lucide-react';
@@ -47,13 +48,6 @@ const TEMPLATES = [
     body: 'Very high crowd expected between {{from}} and {{to}}. Senior citizens may use the priority queue at Gate 2.',
   },
   {
-    id: 'parking',
-    name: 'Parking advisory',
-    category: 'general' as NotificationCategory,
-    title: 'Overflow parking in use',
-    body: 'The main lots are full. Please follow marshals to the overflow lot on Bagalur Road.',
-  },
-  {
     id: 'closure',
     name: 'Closure notice',
     category: 'general' as NotificationCategory,
@@ -81,11 +75,14 @@ export default function NotificationsPage() {
   const [channel, setChannel] = useState<NotificationChannel>('push');
   const [scheduleAt, setScheduleAt] = useState('');
 
-  const all = useMemo(() => [...sent, ...seeded], [sent, seeded]);
+  const all = useMemo(
+    () => [...sent, ...campaignLog(), ...seeded].sort((a, b) => +b.sentAt - +a.sentAt),
+    [sent, seeded],
+  );
   const totalDelivered = all.reduce((sum, n) => sum + (n.deliveredCount ?? 0), 0);
 
   // Rough audience estimate for the prototype's delivery preview.
-  const audience = channel === 'push' ? 18500 : channel === 'sms' ? 12400 : 9200;
+  const audience = channel === 'push' ? 850 : channel === 'sms' ? 620 : 460;
 
   function applyTemplate(id: string) {
     const template = TEMPLATES.find((t) => t.id === id);
@@ -310,7 +307,9 @@ export default function NotificationsPage() {
                     </td>
                     <td className="font-mono text-2xs uppercase text-slate">{n.channel}</td>
                     <td className="font-mono text-2xs text-ink">
-                      {formatNumber(n.deliveredCount ?? 0)}
+                      {n.deliveredCount === undefined
+                        ? +n.sentAt > Date.now() ? 'Scheduled' : 'Demo'
+                        : formatNumber(n.deliveredCount)}
                     </td>
                   </tr>
                 ))}

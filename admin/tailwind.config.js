@@ -25,7 +25,7 @@ export default {
          */
         admin: {
           navy: '#FAF7F1', // page background — Warm Ivory
-          surface: '#FFFFFF', // cards and panels
+          surface: '#fffcf7', // cards and panels
           accent: '#F2EDE2', // subtle fills, hover wells
           hover: '#EAE3D6',
           border: '#E6DFD1', // hairline
@@ -88,8 +88,8 @@ export default {
       },
 
       fontFamily: {
-        display: ['"Playfair Display"', 'Georgia', 'serif'],
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        display: ['Montserrat', 'system-ui', 'sans-serif'],
+        sans: ['Montserrat', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
         tamil: ['"Noto Sans Tamil"', 'sans-serif'],
       },

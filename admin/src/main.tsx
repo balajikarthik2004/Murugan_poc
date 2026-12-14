@@ -14,3 +14,5 @@ createRoot(container).render(
     </BrowserRouter>
   </StrictMode>,
 );
+import './styles/portal.css';
+import './styles/board.css';

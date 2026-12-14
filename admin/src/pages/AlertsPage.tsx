@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { ColumnDef } from '@tanstack/react-table';
 import { toast } from 'sonner';
 import { CheckCircle2, TriangleAlert } from 'lucide-react';
@@ -8,15 +8,7 @@ import { useCrowdStore } from '@/store/crowdStore';
 import { useAuthStore } from '@/store/authStore';
 import { useLiveCrowd } from '@/hooks';
 import { PageTitle } from '@/components/layout';
-import {
-  Badge,
-  Button,
-  DataTable,
-  EmptyState,
-  LiveDot,
-  Panel,
-  StatCard,
-} from '@/components/ui';
+import { Badge, Button, DataTable, EmptyState, LiveDot, Panel, StatCard } from '@/components/ui';
 import { cn } from '@/lib/cn';
 
 export default function AlertsPage() {
@@ -24,7 +16,8 @@ export default function AlertsPage() {
   const liveAlerts = useCrowdStore((s) => s.liveAlerts);
   const resolveAlert = useCrowdStore((s) => s.resolveAlert);
   const user = useAuthStore((s) => s.user);
-  const [resolvedSeeded, setResolvedSeeded] = useState<Set<string>>(new Set());
+  const resolvedSeeded = useCrowdStore((s) => s.resolvedSeeded);
+  const acknowledge = useCrowdStore((s) => s.acknowledge);
 
   const seeded = useMemo(() => getAlertHistory(), []);
 
@@ -43,7 +36,7 @@ export default function AlertsPage() {
     if (liveAlerts.some((a) => a.id === alert.id)) {
       resolveAlert(alert.id, user?.name ?? 'Crowd Control Desk');
     } else {
-      setResolvedSeeded((prev) => new Set(prev).add(alert.id));
+      acknowledge(alert.id);
     }
     toast.success(`Alert resolved — ${alert.zoneName}`);
   }
@@ -143,7 +136,10 @@ export default function AlertsPage() {
       {/* Active alert cards */}
       <Panel className="mt-4" title="Active now" bodyClassName="p-3">
         {active.length === 0 ? (
-          <EmptyState title="No active alerts" body="Every zone is within its configured thresholds." />
+          <EmptyState
+            title="No active alerts"
+            body="Every zone is within its configured thresholds."
+          />
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {active.map((alert) => (

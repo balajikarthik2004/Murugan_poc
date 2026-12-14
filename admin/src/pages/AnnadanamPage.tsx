@@ -1,13 +1,6 @@
+import { Metrics, Meter, useDemo } from '@/components/Portal';
 import { useMemo, useState } from 'react';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { toast } from 'sonner';
 import { Package, UtensilsCrossed } from 'lucide-react';
 import { formatINR, formatNumber, type AnnadanamDay } from '@shared/index';
@@ -18,9 +11,9 @@ import {
   Button,
   CHART,
   Drawer,
+  Modal,
   Panel,
   ProgressBar,
-  StatCard,
   Tab,
   TabList,
   TabPanel,
@@ -45,13 +38,19 @@ export default function AnnadanamPage() {
   const staff = useMemo(() => getStaff(), []);
   const [selected, setSelected] = useState<AnnadanamDay | null>(null);
 
-  const volunteers = useMemo(
-    () => staff.filter((s) => s.department === 'Annadanam'),
-    [staff],
-  );
+  const volunteers = useMemo(() => staff.filter((s) => s.department === 'Annadanam'), [staff]);
 
   const weekTotal = schedule.slice(0, 7).reduce((sum, d) => sum + d.plannedMeals, 0);
-  const sponsored = schedule.filter((d) => d.sponsorName).length;
+  const [indent, request] = useDemo<string[]>('indent', []);
+  const [review, show] = useState(false);
+  const needs = INVENTORY.map((r) => ({
+    name: r.item,
+    amount: Math.ceil(weekTotal * r.perMeal - r.stock),
+    unit: r.unit,
+  }))
+    .filter((r) => r.amount > 0)
+    .map((r) => r.name + ' · ' + r.amount + ' ' + r.unit);
+
   const servedPct = Math.round((today.servedMeals / today.plannedMeals) * 100);
 
   const chartData = schedule.map((d) => ({
@@ -63,31 +62,108 @@ export default function AnnadanamPage() {
   return (
     <>
       <PageTitle
-        title="Annadanam Manager"
-        subtitle="Meal planning, inventory projection and volunteer shifts"
+        title="Annadhanam"
+        subtitle="Monitor meal service, queues, and kitchen readiness."
       />
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          label="Served today"
-          value={formatNumber(today.servedMeals)}
-          tone="green"
-          icon={<UtensilsCrossed className="h-4 w-4" />}
-          footer={
-            <span className="text-2xs text-slate">
-              {servedPct}% of {formatNumber(today.plannedMeals)} planned
-            </span>
-          }
+      <div className="board">
+        <Metrics
+          items={[
+            [
+              'Meals Served Today',
+              formatNumber(today.servedMeals),
+              servedPct + '% achieved',
+              'Target: ' + today.plannedMeals,
+              servedPct,
+              UtensilsCrossed,
+            ],
+            ['Queue Waiting', 24, 'Manageable', '8 mins wait · 2 halls open', 40],
+            [
+              'Kitchen Status',
+              servedPct >= 100 ? 'Completed' : 'Cooking Dinner',
+              'On track',
+              'Live operations · Batch 3/4',
+              75,
+            ],
+            ['On-Duty Volunteers', today.volunteers, 'Serving now', 'Dining halls', 100],
+          ]}
         />
-        <StatCard label="Next 7 days" value={formatNumber(weekTotal)} unit="meals" tone="gold" />
-        <StatCard
-          label="Days sponsored"
-          value={`${sponsored}/14`}
-          tone={sponsored < 7 ? 'saffron' : 'green'}
-        />
-        <StatCard label="Volunteers on roll" value={volunteers.length} />
+        <div className="wide-grid">
+          <div className="space-y-5">
+            <section className="box">
+              <h3>DINING HALL LIVE STATUS</h3>
+              <div className="split">
+                {[95, 60].map((p, i) => (
+                  <div className="entry" key={p}>
+                    <div className="row">
+                      <h2>Hall {i ? 'B' : 'A'}</h2>
+                      <span className="tag">{p}% Busy</span>
+                    </div>
+                    <p>CAPACITY: {i ? 150 : 200} SEATS</p>
+                    <Meter value={p} color={i ? 'orange' : '#dc3935'} />
+                    <p>TURNOVER IN ~{i ? 15 : 8} MINS</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+            <div className="split">
+              <section className="box">
+                <h3>TODAY'S MENU</h3>
+                {today.menu.map((item) => (
+                  <div className="entry" key={item}>
+                    {item}
+                  </div>
+                ))}
+              </section>
+              <section className="box">
+                <h3>TODAY'S SPONSORS</h3>
+                <div className="entry">
+                  <p>TOTAL FUNDS RAISED</p>
+                  <h2>₹ {formatNumber(today.sponsorAmount ?? 0)}</h2>
+                </div>
+                <p className="entry">{today.sponsorName ?? 'Open for sponsorship'}</p>
+              </section>
+            </div>
+          </div>
+          <section className="box">
+            <h3>KITCHEN INVENTORY</h3>
+            {INVENTORY.map((r) => {
+              const pct = Math.round((100 * r.stock) / (weekTotal * r.perMeal));
+              return (
+                <div className="entry" key={r.item}>
+                  <div className="row">
+                    <b>{r.item}</b>
+                    {r.stock} {r.unit}
+                  </div>
+                  <p>{pct}% of weekly needs</p>
+                  <Meter
+                    value={pct}
+                    color={pct < 30 ? '#dc3935' : pct < 70 ? 'orange' : '#189459'}
+                  />
+                </div>
+              );
+            })}
+            <button className="solid w-full mt-4" onClick={() => show(true)}>
+              Generate Indent Request
+            </button>
+            {indent.length > 0 && <p>Demo indent saved · {indent.length} items</p>}
+          </section>
+        </div>
+        <Modal open={review} onClose={() => show(false)} title="Weekly indent request">
+          {needs.length
+            ? needs.map((item) => <p key={item}>{item}</p>)
+            : 'Stock covers planned meals.'}
+          <button
+            className="solid mt-3"
+            disabled={!needs.length}
+            onClick={() => {
+              request(needs);
+              show(false);
+            }}
+          >
+            Save demo request
+          </button>
+        </Modal>
       </div>
-
       <Tabs defaultValue="planner" className="mt-4">
         <TabList>
           <Tab value="planner">Meal planner</Tab>
@@ -108,10 +184,22 @@ export default function AnnadanamPage() {
                       tickLine={false}
                       axisLine={false}
                     />
-                    <YAxis tick={{ fontSize: 10, fill: CHART.axis }} tickLine={false} axisLine={false} />
-                    <Tooltip contentStyle={CHART.tooltip} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
+                    <YAxis
+                      tick={{ fontSize: 10, fill: CHART.axis }}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <Tooltip
+                      contentStyle={CHART.tooltip}
+                      cursor={{ fill: 'rgba(255,255,255,0.04)' }}
+                    />
                     <Bar dataKey="value" fill={CHART.gold} name="Planned" radius={[2, 2, 0, 0]} />
-                    <Bar dataKey="secondary" fill={CHART.green} name="Served" radius={[2, 2, 0, 0]} />
+                    <Bar
+                      dataKey="secondary"
+                      fill={CHART.green}
+                      name="Served"
+                      radius={[2, 2, 0, 0]}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -229,7 +317,10 @@ export default function AnnadanamPage() {
               {(['morning', 'evening', 'night'] as const).map((shift) => {
                 const list = volunteers.filter((v) => v.shift === shift);
                 return (
-                  <div key={shift} className="rounded-md border border-admin-border bg-admin-navy/50 p-3">
+                  <div
+                    key={shift}
+                    className="rounded-md border border-admin-border bg-admin-navy/50 p-3"
+                  >
                     <div className="mb-2 flex items-center justify-between">
                       <h3 className="text-xs font-semibold capitalize text-ink">{shift}</h3>
                       <Badge tone={list.length < 4 ? 'saffron' : 'green'}>{list.length}</Badge>
@@ -307,9 +398,7 @@ export default function AnnadanamPage() {
 
             <div className="rounded-md border border-admin-border bg-admin-navy/50 p-3">
               <p className="mb-1 text-2xs uppercase tracking-wider text-slate">Sponsor</p>
-              <p className="text-xs text-ink">
-                {selected.sponsorName ?? 'Open for sponsorship'}
-              </p>
+              <p className="text-xs text-ink">{selected.sponsorName ?? 'Open for sponsorship'}</p>
               {!selected.sponsorName && (
                 <Button
                   size="xs"

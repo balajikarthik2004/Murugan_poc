@@ -1,0 +1,519 @@
+html {
+  font-size: 14px;
+}
+body {
+  background: #faf7f1;
+  color: #0b3026;
+  font-family: Montserrat, system-ui, sans-serif;
+}
+h1,
+h2,
+h3 {
+  color: inherit;
+  font-weight: 700;
+}
+.login-screen,
+.login-card,
+.login-card section,
+.login-card footer,
+.login-options,
+.login-options button,
+.login-card form > div,
+.portal-top,
+.portal-top .pill:not(.hidden),
+.rail header,
+.rail nav a,
+.rail footer button,
+.page-banner,
+.row {
+  display: flex;
+  align-items: center;
+}
+.login-screen {
+  min-height: 100dvh;
+  justify-content: center;
+  padding: 1rem;
+}
+.login-card,
+.box,
+.page-banner {
+  background: #fffcf7;
+  border: 1px solid #e8decd;
+  border-radius: 14px;
+  box-shadow:
+    0 2px 3px #34210012,
+    0 4px 10px #34210008;
+}
+.login-card {
+  align-items: stretch;
+  max-width: 64rem;
+  width: 100%;
+  min-height: 540px;
+  box-shadow: 0 25px 50px -12px #0004;
+  border-radius: 9px;
+  overflow: hidden;
+  transition: max-width 0.4s;
+}
+.login-card.compact {
+  max-width: 28rem;
+}
+.login-card.swap {
+  flex-direction: row-reverse;
+}
+.login-card section,
+.login-card aside {
+  width: 50%;
+  flex: 1;
+  padding: 2.5rem;
+  flex-direction: column;
+  justify-content: center;
+}
+.login-card aside {
+  display: flex;
+  justify-content: end;
+  background:
+    linear-gradient(135deg, #06251fd4, #061e1866),
+    url(/darshan-gopuram.jpg) center/cover;
+  color: white;
+  letter-spacing: 0.12em;
+}
+.login-card aside h2,
+.login-card h1 {
+  font-size: 28px;
+  color: inherit;
+}
+.login-card strong {
+  font-size: 1rem;
+  letter-spacing: -0.025em;
+}
+.login-card h1 {
+  margin: 2rem 0;
+}
+.login-card form {
+  width: 100%;
+  max-width: 320px;
+  font-weight: 700;
+}
+.login-card form > div {
+  background: #f0ece3;
+  border-radius: 13px;
+  padding: 0 12px;
+  height: 38px;
+  margin: 2px 0 18px;
+  gap: 10px;
+  border: 1px solid #e8decd;
+}
+.login-card form > div:focus-within {
+  border-color: #0b3026;
+}
+.login-card form input {
+  min-width: 0;
+  flex: 1;
+  background: transparent;
+  outline: 0;
+  box-shadow: none;
+  font-weight: 400;
+}
+.login-card svg {
+  width: 14px;
+  height: 14px;
+}
+.login-card footer,
+.row {
+  justify-content: space-between;
+  gap: 8px;
+}
+.login-card footer {
+  margin: 32px 0 15px;
+  font-size: 13px;
+}
+.solid,
+.portal-main .action,
+.login-options button {
+  font-weight: 600;
+  padding: 7px 13px;
+  border-radius: 9px;
+}
+.solid,
+.portal-main .solid,
+.portal-main button[aria-pressed='true'].action {
+  background: #0b3026;
+  color: white;
+  border-color: #0b3026;
+}
+.login-card .solid {
+  padding: 8px 28px;
+  box-shadow: 0 3px 15px #06251f4d;
+}
+.login-options {
+  border-top: 1px solid #eee6da;
+  width: 100%;
+  justify-content: center;
+  padding-top: 20px;
+}
+.login-options button {
+  gap: 7px;
+  color: #52675f;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+.login-options svg {
+  padding: 6px;
+  background: #f0ece3;
+  width: 25px;
+  height: 25px;
+  border-radius: 100%;
+}
+.portal {
+  display: flex;
+  min-height: 100vh;
+  --rail: 216px;
+  --line: #e8decd;
+  --gold: #da9626;
+  --green: #0b3026;
+}
+.rail {
+  width: var(--rail);
+  background:
+    radial-gradient(ellipse at bottom left, #195043 0%, transparent 47%),
+    linear-gradient(165deg, #10392f, #07291f 65%);
+  border-right: 1px solid #164439;
+  box-shadow: 3px 0 24px #19231c33;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  color: white;
+  padding: 10px;
+  z-index: 40;
+  transition: width 0.25s;
+}
+.rail header {
+  gap: 10px;
+  padding: 8px 5px 18px;
+  border-bottom: 1px solid #ffffff1c;
+  margin-bottom: 16px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.rail header button {
+  margin-left: auto;
+  background: #ffffff16;
+  border: 1px solid #fff3;
+  border-radius: 8px;
+  padding: 5px;
+}
+.rail header svg,
+.rail footer svg,
+.pill svg,
+.row svg {
+  width: 16px;
+  height: 16px;
+}
+.rail small {
+  display: block;
+  font-size: 11px;
+  color: #afc7ba;
+}
+.rail header small {
+  letter-spacing: 0.15em;
+}
+.rail nav {
+  overflow: auto;
+  flex: 1;
+}
+.rail nav a {
+  margin-bottom: 5px;
+  gap: 11px;
+  padding: 9px 10px;
+  color: #ffffffbf;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 14px;
+  white-space: nowrap;
+}
+.rail nav svg {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  padding: 4px;
+  background: #ffffff10;
+}
+.rail nav a:hover,
+.rail footer button:hover {
+  background: #ffffff18;
+}
+.rail nav a.active {
+  background: #e9ac44;
+  color: #112f26;
+  font-weight: 700;
+  box-shadow: 0 3px 10px #02140d24;
+}
+.avatar,
+.rail strong,
+.portal-top sup {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  height: 34px;
+  width: 34px;
+  background: #0b3026;
+  color: white;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.rail footer {
+  border: 1px solid #fff3;
+  border-radius: 15px;
+  background: #0b3026d9;
+  backdrop-filter: blur(9px);
+  padding: 11px;
+  font-weight: 700;
+}
+.rail strong {
+  background: linear-gradient(120deg, #ed9a17, #985600);
+}
+.rail footer button {
+  width: 100%;
+  justify-content: center;
+  gap: 7px;
+  padding: 6px;
+  margin-top: 9px;
+  background: #ffffff14;
+  border: 1px solid #fff3;
+  border-radius: 12px;
+}
+.portal-top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #faf7f1;
+  min-height: 54px;
+  padding: 8px 16px;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 3px #0002;
+  font-size: 11px;
+  font-weight: 500;
+}
+.portal-top svg {
+  width: 18px;
+  height: 18px;
+}
+.portal-top sup {
+  position: absolute;
+  right: -5px;
+  top: -4px;
+  height: 14px;
+  width: 14px;
+  font-size: 9px;
+}
+.portal-top .pill,
+.live-chip {
+  border-radius: 24px;
+  padding: 6px 13px;
+  gap: 7px;
+  background: #fffcf7;
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 4px #0002;
+  font-weight: 600;
+}
+.portal-top .pill svg,
+.section-label svg {
+  color: #975704;
+  width: 14px;
+  height: 14px;
+}
+.live-chip {
+  padding: 4px 10px;
+  background: #e1f6dc;
+  color: #117941;
+  border-color: #aadbb3;
+  font-size: 10px;
+}
+.portal-menu {
+  position: absolute;
+  right: 15px;
+  top: 95%;
+  width: min(300px, 92vw);
+  max-height: 80vh;
+  overflow: auto;
+}
+.portal-menu a,
+.portal-menu button {
+  display: block;
+  padding: 10px;
+  width: 100%;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.portal-menu a:hover,
+.portal-menu button:hover,
+.action:hover {
+  background-color: #f1ebdf;
+}
+.portal-main {
+  padding: 11px 13px 28px;
+}
+.page-banner {
+  padding: 20px;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  background:
+    linear-gradient(98deg, #fffcf7 35%, #fffcf7f2 55%, #fffcf73b),
+    url(/about-temple-aerial.jpg) right 55%/65% auto no-repeat;
+}
+.page-banner > svg {
+  padding: 10px;
+  width: 40px;
+  height: 40px;
+  background: #ffebc6;
+  color: #a96106;
+  border-radius: 12px;
+}
+.page-banner h1 {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.page-banner p {
+  margin-top: 4px;
+  color: #52675f;
+}
+@media (min-width: 768px) {
+  .mini {
+    --rail: 72px;
+  }
+  .mini .rail :is(span, b, header div, picture, footer div) {
+    display: none;
+  }
+  .mini .rail header,
+  .mini .rail nav a {
+    justify-content: center;
+  }
+  .mini .rail header button {
+    margin: auto;
+  }
+  .mini .rail footer {
+    padding: 0;
+  }
+  .mini .rail footer button {
+    margin: 0;
+  }
+}
+@media (max-width: 1023px) {
+  .login-card {
+    min-height: 500px;
+    max-width: 56rem;
+  }
+}
+@media (max-width: 767px) {
+  .login-screen {
+    background:
+      linear-gradient(#102b4490, #102b4490),
+      url(/darshan-gopuram.jpg) center/cover;
+  }
+  .login-card {
+    background: #fffcf7f5;
+    min-height: 420px;
+  }
+  .login-card section {
+    width: 100%;
+    padding: 22px 16px;
+  }
+  .login-card aside,
+  .portal-top .live-chip {
+    display: none;
+  }
+  .rail {
+    position: fixed;
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition: transform 0.25s;
+  }
+  .reveal .rail {
+    transform: none;
+    visibility: visible;
+  }
+  .portal-top {
+    gap: 8px;
+    padding: 8px;
+  }
+  .portal-top .pill {
+    padding: 6px 8px;
+    font-size: 10px;
+  }
+  .portal-main {
+    padding: 10px;
+  }
+  .page-banner {
+    padding: 14px;
+  }
+  .page-banner h1 {
+    font-size: 20px;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1365px) {
+  .portal:not(.mini) {
+    --rail: 214px;
+  }
+  .rail nav a {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .rail header {
+    font-size: 12px;
+  }
+}
+
+.rail header small {
+  white-space: nowrap;
+  font-size: 10px;
+}
+.rail header img {
+  background: white;
+  border-radius: 12px;
+}
+.rail header picture {
+  flex-shrink: 0;
+}
+.portal-top .pill.hidden {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .portal-top .pill.hidden {
+    display: flex;
+  }
+}
+.page-banner {
+  background-position: right 37%;
+}
+.page-banner .action {
+  background: #fffcf7;
+}
+.portal-main .box .action:hover {
+  filter: brightness(0.95);
+}
+
+.camera-wall .panel-header {
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px;
+}
+.camera-wall .panel-header h2 {
+  font-weight: 650;
+}
+.camera-wall article .aspect-video {
+  aspect-ratio: 1.95;
+}
+.camera-wall footer {
+  font-size: 13px;
+}
+@media (min-width: 740px) and (max-width: 767px) {
+  .camera-wall .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

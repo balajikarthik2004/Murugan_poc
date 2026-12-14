@@ -102,6 +102,8 @@ export type EventType = 'festival' | 'special-pooja' | 'annadanam' | 'cultural' 
 export type ExpectedCrowd = 'normal' | 'high' | 'very-high' | 'extreme';
 
 export interface TempleEvent {
+  cancelled?: boolean;
+  venue?: string;
   id: string;
   name: string;
   nameTA: string;

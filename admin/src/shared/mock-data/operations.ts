@@ -38,7 +38,7 @@ const AUTO_ACTIONS = [
   'Gate 2 diverted to ramp path',
   'Marshals dispatched to zone',
   'Entry metered to 40 per minute',
-  'Overflow parking opened',
+  'Additional darshan lane opened',
 ];
 
 /** Seeded alert history for the last 7 days. */
@@ -197,7 +197,7 @@ export function cameraUptimeSeries() {
 export function annadanamForDay(date: Date): AnnadanamDay {
   const rng = createRng(startOfDay(date).getTime() / 100000);
   const multiplier = crowdMultiplierForDay(date);
-  const planned = Math.round(1200 * multiplier);
+  const planned = Math.min(850, Math.round(280 * multiplier));
   const now = new Date();
   const isToday = startOfDay(date).getTime() === startOfDay(now).getTime();
   const isPast = startOfDay(date).getTime() < startOfDay(now).getTime();
@@ -354,7 +354,7 @@ export const NOTIFICATIONS: DevoteeNotification[] = (() => {
       id: `notif-${i}`,
       sentAt,
       read: rng() > 0.45,
-      deliveredCount: randomInt(rng, 2400, 18500),
+      deliveredCount: randomInt(rng, 140, 760),
     };
   }).sort((a, b) => b.sentAt.getTime() - a.sentAt.getTime());
 })();

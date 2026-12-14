@@ -139,7 +139,7 @@ export default function CameraHealthPage() {
     <>
       <PageTitle
         title="Camera Health"
-        subtitle="Signal quality, uptime and maintenance across all 14 cameras"
+        subtitle={`Signal quality, uptime and maintenance across all ${cameras.length} cameras`}
       />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -236,7 +236,7 @@ export default function CameraHealthPage() {
           columns={columns}
           searchPlaceholder="Search cameras"
           exportName="camera-health"
-          pageSize={14}
+          pageSize={cameras.length}
         />
       </Panel>
 
