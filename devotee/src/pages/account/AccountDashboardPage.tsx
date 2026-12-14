@@ -388,7 +388,7 @@ export default function AccountDashboardPage() {
             <div className="omg-card-lg flex flex-col justify-between p-4">
               <div className="flex items-start gap-3">
                 <img
-                  src={`${TEMPLE_ASSETS}darshan-gopuram.jpg`}
+                  src={`${TEMPLE_ASSETS}darshan-gopuram.png`}
                   alt=""
                   className="h-16 w-16 shrink-0 rounded-xl object-cover"
                 />

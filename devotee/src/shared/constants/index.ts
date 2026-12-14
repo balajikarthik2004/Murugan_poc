@@ -530,12 +530,6 @@ export const DARSHAN_OPTIONS = {
 
 export type DarshanKind = keyof typeof DARSHAN_OPTIONS;
 
-export function allowsDarshan(kind: DarshanKind, slot: { startTime: string; endTime: string }) {
-  return DARSHAN_OPTIONS[kind].hours.some(({ open, close }) =>
-    slot.startTime >= open && slot.endTime <= close,
-  );
-}
-
 export const SLOT_DEFINITIONS = [
   { start: '04:00', end: '05:00', capacity: 300 },
   { start: '05:00', end: '06:00', capacity: 300 },

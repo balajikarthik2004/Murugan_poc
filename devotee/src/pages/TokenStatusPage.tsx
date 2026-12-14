@@ -1,4 +1,4 @@
-import { DarshanLabel } from '@/components/temple/DarshanOptions';
+import { DarshanReceipt } from '@/components/temple/DarshanCheckout';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -87,11 +87,9 @@ export default function TokenStatusPage() {
             <QRCodeSVG value={token.qrCode} size={168} level="M" />
           </div>
 
-          {token.darshanKind && <DarshanLabel kind={token.darshanKind} />}
-          <dl className="space-y-2.5 text-sm">
-            <Row label={t('darshan.name')} value={token.devotee.name} />
-            <Row label={t('darshan.slotTime')} value={token.slotTime} />
-            <Row label={t('darshan.devotees')} value={String(token.devotee.count)} />
+          {token.darshanKind && <p className="font-semibold">{t('darshan.' + token.darshanKind)}</p>}
+          <DarshanReceipt token={token} />
+          <dl className="text-sm">
             <Row label={t('darshan.priority')} value={priorityLabel(token.priority, t)} />
           </dl>
 

@@ -1,4 +1,4 @@
-import { SLOT_DEFINITIONS, type DarshanKind } from '../constants';
+import { DARSHAN_OPTIONS, SLOT_DEFINITIONS, type DarshanKind } from '../constants';
 import type { DarshanToken, TimeSlot, TokenPriority, TokenStatus } from '../types';
 import { createRng, pick, randomInt, startOfDay, to12Hour, tokenNumber } from '../utils';
 import { crowdMultiplierForDay } from './events';
@@ -40,6 +40,21 @@ export function slotsForDay(date: Date): TimeSlot[] {
       bookedCount: Math.round(capacity * fillRate),
       isBlocked: false,
       specialLabel: 'label' in def ? def.label : isFestival ? 'Festival Special' : undefined,
+    };
+  });
+}
+
+/** Combine the underlying capacity intervals into the advertised booking windows. */
+export function darshanSlots(kind: DarshanKind, intervals: TimeSlot[]): TimeSlot[] {
+  return DARSHAN_OPTIONS[kind].hours.map(({ open, close }) => {
+    const parts = intervals.filter(s => s.startTime >= open && s.endTime <= close && !s.isBlocked);
+    return {
+      id: kind + '-' + open + '-' + parts[0]?.id,
+      startTime: open,
+      endTime: close,
+      maxCapacity: parts.reduce((sum, s) => sum + s.maxCapacity, 0),
+      bookedCount: parts.reduce((sum, s) => sum + s.bookedCount, 0),
+      isBlocked: parts.length === 0,
     };
   });
 }

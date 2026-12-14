@@ -78,6 +78,12 @@ export interface DarshanToken {
   devotee: { name: string; phone: string; count: number };
   slotId: string;
   slotTime: string;
+  visitDate?: string;
+  mockPayment?: {
+    method: 'upi' | 'card';
+    amount: number;
+    reference: string;
+  };
   darshanKind?: import('../constants').DarshanKind;
   status: TokenStatus;
   qrCode: string;

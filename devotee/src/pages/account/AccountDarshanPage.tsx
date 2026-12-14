@@ -1,9 +1,9 @@
-import { DarshanLabel, DarshanOptions } from '@/components/temple/DarshanOptions';
-import { allowsDarshan, type DarshanKind } from '@shared/index';
+import { DarshanCheckout, DarshanConfirmation } from '@/components/temple/DarshanCheckout';
+import { DarshanLabel, DarshanOptions, DarshanSlots } from '@/components/temple/DarshanOptions';
+import { DARSHAN_OPTIONS, formatINR, slotLabel, type DarshanKind } from '@shared/index';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
 import {
   ArrowLeft,
   ArrowRight,
@@ -16,18 +16,16 @@ import {
   QrCode,
   ShieldCheck,
   Sparkles,
-  Sun,
-  Sunset,
   Ticket,
   Users,
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { DENSITY_COLORS, TEMPLE, type TimeSlot, type TokenPriority } from '@shared/index';
-import { bookToken, getSlots } from '@/lib/services';
+import { getSlots } from '@/lib/services';
 import { useDevoteeAuthStore } from '@/store/devoteeAuthStore';
 import { useBookingStore } from '@/store/bookingStore';
 import { useLiveCrowd, useLocalisedField } from '@/hooks';
-import { Badge, Skeleton } from '@/components/ui';
+import { Badge } from '@/components/ui';
 import { CrowdMeter } from '@/components/common';
 import { dateLocale } from '@/i18n';
 import { cn } from '@/lib/cn';
@@ -52,7 +50,6 @@ export default function AccountDarshanPage() {
   const { t } = useTranslation();
   const profile = useDevoteeAuthStore((s) => s.profile)!;
   const activeToken = useBookingStore((s) => s.activeToken);
-  const setToken = useBookingStore((s) => s.setToken);
   const localised = useLocalisedField();
   const { snapshot } = useLiveCrowd();
 
@@ -63,7 +60,8 @@ export default function AccountDarshanPage() {
   const [slot, setSlot] = useState<TimeSlot | null>(null);
   const [count, setCount] = useState(1);
   const [priority, setPriority] = useState<TokenPriority>('regular');
-  const [booking, setBooking] = useState(false);
+  const [checkout, setCheckout] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -77,39 +75,17 @@ export default function AccountDarshanPage() {
     };
   }, [date]);
 
-  async function confirm() {
-    if (!slot || !kind) return;
-    setBooking(true);
-    try {
-      const token = await bookToken({
-        name: profile.name,
-        phone: profile.phone,
-        count,
-        slot,
-        darshanKind: kind,
-        priority,
-        date,
-      });
-      setToken(token);
-      toast.success(t('darshan.confirmed'));
-    } catch {
-      toast.error(t('darshan.errorSlotFull'));
-      void getSlots(date).then(setSlots);
-    } finally {
-      setBooking(false);
-    }
+  if (confirmed && activeToken) {
+    return <DarshanConfirmation token={activeToken} onReset={() => {
+      setConfirmed(false);
+      setSlot(null);
+      setKind(null);
+      setCount(1);
+      setPriority('regular');
+    }} />;
   }
 
-  const grouped = useMemo(() => {
-    if (!slots || !kind) return null;
-    const open = slots.filter((s) => !s.isBlocked && allowsDarshan(kind, s));
-    return {
-      morning: open.filter((s) => Number(s.startTime.slice(0, 2)) < 13),
-      evening: open.filter((s) => Number(s.startTime.slice(0, 2)) >= 13),
-    };
-  }, [slots, kind]);
-
-  const currentStep = activeToken ? 4 : slot ? 3 : 2;
+  const currentStep = checkout ? 4 : slot ? 3 : 2;
   const densityColor = DENSITY_COLORS[snapshot.overallDensity] ?? '#16834A';
 
   return (
@@ -262,79 +238,7 @@ export default function AccountDarshanPage() {
 
             <DarshanOptions value={kind} onChange={(next) => { setKind(next); setSlot(null); }} />
             {kind && <h3 className="my-4 font-semibold">{t('darshan.pickSlot')}</h3>}
-            {!kind ? null : !grouped ? (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {Array.from({ length: 6 }, (_, i) => (
-                  <Skeleton key={i} className="h-16 rounded-2xl" />
-                ))}
-              </div>
-            ) : (
-              <div className="space-y-5">
-                {(['morning', 'evening'] as const).map((part) =>
-                  grouped[part].length === 0 ? null : (
-                    <div key={part}>
-                      <p className="mb-2.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#C48437]">
-                        {part === 'morning' ? (
-                          <Sun className="h-3.5 w-3.5" aria-hidden />
-                        ) : (
-                          <Sunset className="h-3.5 w-3.5" aria-hidden />
-                        )}
-                        {t(`darshan.${part}Slots`)}
-                      </p>
-                      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                        {grouped[part].map((item) => {
-                          const left = item.maxCapacity - item.bookedCount;
-                          const full = left <= 0;
-                          const selected = slot?.id === item.id;
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              disabled={full}
-                              onClick={() => setSlot(item)}
-                              aria-pressed={selected}
-                              className={cn(
-                                'relative flex flex-col items-start gap-1 rounded-2xl border px-4 py-3 text-start transition-all',
-                                full &&
-                                  'cursor-not-allowed border-[#E8E2D5] bg-[#FAF6F0] opacity-55',
-                                !full &&
-                                  selected &&
-                                  'border-[#0B2F25] bg-[#0B2F25] text-white shadow-md',
-                                !full &&
-                                  !selected &&
-                                  'border-[#E8E2D5] bg-white hover:-translate-y-0.5 hover:border-[#C48437]',
-                              )}
-                            >
-                              {selected && (
-                                <span className="absolute right-2.5 top-2.5 grid h-5 w-5 place-items-center rounded-full bg-[#C48437] text-white">
-                                  <Check className="h-3 w-3" />
-                                </span>
-                              )}
-                              <span
-                                className={cn(
-                                  'num text-sm font-bold',
-                                  selected ? 'text-white' : 'text-[#0B2F25]',
-                                )}
-                              >
-                                {item.startTime} – {item.endTime}
-                              </span>
-                              <span
-                                className={cn(
-                                  'text-[11px] font-medium',
-                                  selected ? 'text-[#F0BE60]' : 'text-slate-500',
-                                )}
-                              >
-                                {full ? t('darshan.slotFull') : `${left} ${t('darshan.slotsLeft')}`}
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ),
-                )}
-              </div>
-            )}
+            {kind && <DarshanSlots kind={kind} slots={slots} selected={slot} onSelect={setSlot} />}
           </section>
 
           {/* 3. Devotee details */}
@@ -413,7 +317,7 @@ export default function AccountDarshanPage() {
                 {t('hub.pooja.review')}
               </span>
               <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-bold text-[#F0BE60]">
-                Free Entry
+                {kind ? DARSHAN_OPTIONS[kind].price ? formatINR(DARSHAN_OPTIONS[kind].price * count) : t('darshan.noFee') : t('darshan.total')}
               </span>
             </div>
 
@@ -440,7 +344,7 @@ export default function AccountDarshanPage() {
               <div className="flex justify-between gap-3">
                 <dt className="text-white/70">{t('darshan.slotTime')}</dt>
                 <dd className="num font-bold text-[#F0BE60]">
-                  {slot ? `${slot.startTime} – ${slot.endTime}` : 'Select a slot'}
+                  {slot ? slotLabel(slot) : t('darshan.pickSlot')}
                 </dd>
               </div>
               <div className="flex justify-between gap-3">
@@ -451,14 +355,21 @@ export default function AccountDarshanPage() {
 
             <button
               type="button"
-              disabled={!kind || !slot || booking}
-              onClick={confirm}
+              disabled={!kind || !slot || checkout}
+              onClick={() => setCheckout(true)}
               className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#D99628] to-[#C48437] px-6 text-sm font-bold text-white shadow-md shadow-black/20 transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45"
             >
-              {booking ? t('darshan.booking') : t('darshan.bookToken')}
+              {t('darshan.review')}
               <ArrowRight className="h-4 w-4" aria-hidden />
             </button>
 
+            {checkout && slot && kind && (
+              <DarshanCheckout
+                booking={{ name: profile.name, phone: profile.phone, count, slot, darshanKind: kind, priority, date }}
+                onEdit={() => setCheckout(false)}
+                onSuccess={() => { setCheckout(false); setConfirmed(true); }}
+              />
+            )}
             {!slot && (
               <p className="mt-2.5 text-center text-[11px] text-white/65">
                 {t(kind ? 'darshan.pickSlot' : 'darshan.options')}
@@ -482,6 +393,7 @@ export default function AccountDarshanPage() {
                 </div>
                 <p className="text-center code text-base font-bold text-[#0B2F25]">
                   {activeToken.tokenNumber}
+                  <span className="block text-sm">{activeToken.slotTime}</span>
                   {activeToken.darshanKind && <DarshanLabel kind={activeToken.darshanKind} />}
                 </p>
                 <p className="flex items-start gap-2 rounded-xl bg-[#FAF6F0] p-3 text-[11px] leading-relaxed text-slate-600">

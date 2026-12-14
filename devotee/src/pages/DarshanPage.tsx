@@ -1,12 +1,9 @@
-import { DarshanLabel, DarshanOptions } from '@/components/temple/DarshanOptions';
-import { allowsDarshan, type DarshanKind } from '@shared/index';
+import { DarshanCheckout, DarshanConfirmation } from '@/components/temple/DarshanCheckout';
+import { DarshanLabel, DarshanOptions, DarshanSlots } from '@/components/temple/DarshanOptions';
+import { type DarshanKind } from '@shared/index';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
-import { motion } from 'framer-motion';
-import { QRCodeSVG } from 'qrcode.react';
-import { toast } from 'sonner';
 import { ArrowRight, CalendarDays, Check, ChevronDown, Clock, Moon, Sun, Ticket, Users } from 'lucide-react';
 import {
   TEMPLE,
@@ -16,7 +13,7 @@ import {
   type TimeSlot,
   type TokenPriority,
 } from '@shared/index';
-import { bookToken, getQueueLines, getSlots } from '@/lib/services';
+import { type BookTokenInput, getQueueLines, getSlots } from '@/lib/services';
 import { useLiveCrowd } from '@/hooks';
 import { useBookingStore } from '@/store/bookingStore';
 import {
@@ -26,23 +23,16 @@ import {
   Card,
   Input,
   Select,
-  Skeleton,
 } from '@/components/ui';
 import { GopuramIcon, PrototypeNote } from '@/components/common';
 import { cn } from '@/lib/cn';
 import { dateLocale } from '@/i18n';
 
 type Step = 'slot' | 'details' | 'done';
-type Period = 'morning' | 'evening';
-
 const periods = [
   { id: 'morning', label: 'darshan.morningSlots', Icon: Sun },
   { id: 'evening', label: 'darshan.eveningSlots', Icon: Moon },
 ] as const;
-
-function slotPeriod(slot: TimeSlot): Period {
-  return slot.startTime < '13:00' ? 'morning' : 'evening';
-}
 
 interface FormValues {
   name: string;
@@ -53,8 +43,6 @@ interface FormValues {
 
 export default function DarshanPage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const setToken = useBookingStore((s) => s.setToken);
   const activeToken = useBookingStore((s) => s.activeToken);
 
   const [step, setStep] = useState<Step>('slot');
@@ -62,7 +50,7 @@ export default function DarshanPage() {
   const [slots, setSlots] = useState<TimeSlot[] | null>(null);
   const [kind, setKind] = useState<DarshanKind | null>(null);
   const [slot, setSlot] = useState<TimeSlot | null>(null);
-  const [submitting, setSubmitting] = useState(false);
+  const [checkout, setCheckout] = useState<BookTokenInput | null>(null);
   const previousStep = useRef(step);
   const previousDate = useRef(date);
   const stepPanel = useRef<HTMLDivElement>(null);
@@ -102,28 +90,9 @@ export default function DarshanPage() {
     defaultValues: { name: '', phone: '', count: 1, priority: 'regular' },
   });
 
-  async function onSubmit(values: FormValues) {
+  function onSubmit(values: FormValues) {
     if (!slot || !date || !kind) return;
-    setSubmitting(true);
-    try {
-      const token = await bookToken({
-        name: values.name,
-        phone: values.phone,
-        count: Number(values.count),
-        slot,
-        darshanKind: kind,
-        priority: values.priority,
-        date,
-      });
-      setToken(token);
-      setStep('done');
-      toast.success(t('darshan.confirmed'));
-    } catch {
-      toast.error(t('darshan.errorSlotFull'));
-      setStep('slot');
-    } finally {
-      setSubmitting(false);
-    }
+    setCheckout({ ...values, name: values.name.trim(), count: Number(values.count), slot, darshanKind: kind, date });
   }
 
   return (
@@ -167,7 +136,7 @@ export default function DarshanPage() {
 
       <div className="container-page grid items-start gap-5 py-5 sm:gap-6 sm:py-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Card className="min-w-0 overflow-hidden rounded-[1.5rem] p-0 sm:p-0">
-          <Stepper step={step === 'slot' && !date ? 'date' : step} />
+          <Stepper step={checkout ? 'done' : step === 'slot' && !date ? 'date' : step} />
 
           <div ref={stepPanel} tabIndex={-1} className="scroll-mt-24 p-4 outline-none sm:p-7">
             {step === 'slot' && (
@@ -179,7 +148,7 @@ export default function DarshanPage() {
                   onDate={chooseDate}
                   kind={kind}
                   onKind={(next) => { setKind(next); setSlot(null); }}
-                  slots={kind && slots ? slots.filter((item) => allowsDarshan(kind, item)) : null}
+                  slots={slots}
                   slot={slot}
                   onSlot={setSlot}
                   onNext={() => setStep('details')}
@@ -213,21 +182,51 @@ export default function DarshanPage() {
                     error={form.formState.errors.name?.message}
                     {...form.register('name', {
                       required: t('common.required'),
-                      minLength: { value: 3, message: t('common.required') },
+                      validate: name => name.trim().length >= 3 || t('common.required'),
                     })}
                   />
 
                   <Input
                     label={t('darshan.phone')}
                     placeholder={t('darshan.phonePlaceholder')}
+                    type="tel"
+                    autoComplete="tel-national"
                     inputMode="numeric"
+                    maxLength={10}
+                    onInput={({ currentTarget }) => {
+                      if (/\D/.test(currentTarget.value)) {
+                        currentTarget.value = currentTarget.value.replace(/\D/g, '');
+                      }
+                    }}
+                    onPaste={(event) => {
+                      // Normalize formatted numbers before the browser applies maxLength.
+                      event.preventDefault();
+                      const field = event.currentTarget;
+                      const pasted = event.clipboardData.getData('text').trim()
+                        .replace(/[\s()-]/g, '').replace(/^\+?91(?=\d{10}$)/, '');
+                      const next = field.value.slice(0, field.selectionStart ?? 0) + pasted
+                        + field.value.slice(field.selectionEnd ?? field.value.length);
+                      if (!/^\d{1,10}$/.test(next)) {
+                        form.setError('phone', {
+                          message: /\D/.test(next) ? t('darshan.mobileDigits') : t('darshan.mobileLength'),
+                        });
+                        return;
+                      }
+                      form.setValue('phone', next, { shouldDirty: true, shouldValidate: true });
+                    }}
                     required
                     error={form.formState.errors.phone?.message}
                     {...form.register('phone', {
-                      required: t('common.required'),
-                      pattern: {
-                        value: /^[6-9]\d{9}$/,
-                        message: t('darshan.phonePlaceholder'),
+                      required: t('darshan.mobileRequired'),
+                      validate: {
+                        digits: value => /^\d+$/.test(value) || t('darshan.mobileDigits'),
+                        length: value => value.length === 10 || t('darshan.mobileLength'),
+                        prefix: value => /^[6-9]/.test(value) || t('darshan.mobilePrefix'),
+                      },
+                      onChange: () => {
+                        if (!form.formState.isSubmitted && form.formState.errors.phone) {
+                          void form.trigger('phone');
+                        }
                       },
                     })}
                   />
@@ -255,8 +254,8 @@ export default function DarshanPage() {
                     <Button type="button" variant="ghost" onClick={() => setStep('slot')}>
                       {t('common.back')}
                     </Button>
-                    <Button type="submit" loading={submitting} className="flex-1 sm:flex-none">
-                      {submitting ? t('darshan.booking') : t('darshan.bookToken')}
+                    <Button type="submit" className="flex-1 sm:flex-none">
+                      {t('darshan.review')}
                     </Button>
                   </div>
                 </form>
@@ -264,50 +263,14 @@ export default function DarshanPage() {
               </section>
             )}
 
+            {checkout && <DarshanCheckout booking={checkout} onEdit={() => setCheckout(null)}
+              onSuccess={() => { setCheckout(null); setStep('done'); }} />}
             {step === 'done' && activeToken && (
-              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
-                <section className="mx-auto max-w-lg space-y-5 text-center" aria-labelledby="darshan-confirmed">
-                  <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-temple-green/15 text-temple-green">
-                    <Check className="h-7 w-7" aria-hidden />
-                  </div>
-                  <div>
-                    <h2 id="darshan-confirmed" className="text-2xl font-semibold">{t('darshan.confirmed')}</h2>
-                    <p className="mt-1 text-sm text-slate">{t('darshan.confirmedBody')}</p>
-                  </div>
-
-                  <div className="mx-auto w-fit rounded-xl bg-white p-4 ring-1 ring-maroon/10">
-                    <QRCodeSVG value={activeToken.qrCode} size={176} level="M" />
-                  </div>
-
-                  {activeToken.darshanKind && <DarshanLabel kind={activeToken.darshanKind} />}
-                  <dl className="grid grid-cols-2 gap-3 text-left">
-                    <Field label={t('darshan.tokenNumber')} value={activeToken.tokenNumber} mono />
-                    <Field label={t('darshan.slotTime')} value={activeToken.slotTime} />
-                    <Field label={t('darshan.name')} value={activeToken.devotee.name} />
-                    <Field
-                      label={t('darshan.devotees')}
-                      value={String(activeToken.devotee.count)}
-                    />
-                  </dl>
-
-                  <div className="flex flex-col gap-2 sm:flex-row">
-                    <Button fullWidth onClick={() => navigate('/darshan/status')}>
-                      {t('darshan.viewStatus')}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      fullWidth
-                      onClick={() => {
-                        form.reset();
-                        chooseDate(null);
-                        setStep('slot');
-                      }}
-                    >
-                      {t('darshan.bookAnother')}
-                    </Button>
-                  </div>
-                </section>
-              </motion.div>
+              <DarshanConfirmation token={activeToken} onReset={() => {
+                form.reset();
+                chooseDate(null);
+                setStep('slot');
+              }} />
             )}
           </div>
         </Card>
@@ -392,8 +355,6 @@ function SlotStep({
   onNext: () => void;
 }) {
   const { t } = useTranslation();
-  const [period, setPeriod] = useState<Period>(slot ? slotPeriod(slot) : 'morning');
-  const visibleSlots = slots?.filter((s) => slotPeriod(s) === period);
 
   if (!date) {
     return (
@@ -445,33 +406,7 @@ function SlotStep({
 
       {kind && <section aria-labelledby="darshan-slots" aria-busy={!slots} className="space-y-3">
         <h2 id="darshan-slots" className="text-xl font-semibold sm:text-2xl">{t('darshan.pickSlot')}</h2>
-        <div role="group" aria-labelledby="darshan-slots" className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl border border-line bg-ivory p-1">
-          {periods.filter(({ id }) => !slots || slots.some((s) => slotPeriod(s) === id)).map(({ id, label, Icon }) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={period === id}
-              onClick={() => { if (period !== id) onSlot(null); setPeriod(id); }}
-              className={cn(
-                'flex min-h-10 items-center justify-center gap-2 rounded-lg px-2 py-1.5 text-sm font-semibold transition-colors',
-                period === id ? 'bg-temple-deep text-ivory' : 'text-temple-deep hover:bg-ivory-lo',
-              )}
-            >
-              <Icon className="h-4 w-4 shrink-0" aria-hidden />
-              {t(label)}
-            </button>
-          ))}
-        </div>
-
-        {!visibleSlots ? (
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" aria-hidden="true">
-            {Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-14" />)}
-          </div>
-        ) : visibleSlots.length ? (
-          <SlotGroup slots={visibleSlots} selected={slot} onSelect={onSlot} />
-        ) : (
-          <p className="rounded-xl bg-ivory p-3 text-sm text-ink-soft">{t('common.noResults')}</p>
-        )}
+        <DarshanSlots kind={kind} slots={slots} selected={slot} onSelect={onSlot} />
       </section>}
 
       {slot && (
@@ -485,55 +420,6 @@ function SlotStep({
           </Button>
         </div>
       )}
-    </div>
-  );
-}
-
-function SlotGroup({
-  slots,
-  selected,
-  onSelect,
-}: {
-  slots: TimeSlot[];
-  selected: TimeSlot | null;
-  onSelect: (s: TimeSlot) => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-      {slots.map((s) => {
-        const left = s.maxCapacity - s.bookedCount;
-        const full = left <= 0 || s.isBlocked;
-        const active = selected?.id === s.id;
-        return (
-          <button
-            key={s.id}
-            type="button"
-            disabled={full}
-            onClick={() => onSelect(s)}
-            aria-pressed={active}
-            className={cn(
-              'flex min-w-0 flex-col items-start gap-1 rounded-xl border p-2.5 text-left transition-colors sm:p-3',
-              full && 'cursor-not-allowed border-line bg-ivory-lo/70',
-              !full && active && 'border-temple-deep bg-[#edf3eb] ring-1 ring-inset ring-temple-deep',
-              !full && !active && 'border-line bg-ivory-hi hover:border-temple-deep/45 hover:bg-ivory',
-            )}
-          >
-            <span className="num flex items-start gap-1 text-xs font-semibold text-temple-deep sm:text-sm">
-              {slotLabel(s)}
-              {active && <Check className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />}
-            </span>
-            {s.specialLabel && (
-              <Badge tone="saffron" className="my-0.5">
-                {s.specialLabel === 'Vishwaroopa Darshan' ? t('home.abhishekamAt') : s.specialLabel}
-              </Badge>
-            )}
-            <span className={cn('num text-xs', full ? 'text-temple-crimson' : 'text-ink-soft')}>
-              {full ? t('darshan.slotFull') : `${left} ${t('darshan.slotsLeft')}`}
-            </span>
-          </button>
-        );
-      })}
     </div>
   );
 }
@@ -614,14 +500,5 @@ function QueueSidebar() {
         </ButtonLink>
       </Card>
     </aside>
-  );
-}
-
-function Field({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
-  return (
-    <div className="rounded-lg bg-ivory p-3">
-      <dt className="text-xs text-slate">{label}</dt>
-      <dd className={cn('num break-words text-sm font-semibold text-maroon', mono && 'code')}>{value}</dd>
-    </div>
   );
 }

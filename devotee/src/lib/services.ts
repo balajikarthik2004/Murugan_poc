@@ -27,7 +27,8 @@ import {
   NOTIFICATIONS,
   receiptNumber,
   type CrowdSnapshot,
-  allowsDarshan,
+  DARSHAN_OPTIONS,
+  darshanSlots,
   type DarshanKind,
   type DarshanToken,
   type Donation,
@@ -93,12 +94,26 @@ export interface BookTokenInput {
 }
 
 /** Books a darshan token. Rejects when the chosen slot is full. */
-export async function bookToken(input: BookTokenInput): Promise<DarshanToken> {
+export async function bookToken(input: BookTokenInput, method?: 'upi' | 'card'): Promise<DarshanToken> {
   await delay(null, 1200);
-  if (!allowsDarshan(input.darshanKind, input.slot) || input.slot.bookedCount + input.count > input.slot.maxCapacity) {
+  const slot = darshanSlots(input.darshanKind, slotsForDay(input.date)).find(s =>
+    s.id === input.slot.id && s.startTime === input.slot.startTime && s.endTime === input.slot.endTime,
+  );
+  if (!slot || slot.isBlocked || slot.bookedCount + input.count > slot.maxCapacity) {
     throw new Error('SLOT_FULL');
   }
-  return createToken(input);
+  const amount = DARSHAN_OPTIONS[input.darshanKind].price * input.count;
+  if (!Number.isInteger(input.count) || input.count < 1 || (amount && !method)) {
+    throw new Error('INVALID_BOOKING');
+  }
+  const token = createToken({ ...input, slot });
+  return {
+    ...token,
+    visitDate: input.date.toISOString(),
+    mockPayment: amount && method ? {
+      method, amount, reference: 'DEMO-' + Date.now().toString(36).toUpperCase(),
+    } : undefined,
+  };
 }
 
 export async function cancelToken(tokenNumber: string): Promise<{ tokenNumber: string }> {

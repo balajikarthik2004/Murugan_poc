@@ -1,7 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { DARSHAN_OPTIONS, to12Hour, type DarshanKind } from '@shared/index';
+import { Check, Moon, Sun } from 'lucide-react';
+import { Skeleton } from '@/components/ui';
+import { cn } from '@/lib/cn';
+import { DARSHAN_OPTIONS, darshanSlots, slotLabel, type TimeSlot, to12Hour, type DarshanKind } from '@shared/index';
 
-const kinds = Object.keys(DARSHAN_OPTIONS) as DarshanKind[];
+const kinds: DarshanKind[] = ['brahma', 'special', 'abhishekam', 'paid', 'free'];
 
 export function DarshanLabel({ kind }: { kind: DarshanKind }) {
   const { t } = useTranslation();
@@ -52,5 +55,52 @@ export function DarshanOptions({ value, onChange }: {
         ))}
       </div>
     </fieldset>
+  );
+}
+
+export function DarshanSlots({ kind, slots, selected, onSelect }: {
+  kind: DarshanKind;
+  slots: TimeSlot[] | null;
+  selected: TimeSlot | null;
+  onSelect: (slot: TimeSlot) => void;
+}) {
+  const { t } = useTranslation();
+  const windows = darshanSlots(kind, slots ?? []);
+  return (
+    <div className={cn('grid gap-3', windows.length > 1 && 'sm:grid-cols-2')} aria-busy={!slots}>
+      {windows.map(item => {
+        if (!slots) return <Skeleton key={item.startTime} className="h-24 rounded-xl" />;
+        const morning = item.startTime < '13:00';
+        const Icon = morning ? Sun : Moon;
+        const left = item.maxCapacity - item.bookedCount;
+        const full = left <= 0 || item.isBlocked;
+        const active = selected?.id === item.id;
+        return (
+          <button
+            key={item.id}
+            type="button"
+            disabled={full}
+            aria-pressed={active}
+            onClick={() => onSelect(item)}
+            className={cn(
+              'rounded-xl border p-4 text-left text-temple-deep transition-colors',
+              full ? 'cursor-not-allowed border-line bg-ivory-lo/70'
+                : active ? 'border-temple-deep bg-[#edf3eb] ring-1 ring-inset ring-temple-deep'
+                : 'border-line bg-white hover:border-temple-deep hover:bg-ivory',
+            )}
+          >
+            <span className="flex items-center gap-2 text-xs font-semibold">
+              <Icon className="h-4 w-4" aria-hidden />
+              {t(morning ? 'darshan.morningSlots' : 'darshan.eveningSlots')}
+              {active && <Check className="ml-auto h-4 w-4" aria-hidden />}
+            </span>
+            <span className="num my-1 block text-base font-semibold">{slotLabel(item)}</span>
+            <span className={cn('num text-xs', full ? 'text-temple-crimson' : 'text-ink-soft')}>
+              {full ? t('darshan.slotFull') : left + ' ' + t('darshan.slotsLeft')}
+            </span>
+          </button>
+        );
+      })}
+    </div>
   );
 }
