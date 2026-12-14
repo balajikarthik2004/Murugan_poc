@@ -227,15 +227,68 @@
   color: #31493f;
   white-space: pre-line;
 }
-.fest-intro div {
+.campaign-entry {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: #faf8f1;
+}
+.fest-intro .campaign-entry {
+  margin-top: 15px;
+}
+.campaign-entry header,
+.darshan-option,
+.entry-dialog footer {
   display: flex;
-  gap: 9px;
-  align-items: flex-start;
-  margin-top: 14px;
-  padding-top: 13px;
-  border-top: 1px solid var(--line);
-  font-weight: 600;
+  align-items: center;
+  gap: 10px;
+}
+.campaign-entry header {
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.campaign-entry h2 {
+  font-size: 14px;
+}
+.campaign-entry .fest-btn {
+  font-size: 11.5px;
+  padding: 6px 10px;
+  background: #fffefa;
+}
+.campaign-entry p {
   font-size: 12px;
+}
+.darshan-option {
+  border-top: 1px solid var(--line);
+  padding: 10px 0 0;
+  margin-top: 10px;
+  font-size: 13px;
+}
+.darshan-option strong {
+  margin-left: auto;
+  color: #116044;
+}
+.darshan-option button {
+  padding: 5px;
+}
+.entry-dialog {
+  display: grid;
+  gap: 16px;
+}
+.entry-dialog footer {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.entry-dialog .danger {
+  margin-right: auto;
+}
+.entry-dialog [role='alert'] {
+  color: #a9382f;
+}
+@media print {
+  .campaign-entry {
+    break-inside: avoid;
+  }
 }
 .fest-intro svg {
   color: #a06210;

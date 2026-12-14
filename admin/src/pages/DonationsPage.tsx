@@ -1,21 +1,19 @@
-import { Graph, Ledger, Meter, Metrics, Tabs, useDemo, colors } from '@/components/Portal';
+import { useDemo } from '@/components/Portal';
 import { useMemo, useState } from 'react';
 import type { ColumnDef } from '@tanstack/react-table';
 import {
   Area,
   AreaChart,
-  Bar,
-  BarChart,
   CartesianGrid,
-  Cell,
+
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
 import { toast } from 'sonner';
-import { FileCheck2, TrendingUp } from 'lucide-react';
-import { formatINR, formatINRCompact, maskPhone, type Donation } from '@shared/index';
+import { FileCheck2, ArrowRightLeft, Wallet, Utensils, Smartphone } from 'lucide-react';
+import { formatINR, formatINRCompact, labelForType, maskPhone, type Donation } from '@shared/index';
 import {
   getDonations,
   getDonationsToday,
@@ -33,8 +31,12 @@ import {
   Drawer,
   Modal,
   Panel,
-  useChartPalette,
+  Tabs, TabList, Tab, TabPanel,
 } from '@/components/ui';
+import './ServiceSummary.css';
+import './DonationsPage.css';
+
+const fundColors = ['#16634e', '#e6a12e', '#4984ac', '#996bb5', '#da7351', '#4bb3a5'];
 
 export default function DonationsPage() {
   const donations = useMemo(() => getDonations(), []);
@@ -43,7 +45,7 @@ export default function DonationsPage() {
   const byMonth = useMemo(() => getRevenueByMonth(), []);
   const history = useMemo(() => getRevenueHistory(30), []);
   const topDonors = useMemo(() => getTopDonors(8), []);
-  const palette = useChartPalette();
+
 
   const [selected, setSelected] = useState<Donation | null>(null);
   const [batchOpen, setBatchOpen] = useState(false);
@@ -67,36 +69,28 @@ export default function DonationsPage() {
   const cash = today
     .filter((d) => d.paymentMethod === 'cash' && d.type === 'hundi')
     .reduce((a, d) => a + d.amount, 0);
-  const recent = donations
-    .slice()
-    .sort((a, b) => +b.date - +a.date)
-    .slice(0, 10);
+  const [fund, setFund] = useState('');
+  const [method, setMethod] = useState('');
+  const [eligible, setEligible] = useState(false);
+  const [transferOpen, setTransferOpen] = useState(false);
+  const [from, setFrom] = useState(byType[0]?.label);
+  const [to, setTo] = useState(byType[1]?.label);
+  const [amount, setAmount] = useState('');
+  const available = funds.find(f => f.label === from)?.value ?? 0;
+  const valid = from !== to && Number.isSafeInteger(+amount) && +amount > 0 && +amount <= available;
+  const total = funds.reduce((sum, f) => sum + f.value, 0);
+  const records = useMemo(() => donations.filter(d =>
+    (!fund || labelForType(d.type) === fund) &&
+    (!method || d.paymentMethod === method) && (!eligible || d.is80G)
+  ).sort((a,b) => +b.date - +a.date), [donations, fund, method, eligible]);
   const hourly = Array.from({ length: 12 }, (_, i) => ({
     label: i * 2 + ':00',
     value: today
       .filter((d) => Math.floor(d.date.getHours() / 2) === i)
       .reduce((a, d) => a + d.amount, 0),
   }));
-  function download() {
-    const rows = [
-      ['Donor', 'Fund', 'Amount', 'Method', 'Date'],
-      ...recent.map((d) => [
-        d.donorName,
-        d.type,
-        String(d.amount),
-        d.paymentMethod,
-        d.date.toISOString(),
-      ]),
-    ];
-    const csv = rows
-      .map((r) => r.map((cell) => '"' + cell.replace(/"/g, '""') + '"').join(','))
-      .join('\r\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-    a.download = 'recent-donations.csv';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  }
+  const series = [hourly, history.slice(-7), history, byMonth][period];
+  const collected = series.reduce((sum, point) => sum + point.value, 0);
   const todayTotal = today.reduce((sum, d) => sum + d.amount, 0);
   const pending80G = donations.filter((d) => d.is80G).length;
 
@@ -133,9 +127,12 @@ export default function DonationsPage() {
         ),
       },
       {
-        header: 'Type',
-        accessorKey: 'type',
-        cell: ({ row }) => <Badge tone="blue">{row.original.type}</Badge>,
+        header: 'Fund',
+        accessorFn: d => labelForType(d.type),
+        cell: ({ row }) => <Badge tone="blue">{labelForType(row.original.type)}</Badge>,
+      },
+      {
+        header: 'City', accessorKey: 'city',
       },
       {
         header: 'Method',
@@ -179,7 +176,7 @@ export default function DonationsPage() {
   );
 
   return (
-    <>
+    <div className="giving-page">
       <PageTitle
         title="Donations & Funds"
         subtitle="Review collections and temple fund activity."
@@ -194,126 +191,42 @@ export default function DonationsPage() {
         }
       />
 
-      <div className="board">
-        <Metrics
-          items={[
-            [
-              'Total Collections (Today)',
-              formatINR(todayTotal),
-              today.length + ' receipts',
-              'Target ₹1.5L',
-              todayTotal / 1500,
-              TrendingUp,
-            ],
-            ['Annadhanam Fund', formatINR(meals), 'Today', 'Goal ₹60k', meals / 600],
-            [
-              'Digital Payments',
-              formatINR(digital),
-              'Online',
-              'UPI & cards',
-              (100 * digital) / Math.max(1, todayTotal),
-            ],
-            [
-              'Offline Hundi',
-              formatINR(cash),
-              'Cash',
-              'Share of total',
-              (100 * cash) / Math.max(1, todayTotal),
-            ],
-          ]}
-        />
-        <div className="wide-grid">
-          <section className="box">
-            <div className="row">
-              <h2>Donation Trends</h2>
-              <Tabs items={['Daily', 'Weekly', 'Monthly']} select={pick} active={period} />
-            </div>
-            <p>COLLECTION VOLUME · {['TODAY', 'LAST 7 DAYS', 'LAST 30 DAYS'][period]}</p>
-            <Graph
-              data={period === 0 ? hourly : history.slice(period === 1 ? -7 : -30)}
-              series={['value']}
-            />
-          </section>
-          <section className="box">
-            <h3>DISTRIBUTION · FUND BALANCES</h3>
-            {funds.map((f, i) => (
-              <div className="mt-5" key={f.label}>
-                <div className="row mb-2">
-                  {f.label}
-                  <b>{formatINR(f.value)}</b>
-                </div>
-                <Meter
-                  value={(100 * f.value) / Math.max(...funds.map((x) => x.value), 1)}
-                  color={colors[i % 5]}
-                />
-              </div>
-            ))}
-          </section>
-        </div>
-        <div className="wide-grid">
-          <Ledger
-            title="RECENT TRANSACTIONS"
-            action={
-              <button className="action" onClick={download}>
-                EXPORT CSV
-              </button>
-            }
-            headers={['Donor', 'Fund Category', 'Amount', 'Method', 'Time']}
-            rows={recent.map((d) => [
-              <button onClick={() => setSelected(d)}>{d.donorName}</button>,
-              d.type,
-              formatINR(d.amount),
-              d.paymentMethod,
-              d.date.toLocaleString('en-IN'),
-            ])}
-          />
-          <form
-            className="box flex flex-col gap-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const data = new FormData(e.currentTarget);
-              const from = String(data.get('from')),
-                to = String(data.get('to')),
-                amount = Number(data.get('amount'));
-              if (from === to || amount > (funds.find((f) => f.label === from)?.value ?? 0))
-                return toast.error('Choose different funds and check the available balance');
-              save([...transfers, { from, to, amount }]);
-              e.currentTarget.reset();
-              toast.success('Demo transfer recorded');
-            }}
-          >
-            <h2>Quick Transfer</h2>
-            <p>Simulated fund balances only</p>
-            {['from', 'to'].map((k, i) => (
-              <label key={k}>
-                {k.toUpperCase()} ACCOUNT
-                <select className="block w-full mt-2" name={k} defaultValue={funds[i]?.label}>
-                  {funds.map((f) => (
-                    <option key={f.label}>{f.label}</option>
-                  ))}
-                </select>
-              </label>
-            ))}
-            <input name="amount" type="number" min="1" placeholder="Amount (₹)" required />
-            <button className="solid">Transfer Funds</button>
-            {transfers.map((t, i) => (
-              <p key={i}>
-                {t.from} → {t.to} · {formatINR(t.amount)}
-              </p>
-            ))}
-          </form>
-        </div>
+      <div className="service-summary">
+        <section className="panel">
+          <div><h2>Collected today</h2><strong>{formatINR(todayTotal)}</strong>
+            <p>{today.length} receipts · ₹1.5L target</p></div>
+          <div className="giving-track"><div style={{width: Math.min(100, todayTotal / 1500) + '%'}} /></div>
+        </section>
+        <section className="panel"><Utensils size={18}/>
+          <div><h2>Annadhanam</h2><strong>{formatINR(meals)}</strong><p>Today · ₹60,000 goal</p></div>
+        </section>
+        <section className="panel"><Smartphone size={18}/>
+          <div><h2>Digital payments</h2><strong>{formatINR(digital)}</strong><p>UPI & online today</p></div>
+        </section>
+        <section className="panel"><Wallet size={18}/>
+          <div><h2>Hundi cash</h2><strong>{formatINR(cash)}</strong><p>Cash collected today</p></div>
+        </section>
       </div>
-
-      <div className="mt-4 grid gap-4 xl:grid-cols-3">
-        <Panel className="xl:col-span-2" title="Revenue — last 30 days">
+      <div className="giving-insights">
+        <section className="panel">
+          <header>
+            <h2>Collection trends</h2>
+            <div className="service-switch" role="group" aria-label="Collection period">
+              {['Today', '7 days', '30 days', 'Monthly'].map((label,i) => (
+                <button key={label} aria-pressed={period === i} onClick={() => pick(i)}>{label}</button>
+              ))}
+            </div>
+          </header>
+          <p className="giving-total">{formatINR(collected)}
+            <span>{['Today', 'Last 7 days', 'Last 30 days', 'All months'][period]}</span>
+          </p>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={history} margin={{ top: 4, right: 8, left: -8, bottom: 0 }}>
+              <AreaChart data={series} margin={{ top: 4, right: 8, left: -8, bottom: 0 }}>
                 <defs>
                   <linearGradient id="revFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={CHART.green} stopOpacity={0.45} />
-                    <stop offset="100%" stopColor={CHART.green} stopOpacity={0.02} />
+                    <stop offset="0%" stopColor="#168365" stopOpacity={0.45} />
+                    <stop offset="100%" stopColor="#168365" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} vertical={false} />
@@ -322,7 +235,7 @@ export default function DonationsPage() {
                   tick={{ fontSize: 9, fill: CHART.axis }}
                   tickLine={false}
                   axisLine={false}
-                  interval={3}
+                  minTickGap={16}
                 />
                 <YAxis
                   tick={{ fontSize: 10, fill: CHART.axis }}
@@ -337,84 +250,87 @@ export default function DonationsPage() {
                 <Area
                   type="monotone"
                   dataKey="value"
-                  stroke={CHART.green}
+                  stroke="#168365"
                   strokeWidth={2}
                   fill="url(#revFill)"
                 />
               </AreaChart>
             </ResponsiveContainer>
           </div>
-        </Panel>
-
-        <Panel title="By purpose">
-          <div className="h-56">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={byType}
-                layout="vertical"
-                margin={{ top: 4, right: 12, left: 10, bottom: 0 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} horizontal={false} />
-                <XAxis
-                  type="number"
-                  tick={{ fontSize: 9, fill: CHART.axis }}
-                  tickLine={false}
-                  axisLine={false}
-                  tickFormatter={(v: number) => formatINRCompact(v)}
-                />
-                <YAxis
-                  type="category"
-                  dataKey="label"
-                  tick={{ fontSize: 10, fill: CHART.axis }}
-                  tickLine={false}
-                  axisLine={false}
-                  width={78}
-                />
-                <Tooltip
-                  contentStyle={CHART.tooltip}
-                  cursor={{ fill: 'rgba(255,255,255,0.04)' }}
-                  formatter={(value: number) => [formatINR(value), 'Collected']}
-                />
-                <Bar dataKey="value" radius={[0, 3, 3, 0]}>
-                  {byType.map((entry, i) => (
-                    <Cell key={entry.label} fill={palette[i % palette.length]} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
+        </section>
+        <section className="panel">
+          <header>
+            <h2>Fund balances</h2>
+            <button className="action solid" onClick={() => setTransferOpen(true)}>
+              <ArrowRightLeft size={14}/> Transfer
+            </button>
+          </header>
+          <p className="giving-total">{formatINR(total)} <span>All funds · Demo</span></p>
+          <div className="giving-stack">
+            {funds.map((f,i) => <div key={f.label} style={{background: fundColors[i], width: 100*f.value/(total || 1) + '%'}}/>)}
           </div>
-        </Panel>
+          {funds.map((f,i) => (
+            <div key={f.label} className="giving-fund">
+              <i style={{background: fundColors[i]}}/>{f.label}
+              <span>{(100*f.value/(total || 1)).toFixed(1)}%</span>
+              <b>{formatINR(f.value)}</b>
+            </div>
+          ))}
+        </section>
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-3">
-        <Panel className="xl:col-span-2" title="Monthly collection">
-          <div className="h-48">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={byMonth} margin={{ top: 4, right: 8, left: -8, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} vertical={false} />
-                <XAxis
-                  dataKey="label"
-                  tick={{ fontSize: 10, fill: CHART.axis }}
-                  tickLine={false}
-                  axisLine={false}
-                />
-                <YAxis
-                  tick={{ fontSize: 10, fill: CHART.axis }}
-                  tickLine={false}
-                  axisLine={false}
-                  tickFormatter={(v: number) => formatINRCompact(v)}
-                />
-                <Tooltip
-                  contentStyle={CHART.tooltip}
-                  cursor={{ fill: 'rgba(255,255,255,0.04)' }}
-                  formatter={(value: number) => [formatINR(value), 'Collected']}
-                />
-                <Bar dataKey="value" fill={CHART.gold} radius={[2, 2, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </Panel>
+      <Modal open={transferOpen} onClose={() => setTransferOpen(false)} title="Transfer between funds">
+        <form className="giving-form" onSubmit={event => {
+          event.preventDefault();
+          if (!valid) return;
+          save([...transfers, {from, to, amount: +amount}]);
+          setAmount('');
+          setTransferOpen(false);
+          toast.success('Demo transfer recorded');
+        }}>
+          <p>Demo only. Changes last for this session.</p>
+          <label>From
+            <select value={from} onChange={event => {
+              if (event.target.value === to) setTo(from);
+              setFrom(event.target.value);
+            }}>
+              {funds.map(f => <option key={f.label}>{f.label}</option>)}
+            </select>
+          </label>
+          <label>To
+            <select value={to} onChange={event => setTo(event.target.value)}>
+              {funds.filter(f => f.label !== from).map(f => <option key={f.label}>{f.label}</option>)}
+            </select>
+          </label>
+          <label>Amount (₹)
+            <input type="number" min="1" max={available} value={amount} required
+              onChange={event => setAmount(event.target.value)} />
+          </label>
+          <p aria-live="polite">Available {formatINR(available)}
+            {valid && ' · Remaining ' + formatINR(available - +amount)}
+            {amount && !valid && ' · Enter a whole rupee amount within the balance.'}
+          </p>
+          <button className="solid disabled:opacity-50" disabled={!valid}>Record demo transfer</button>
+        </form>
+      </Modal>
 
+      <Tabs defaultValue="receipts" className="mt-4">
+        <TabList>
+          <Tab value="receipts">Donations</Tab>
+          <Tab value="donors">Top donors</Tab>
+          <Tab value="transfers">Transfers ({transfers.length})</Tab>
+        </TabList>
+        <TabPanel value="transfers">
+          <Panel title="Session transfers">
+            {!transfers.length && <p>No demo transfers recorded this session.</p>}
+            {transfers.slice().reverse().map((t,i) => (
+              <p className="flex justify-between border-b border-admin-border py-3" key={i}>
+                {t.from} → {t.to}<b>{formatINR(t.amount)}</b>
+              </p>
+            ))}
+          </Panel>
+        </TabPanel>
+        <TabPanel value="donors">
         <Panel title="Top donors" bodyClassName="p-0">
           <ol className="divide-y divide-admin-border/60">
             {topDonors.map((donor, i) => (
@@ -433,17 +349,35 @@ export default function DonationsPage() {
             ))}
           </ol>
         </Panel>
-      </div>
-
-      <Panel className="mt-4" title="All donations">
+        </TabPanel>
+        <TabPanel value="receipts">
+          <section className="panel giving-records">
+            <div className="giving-filters">
+              <select aria-label="Fund" value={fund} onChange={e => setFund(e.target.value)}>
+                <option value="">All funds</option>
+                {byType.map(f => <option key={f.label}>{f.label}</option>)}
+              </select>
+              <select aria-label="Payment method" value={method} onChange={e => setMethod(e.target.value)}>
+                <option value="">All methods</option>
+                {['upi','online','cash','cheque'].map(m => <option key={m} value={m}>{m.toUpperCase()}</option>)}
+              </select>
+              <label className="flex items-center gap-2">
+                <input type="checkbox" checked={eligible} onChange={e => setEligible(e.target.checked)}/> 80G eligible
+              </label>
+              {(fund || method || eligible) && (
+                <button onClick={() => { setFund(''); setMethod(''); setEligible(false); }}>Clear filters</button>
+              )}
+            </div>
         <DataTable
-          data={donations}
+          data={records}
           columns={columns}
           searchPlaceholder="Search donor, receipt or city"
           exportName="donations"
           pageSize={15}
         />
-      </Panel>
+          </section>
+        </TabPanel>
+      </Tabs>
 
       {/* Donor drawer */}
       <Drawer
@@ -540,8 +474,7 @@ export default function DonationsPage() {
       <Modal open={batchOpen} onClose={() => setBatchOpen(false)} title="Generate 80G certificates">
         <div className="space-y-4">
           <p className="text-xs text-slate">
-            {pending80G} receipts are marked 80G eligible. Certificates are generated as a single
-            PDF batch for the committee to sign.
+            {pending80G} eligible receipts across all donations. This demo simulates a batch regardless of table filters.
           </p>
           <dl className="grid grid-cols-2 gap-2">
             <Detail label="Eligible receipts" value={String(pending80G)} />
@@ -569,7 +502,7 @@ export default function DonationsPage() {
           </div>
         </div>
       </Modal>
-    </>
+    </div>
   );
 }
 

@@ -1,4 +1,4 @@
-import { Ledger, Tabs, Metrics } from '@/components/Portal';
+import { Ledger, Tabs } from '@/components/Portal';
 import { useMemo, useState } from 'react';
 import {
   Area,
@@ -12,17 +12,15 @@ import {
 } from 'recharts';
 import { toast } from 'sonner';
 import {
-  Activity,
-  DoorClosed,
+  Clock,
   DoorOpen,
   Gauge,
-  Lock,
-  Radio,
+  MapPin,
+  RefreshCw,
   TrendingUp,
-  Unlock,
+  Users,
 } from 'lucide-react';
 import {
-  DENSITY_COLORS,
   formatNumber,
   occupancyPct,
   timeToClearMin,
@@ -37,19 +35,17 @@ import {
   Button,
   CHART,
   Drawer,
-  LiveDot,
   Modal,
   Panel,
   ProgressBar,
   Toggle,
 } from '@/components/ui';
-import { TempleZoneMap } from '@/components/crowd/TempleZoneMap';
+import './CrowdPage.css';
+import { TempleZoneMap, heatColors } from '@/components/crowd/TempleZoneMap';
 import { cn } from '@/lib/cn';
 
 export default function CrowdPage() {
-  const { snapshot: current, trend } = useLiveCrowd();
-  const [frozen, freeze] = useState<typeof current | null>(null);
-  const snapshot = frozen ?? current;
+  const { snapshot, trend } = useLiveCrowd();
   const max = snapshot.zones.reduce((n, z) => n + z.maxCapacity, 0);
   const capacity = Math.round((snapshot.totalCount * 100) / max);
   const waiting = snapshot.zones.find((z) => z.id === 'queue-corridor')?.currentCount ?? 0;
@@ -65,13 +61,10 @@ export default function CrowdPage() {
   );
 
   const setGate = useCrowdStore((s) => s.setGate);
-  const setLockdown = useCrowdStore((s) => s.setLockdown);
   const setThresholds = useCrowdStore((s) => s.setThresholds);
   const lockdown = useCrowdStore((s) => s.lockdown);
 
   const [selected, setSelected] = useState<Zone | null>(null);
-  const [showFlow, setShowFlow] = useState(true);
-  const [confirmLockdown, setConfirmLockdown] = useState(false);
   const [thresholdZone, setThresholdZone] = useState<Zone | null>(null);
 
   const curve = useMemo(() => getDailyCurve(), []);
@@ -91,7 +84,6 @@ export default function CrowdPage() {
 
   function toggleGate(zone: Zone) {
     const next = !zone.gateOpen;
-    freeze(null);
     setGate(zone.id, next);
     toast[next ? 'success' : 'warning'](
       next ? `${zone.name} — entry resumed` : `${zone.name} — entry held`,
@@ -99,186 +91,81 @@ export default function CrowdPage() {
   }
 
   return (
-    <>
+    <div className="heat-page">
       <PageTitle
-        title="AI Heatmap"
-        subtitle="Monitor crowd density, movement, and capacity across temple zones."
+        title="Temple heatmap"
+        subtitle="Crowd density and movement across the temple."
         action={
-          <>
-            {!frozen && <LiveDot />}
-            <button className="action" onClick={() => freeze(frozen ? null : current)}>
-              {frozen ? 'Resume Simulation' : 'Live Simulation'}
-            </button>
-            <button
-              className="action"
-              onClick={() => {
-                freeze(null);
-                useCrowdStore.getState().refresh();
-              }}
-            >
-              Refresh sensor baseline
-            </button>
-            <button className="action" onClick={() => expand(true)}>
-              Full View
-            </button>
-            <Button
-              variant={lockdown ? 'danger' : 'outline'}
-              leftIcon={
-                lockdown ? <Unlock className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />
-              }
-              onClick={() => setConfirmLockdown(true)}
-            >
-              {lockdown ? 'Lift lockdown' : 'Emergency lockdown'}
-            </Button>
-          </>
+          <button
+            className="action"
+            title="Refresh sensor baseline"
+            aria-label="Refresh sensor baseline"
+            onClick={() => {
+              useCrowdStore.getState().refresh();
+              toast.success('Sensor baseline refreshed');
+            }}
+          >
+            <RefreshCw size={15} />
+          </button>
         }
       />
 
-      <div className="board">
-        <Metrics
-          items={[
-            [
-              'Inside Now',
-              formatNumber(present),
-              trend,
-              'Excluding queue',
-              (100 * present) / max,
-              Activity,
-            ],
-            [
-              'In Queues',
-              formatNumber(waiting),
-              snapshot.estimatedWaitMin + 'm',
-              'Darshan wait',
-              (waiting * 100) / Math.max(1, snapshot.totalCount),
-              TrendingUp,
-              '#bf2929',
-            ],
-            [
-              'In Premises',
-              formatNumber(snapshot.totalCount),
-              capacity + '% used',
-              snapshot.overallDensity,
-              capacity,
-              Gauge,
-              '#d58c10',
-            ],
-            [
-              'Total Capacity',
-              formatNumber(max),
-              formatNumber(max - snapshot.totalCount) + ' free',
-              'Maximum capacity',
-              100 - capacity,
-              Radio,
-            ],
-          ]}
-        />
+      <div className="heat-stats panel">
+        <Summary icon={Users} label="On premises" value={snapshot.totalCount} note={capacity + '% occupied'} />
+        <Summary icon={MapPin} label="Inside temple" value={present} note={'Excludes queue · ' + trend} />
+        <Summary icon={Clock} label="In queue" value={waiting} note={snapshot.estimatedWaitMin + ' min wait'} />
+        <Summary icon={Gauge} label="Total capacity" value={max} note={formatNumber(max - snapshot.totalCount) + ' available'} />
       </div>
-      <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,2.5fr)_minmax(260px,1fr)]">
-        {/* Map */}
-        <Panel
-          title="Live Radar Tracking"
-          action={
-            <div className="flex items-center gap-3">
-              <Legend />
-              <label className="flex cursor-pointer items-center gap-1.5 text-2xs text-slate">
-                <input
-                  type="checkbox"
-                  checked={showFlow}
-                  onChange={() => setShowFlow((v) => !v)}
-                  className="accent-temple-gold"
-                />
-                Flow
-              </label>
-            </div>
-          }
-          bodyClassName="p-2"
+      <div className="heat-grid">
+        <button
+          type="button"
+          className="heat-photo"
+          aria-label="Expand temple photo"
+          onClick={() => expand(true)}
         >
-          <TempleZoneMap
-            zones={snapshot.zones}
-            selectedId={selected?.id}
-            onSelect={setSelected}
-            showFlow={showFlow}
-            className="aspect-[10/7] w-full"
-          />
-        </Panel>
-
-        <div className="space-y-4">
-          {/* Gate control */}
-          <Panel title="Gate control panel">
-            <ul className="space-y-2">
-              {gateZones.map((zone) => (
-                <li
-                  key={zone.id}
-                  className="flex items-center justify-between gap-3 rounded-md border border-admin-border bg-admin-navy/50 px-3 py-2"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-xs text-ink">{zone.name}</p>
-                    <p className="font-mono text-2xs text-slate">
-                      {zone.currentCount}/{zone.maxCapacity} ·{' '}
-                      {Math.round(occupancyPct(zone) * 100)}%
-                    </p>
+          <TempleZoneMap />
+        </button>
+        <aside className="heat-side">
+          <section className="panel">
+            <header><DoorOpen size={17}/><h2>Gate controls</h2>
+              <span>{gateZones.filter(z => z.gateOpen).length} of {gateZones.length} open</span>
+            </header>
+            {gateZones.map(zone => {
+              const pct = Math.round(occupancyPct(zone) * 100);
+              return (
+                <div key={zone.id} className="heat-gate">
+                  <div>
+                    <strong>{zone.name}</strong>
+                    <p>{zone.currentCount} / {zone.maxCapacity} <span>{pct}%</span></p>
+                    <div><div style={{ width: Math.min(pct,100) + '%', background: heatColors[zone.densityLevel] }}/></div>
                   </div>
-                  <Button
-                    size="xs"
-                    variant={zone.gateOpen ? 'outline' : 'danger'}
-                    leftIcon={
-                      zone.gateOpen ? (
-                        <DoorOpen className="h-3.5 w-3.5" />
-                      ) : (
-                        <DoorClosed className="h-3.5 w-3.5" />
-                      )
-                    }
-                    onClick={() => toggleGate(zone)}
-                  >
+                  <button disabled={lockdown} onClick={() => toggleGate(zone)}
+                    aria-label={(zone.gateOpen ? 'Hold entry at ' : 'Resume entry at ') + zone.name}
+                    className={zone.gateOpen ? '' : 'held'}>
                     {zone.gateOpen ? 'Open' : 'Held'}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 text-2xs text-slate">
-              Holding a gate drains its zone and backs devotees up behind it — watch the upstream
-              zone on the map.
-            </p>
-          </Panel>
-
-          {/* Prediction */}
-          <Panel title="Predictive estimation">
-            <dl className="space-y-3">
-              <Forecast
-                label="Next hour (simultaneous)"
-                value={formatNumber(prediction.nextHour)}
-                note={`${bookedNextHour} booked tokens factored in`}
-              />
-              <Forecast
-                label="Tomorrow (total footfall)"
-                value={formatNumber(prediction.nextDay)}
-                note={`Confidence ${prediction.confidence}%`}
-              />
+                  </button>
+                </div>
+              );
+            })}
+          </section>
+          <section className="panel">
+            <header><TrendingUp size={17}/><h2>Crowd forecast</h2></header>
+            <dl>
+              <Forecast label="Next hour" value={formatNumber(prediction.nextHour)} note={bookedNextHour + ' booked tokens'} />
+              <Forecast label="Tomorrow" value={formatNumber(prediction.nextDay)} note={prediction.confidence + '% confidence'} />
             </dl>
-            <p className="mt-3 text-2xs text-slate">
-              Blends the baseline day curve, booked tokens and the festival calendar. Confidence
-              drops on festival days, where behaviour is harder to model.
-            </p>
-          </Panel>
-        </div>
+            <p>Estimates include bookings, daily patterns and festival dates.</p>
+          </section>
+        </aside>
       </div>
 
-      <Modal open={full} title="Temple heatmap" size="lg" onClose={() => expand(false)}>
-        <TempleZoneMap
-          zones={snapshot.zones}
-          onSelect={(z) => {
-            expand(false);
-            setSelected(z);
-          }}
-          showFlow={showFlow}
-          className="w-full aspect-[10/7]"
-        />
+      <Modal open={full} title="Temple photo" size="lg" onClose={() => expand(false)}>
+        <TempleZoneMap />
       </Modal>
       <div className="board mt-4">
         <section className="box">
           <div className="row flex-wrap">
-            <h2>AZHAGAN MURUGAN TEMPLE ZONE BREAKDOWN</h2>
+            <h2>Zone breakdown</h2>
             <button
               className="action solid"
               disabled={balanced || lockdown}
@@ -287,21 +174,20 @@ export default function CrowdPage() {
                   .filter((z) => !z.gateOpen && occupancyPct(z) < 0.7)
                   .forEach((z) => setGate(z.id, true));
                 balance(true);
-                freeze(null);
                 toast.success('Demo balancing protocol applied');
               }}
             >
-              {balanced ? 'Balancing Protocol Applied' : 'Execute Crowd Balancing Protocol'}
+              {balanced ? 'Balancing applied' : 'Balance crowd'}
             </button>
           </div>
           <input
-            placeholder="Search zone, gopuram..."
+            aria-label="Search zones" placeholder="Search zones…"
             value={query}
             onChange={(e) => search(e.target.value)}
             className="mt-4"
           />
           <Tabs
-            items={['All Zones', 'Critical & Busy', 'Moderate', 'Normal & Clear']}
+            items={['All Zones', 'High & critical', 'Moderate', 'Low']}
             active={filter}
             select={pick}
           />
@@ -330,44 +216,6 @@ export default function CrowdPage() {
           />
         </section>
       </div>
-      {/* Zone cards */}
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {filtered.map((zone) => {
-          const pct = Math.round(occupancyPct(zone) * 100);
-          return (
-            <button
-              key={zone.id}
-              type="button"
-              onClick={() => setSelected(zone)}
-              className="panel p-3 text-left transition-colors hover:border-temple-gold/40"
-            >
-              <div className="mb-2 flex items-start justify-between gap-2">
-                <span className="truncate text-xs font-medium text-ink">{zone.name}</span>
-                <span
-                  className="h-2.5 w-2.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: DENSITY_COLORS[zone.densityLevel] }}
-                  aria-hidden
-                />
-              </div>
-              <p className="stat-value" style={{ color: DENSITY_COLORS[zone.densityLevel] }}>
-                {formatNumber(zone.currentCount)}
-              </p>
-              <ProgressBar
-                value={zone.currentCount}
-                max={zone.maxCapacity}
-                tone={pct > 90 ? 'crimson' : pct > 75 ? 'saffron' : 'green'}
-                className="mt-2"
-                label={`${zone.name} ${pct}%`}
-              />
-              <div className="mt-2 flex items-center justify-between font-mono text-2xs text-slate">
-                <span>{pct}% full</span>
-                <span>clears ~{timeToClearMin(zone)}m</span>
-              </div>
-            </button>
-          );
-        })}
-      </div>
-
       {/* Density trend */}
       <Panel title="Density trend — today" className="mt-4">
         <div className="h-56">
@@ -439,70 +287,16 @@ export default function CrowdPage() {
           />
         )}
       </Modal>
-
-      {/* Lockdown confirm */}
-      <Modal
-        open={confirmLockdown}
-        onClose={() => setConfirmLockdown(false)}
-        title={lockdown ? 'Lift emergency lockdown' : 'Activate emergency lockdown'}
-      >
-        <p className="mb-4 text-xs text-slate">
-          {lockdown
-            ? 'This reopens every controlled gate and resumes normal entry.'
-            : 'This closes every controlled gate at once and holds all entry. Use only on instruction from the security lead.'}
-        </p>
-        <div className="flex gap-2">
-          <Button variant="ghost" fullWidth onClick={() => setConfirmLockdown(false)}>
-            Cancel
-          </Button>
-          <Button
-            variant={lockdown ? 'primary' : 'danger'}
-            fullWidth
-            onClick={() => {
-              freeze(null);
-              setLockdown(!lockdown);
-              toast[lockdown ? 'success' : 'error'](
-                lockdown ? 'Lockdown lifted — gates reopened' : 'LOCKDOWN ACTIVE — all gates held',
-              );
-              setConfirmLockdown(false);
-            }}
-          >
-            {lockdown ? 'Lift lockdown' : 'Activate lockdown'}
-          </Button>
-        </div>
-      </Modal>
-    </>
+    </div>
   );
 }
 
-/* ---------------------------------------------------------------- Pieces */
-
-function Legend() {
-  const levels = ['low', 'moderate', 'high', 'critical'] as const;
-  return (
-    <ul className="hidden items-center gap-2.5 sm:flex">
-      {levels.map((level) => (
-        <li key={level} className="flex items-center gap-1 text-2xs capitalize text-slate">
-          <span
-            className="h-2 w-2 rounded-full"
-            style={{ backgroundColor: DENSITY_COLORS[level] }}
-            aria-hidden
-          />
-          {level}
-        </li>
-      ))}
-    </ul>
-  );
+function Summary({icon: Icon, label, value, note}: {icon: typeof Users; label: string; value: number; note: string}) {
+  return <div><Icon size={18}/><div><p>{label}</p><strong>{formatNumber(value)}</strong><small>{note}</small></div></div>;
 }
 
 function Forecast({ label, value, note }: { label: string; value: string; note: string }) {
-  return (
-    <div className="rounded-md border border-admin-border bg-admin-navy/50 p-3">
-      <dt className="text-2xs uppercase tracking-wider text-slate">{label}</dt>
-      <dd className="stat-value text-temple-gold">{value}</dd>
-      <p className="text-2xs text-slate">{note}</p>
-    </div>
-  );
+  return <div><dt>{label}</dt><dd>{value}</dd><dd>{note}</dd></div>;
 }
 
 function ZoneDetail({

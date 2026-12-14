@@ -1,456 +1,593 @@
-import {Link} from 'react-router-dom'
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import {
+  addDays,
+  addMonths,
+  endOfMonth,
+  endOfWeek,
+  eachDayOfInterval,
+  format,
+  startOfMonth,
+  startOfWeek,
+} from 'date-fns';
+import {
+  CalendarDays,
+  CalendarPlus,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Copy,
+  Eye,
+  List,
+  MapPin,
+  Megaphone,
+  Pencil,
+  Plus,
+  Search,
+  UsersRound,
+  X,
+} from 'lucide-react';
 import { toast } from 'sonner';
-import { CalendarPlus, ChevronLeft, ChevronRight, Users } from 'lucide-react';
-import {
-  daysBetween,
-  type EventType,
-  type ExpectedCrowd,
-  type TempleEvent,
-} from '@shared/index';
+import { type TempleEvent, saveCalendarEvent } from '@shared/index';
 import { getEvents } from '@/lib/services';
-import { PageTitle } from '@/components/layout';
-import {
-  Badge,
-  Button,
-  Drawer,
-  Input,
-  Modal,
-  Panel,
-  ProgressBar,
-  Select,
-  StatCard,
-  Textarea,
-} from '@/components/ui';
-import { cn } from '@/lib/cn';
+import { loadCampaigns, dateInIndia, coverOf, clock } from '@/lib/campaigns';
+import { Modal } from '@/components/ui';
+import EventEditor, { eventTypes, newEvent } from './EventEditor';
+import './CampaignsPage.css';
+import './Planning.css';
 
-const CROWD_TONE: Record<ExpectedCrowd, 'green' | 'gold' | 'saffron' | 'crimson'> = {
-  normal: 'green',
-  high: 'gold',
-  'very-high': 'saffron',
-  extreme: 'crimson',
-};
-
-const TYPE_TONE: Record<EventType, 'crimson' | 'gold' | 'green' | 'saffron' | 'neutral'> = {
-  festival: 'crimson',
-  'special-pooja': 'gold',
-  annadanam: 'green',
-  cultural: 'saffron',
-  maintenance: 'neutral',
-};
+const keyOf = (d: Date) => format(d, 'yyyy-MM-dd');
+const onDay = (e: TempleEvent, key: string) =>
+  keyOf(e.date) <= key && keyOf(e.endDate ?? e.date) >= key;
+const gap = (e: TempleEvent) =>
+  Math.max(0, (e.volunteersNeeded ?? 0) - (e.volunteersAssigned ?? 0));
+const dateLabel = (e: TempleEvent) =>
+  format(e.date, 'd MMM yyyy · h:mm a') +
+  (e.endDate
+    ? ' – ' +
+      format(e.endDate, keyOf(e.date) === keyOf(e.endDate) ? 'h:mm a' : 'd MMM yyyy · h:mm a')
+    : '');
+const cover = (e: TempleEvent) => '/images/events/' + coverOf(e) + '.jpg';
+const busy = (e: TempleEvent) => ['high', 'very-high', 'extreme'].includes(e.expectedCrowd);
 
 export default function EventsPage() {
-  const seeded = useMemo(() => getEvents(), []);
-  const [extra, setExtra] = useState<TempleEvent[]>([]);
-  const [overrides, setOverrides] = useState<Record<string, Partial<TempleEvent>>>({});
-  const [month, setMonth] = useState(() => new Date());
-  const [selected, setSelected] = useState<TempleEvent | null>(null);
-  const [createOpen, setCreateOpen] = useState(false);
-
-  const events = useMemo(
-    () =>
-      [...extra, ...seeded]
-        .map((e) => ({ ...e, ...overrides[e.id] }))
-        .sort((a, b) => a.date.getTime() - b.date.getTime()),
-    [extra, seeded, overrides],
+  const [params, setParams] = useSearchParams();
+  const today = dateInIndia(),
+    now = new Date(today + 'T12:00:00');
+  const [events, setEvents] = useState(getEvents);
+  const [store] = useState(() => {
+    try {
+      return loadCampaigns();
+    } catch {
+      return null;
+    }
+  });
+  const linked = (e: TempleEvent) => store?.campaigns.some((c) => c.id === e.id);
+  const scheduled = (e: TempleEvent) =>
+    store?.notices.some((n) => n.campaignId === e.id && n.at > Date.now()) ?? false;
+  const initial = events.find((e) => e.id === params.get('id'));
+  const [focus, setFocus] = useState(initial?.date ?? now);
+  const [day, choose] = useState(initial ? keyOf(initial.date) : '');
+  const [selectedId, select] = useState(initial?.id);
+  const [agenda, toggle] = useState(false);
+  const [query, search] = useState('');
+  const [category, filter] = useState('');
+  const [scope, range] = useState(initial?.cancelled ? 'Cancelled' : 'Active');
+  const [editor, edit] = useState<TempleEvent | null>(null);
+  const [confirm, ask] = useState(false);
+  const filtered = events.filter(
+    (e) =>
+      (!category || e.type === category) &&
+      [e.name, e.nameTA, e.venue].join(' ').toLowerCase().includes(query.trim().toLowerCase()) &&
+      (scope === 'Cancelled'
+        ? e.cancelled
+        : !e.cancelled &&
+          (scope === 'Needs volunteers'
+            ? gap(e) > 0
+            : scope === 'High attendance'
+              ? busy(e)
+              : true)),
   );
-
-  const upcoming = events.filter((e) => (e.endDate ?? e.date) >= new Date());
-  const needingVolunteers = upcoming.filter(
-    (e) => (e.volunteersNeeded ?? 0) > (e.volunteersAssigned ?? 0),
+  const from = startOfMonth(focus),
+    to = endOfMonth(focus);
+  const days = eachDayOfInterval({ start: startOfWeek(from), end: endOfWeek(to) });
+  const visible = filtered.filter((e) =>
+    agenda
+      ? scope === 'Past'
+        ? keyOf(e.endDate ?? e.date) < today
+        : scope === 'Cancelled' || keyOf(e.endDate ?? e.date) >= today
+      : day
+        ? onDay(e, day)
+        : e.date <= to && (e.endDate ?? e.date) >= from,
   );
-  const extremeCount = upcoming.filter((e) => e.expectedCrowd === 'extreme').length;
-
-  const monthDays = useMemo(() => buildMonthGrid(month), [month]);
-
+  const selected =
+    visible.find((e) => e.id === selectedId) ??
+    visible.find((e) => keyOf(e.endDate ?? e.date) >= today) ??
+    visible[0];
+  const upcoming = events.filter((e) => !e.cancelled && keyOf(e.endDate ?? e.date) >= today);
+  const details = selected && linked(selected),
+    locked = selected && scheduled(selected);
+  function reset() {
+    filter('');
+    search('');
+    range('Active');
+    choose('');
+    select(undefined);
+    setParams({}, { replace: true });
+  }
+  function setMonth(d: Date) {
+    setFocus(d);
+    choose('');
+    select(undefined);
+    setParams({}, { replace: true });
+  }
+  function showEvent(e: TempleEvent) {
+    select(e.id);
+    if (agenda) setFocus(e.date);
+    setParams({ id: e.id }, { replace: true });
+  }
+  function save(e: TempleEvent) {
+    try {
+      setEvents(saveCalendarEvent(e));
+      edit(null);
+      ask(false);
+      reset();
+      range(e.cancelled ? 'Cancelled' : 'Active');
+      toggle(false);
+      choose(keyOf(e.date));
+      setFocus(e.date);
+      showEvent(e);
+      toast.success(e.cancelled ? 'Event cancelled' : 'Event saved');
+    } catch {
+      toast.error('Unable to save in this browser. Check local storage.');
+    }
+  }
+  function duplicate(e: TempleEvent) {
+    const date = addDays(keyOf(e.date) < today ? now : e.date, 1);
+    date.setHours(e.date.getHours(), e.date.getMinutes());
+    edit({
+      ...e,
+      id: 'evt-' + crypto.randomUUID(),
+      name: e.name + ' (copy)',
+      cancelled: false,
+      date,
+      endDate: e.endDate ? new Date(+date + (+e.endDate - +e.date)) : undefined,
+      volunteersAssigned: 0,
+    });
+  }
+  function create() {
+    edit(newEvent(day ? focus : keyOf(from) > today ? from : now));
+  }
   return (
-    <>
-      <PageTitle
-        title="Event Manager"
-        subtitle="Festival calendar, special timings, volunteer assignment and crowd multipliers"
-        action={
-          <Button
-            variant="primary"
-            leftIcon={<CalendarPlus className="h-3.5 w-3.5" />}
-            onClick={() => setCreateOpen(true)}
-          >
+    <div className="festival planning">
+      <header className="fest-head">
+        <div>
+          <h1>Event management</h1>
+          <p>Temple calendar, special hours and volunteer coverage · IST</p>
+        </div>
+        <div className="fest-actions">
+          <Link to="/campaigns" className="fest-btn">
+            <Megaphone />
+            Campaigns
+          </Link>
+          <button className="fest-btn primary" onClick={create}>
+            <Plus />
             New event
-          </Button>
-        }
-      />
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Upcoming events" value={upcoming.length} />
-        <StatCard label="Extreme crowd days" value={extremeCount} tone="crimson" />
-        <StatCard
-          label="Needing volunteers"
-          value={needingVolunteers.length}
-          tone={needingVolunteers.length ? 'saffron' : 'green'}
-          icon={<Users className="h-4 w-4" />}
-        />
-        <StatCard label="Next event" value={upcoming[0] ? `${daysBetween(new Date(), upcoming[0].date)}d` : '—'} tone="gold" />
-      </div>
-
-      <div className="mt-4 grid gap-4 xl:grid-cols-[1.3fr_1fr]">
-        {/* Calendar */}
-        <Panel
-          title={month.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
-          action={
-            <div className="flex gap-1">
-              <Button
-                size="xs"
-                variant="outline"
-                aria-label="Previous month"
-                onClick={() => setMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))}
-              >
-                <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
-              </Button>
-              <Button size="xs" variant="outline" onClick={() => setMonth(new Date())}>
-                Today
-              </Button>
-              <Button
-                size="xs"
-                variant="outline"
-                aria-label="Next month"
-                onClick={() => setMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))}
-              >
-                <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-              </Button>
+          </button>
+        </div>
+      </header>
+      <div className="plan-stats">
+        {[
+          {
+            label: 'Upcoming events',
+            value: upcoming.length,
+            Icon: CalendarDays,
+            target: 'Active',
+          },
+          {
+            label: 'High attendance',
+            value: upcoming.filter(busy).length,
+            Icon: UsersRound,
+            target: 'High attendance',
+          },
+          {
+            label: 'Needs volunteers',
+            value: upcoming.filter((e) => gap(e)).length,
+            Icon: Clock,
+            target: 'Needs volunteers',
+          },
+        ].map(({ label, value, Icon, target }) => (
+          <button
+            key={label}
+            onClick={() => {
+              reset();
+              toggle(true);
+              range(target);
+            }}
+            aria-pressed={agenda && scope === target}
+          >
+            <Icon />
+            <div>
+              {label}
+              <strong>{value}</strong>
             </div>
-          }
-          bodyClassName="p-3"
+            <ChevronRight />
+          </button>
+        ))}
+      </div>
+      <div className="planner-tools">
+        <div className="plan-switch">
+          {['Calendar', 'Agenda'].map((v, i) => (
+            <button
+              key={v}
+              aria-pressed={agenda === !!i}
+              onClick={() => {
+                toggle(!!i);
+                choose('');
+                if (scope === 'Past') range('Active');
+              }}
+            >
+              {i ? <List /> : <CalendarDays />}
+              {v}
+            </button>
+          ))}
+        </div>
+        <label className="plan-search">
+          <Search />
+          <input
+            type="search"
+            aria-label="Search events"
+            placeholder="Search events or venues"
+            value={query}
+            onChange={(e) => {
+              search(e.target.value);
+              choose('');
+              toggle(true);
+            }}
+          />
+        </label>
+        <select
+          aria-label="Event category"
+          value={category}
+          onChange={(e) => {
+            filter(e.target.value);
+            choose('');
+          }}
         >
-          <div className="grid grid-cols-7 gap-1 text-center">
-            {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
-              <span key={`${d}-${i}`} className="py-1 text-2xs font-semibold uppercase text-slate">
-                {d}
-              </span>
-            ))}
-            {monthDays.map(({ date, inMonth }) => {
-              const dayEvents = events.filter(
-                (e) =>
-                  e.date.toDateString() === date.toDateString() ||
-                  (e.endDate && date >= e.date && date <= e.endDate),
-              );
-              const isToday = date.toDateString() === new Date().toDateString();
-              return (
-                <button
-                  key={date.toISOString()}
-                  type="button"
-                  onClick={() => dayEvents[0] && setSelected(dayEvents[0])}
-                  className={cn(
-                    'flex min-h-[3.4rem] flex-col items-center gap-0.5 rounded border p-1 transition-colors',
-                    inMonth ? 'border-admin-border' : 'border-transparent opacity-35',
-                    isToday && 'border-temple-gold',
-                    dayEvents.length > 0 && 'bg-admin-accent/40 hover:bg-admin-accent',
-                  )}
-                >
-                  <span
-                    className={cn(
-                      'font-mono text-2xs',
-                      isToday ? 'font-bold text-temple-gold' : 'text-ink-soft',
-                    )}
-                  >
-                    {date.getDate()}
-                  </span>
-                  {dayEvents.slice(0, 2).map((e) => (
-                    <span
-                      key={e.id}
-                      className={cn(
-                        'w-full truncate rounded px-0.5 text-[0.55rem] leading-tight',
-                        e.expectedCrowd === 'extreme'
-                          ? 'bg-temple-crimson/30 text-temple-crimson'
-                          : e.expectedCrowd === 'very-high'
-                            ? 'bg-temple-saffron/25 text-temple-saffron'
-                            : 'bg-temple-gold/20 text-temple-gold',
-                      )}
-                    >
-                      {e.name}
-                    </span>
-                  ))}
-                </button>
-              );
-            })}
-          </div>
-        </Panel>
-
-        {/* Upcoming list */}
-        <Panel title="Upcoming" bodyClassName="p-0">
-          <ul className="max-h-[32rem] divide-y divide-admin-border/60 overflow-y-auto">
-            {upcoming.map((event) => (
-              <li key={event.id}>
-                <button
-                  type="button"
-                  onClick={() => setSelected(event)}
-                  className="w-full px-4 py-3 text-left transition-colors hover:bg-admin-hover"
-                >
-                  <div className="mb-1 flex items-start justify-between gap-2">
-                    <span className="text-xs font-medium text-ink">{event.name}</span>
-                    <Badge tone={CROWD_TONE[event.expectedCrowd]}>{event.expectedCrowd}</Badge>
-                  </div>
-                  <p className="font-mono text-2xs text-slate">
-                    {event.date.toLocaleDateString('en-IN', {
-                      day: '2-digit',
-                      month: 'short',
-                      year: 'numeric',
-                    })}{' '}
-                    · in {daysBetween(new Date(), event.date)}d · ×{event.crowdMultiplier}
-                  </p>
-                  {typeof event.volunteersNeeded === 'number' && (
-                    <div className="mt-1.5">
-                      <ProgressBar
-                        value={event.volunteersAssigned ?? 0}
-                        max={event.volunteersNeeded}
-                        tone={
-                          (event.volunteersAssigned ?? 0) >= event.volunteersNeeded
-                            ? 'green'
-                            : 'saffron'
-                        }
-                        label={`${event.name} volunteers`}
-                      />
-                      <p className="mt-0.5 font-mono text-2xs text-slate">
-                        {event.volunteersAssigned ?? 0}/{event.volunteersNeeded} volunteers
-                      </p>
-                    </div>
-                  )}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </Panel>
+          <option value="">All categories</option>
+          {Object.entries(eventTypes).map(([key, name]) => (
+            <option key={key} value={key}>
+              {name}
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label="Event filter"
+          value={scope}
+          onChange={(e) => {
+            range(e.target.value);
+            choose('');
+            if (['Past', 'Cancelled'].includes(e.target.value)) toggle(true);
+          }}
+        >
+          <option value="Active">{agenda ? 'Upcoming' : 'All events'}</option>
+          <option>Needs volunteers</option>
+          <option>High attendance</option>
+          <option>Past</option>
+          <option>Cancelled</option>
+        </select>
+        {(query || category || scope !== 'Active') && (
+          <button className="back" onClick={reset}>
+            <X />
+            Clear
+          </button>
+        )}
       </div>
-
-      {/* Detail drawer */}
-      <Drawer open={Boolean(selected)} onClose={() => setSelected(null)} title={selected?.name ?? ''}>
-        {selected && (
-          <div className="space-y-4">
-            <div className="flex flex-wrap gap-2">
-              <Badge tone={TYPE_TONE[selected.type]}>{selected.type}</Badge>
-              <Badge tone={CROWD_TONE[selected.expectedCrowd]}>{selected.expectedCrowd}</Badge>
-              <Badge tone="gold">×{selected.crowdMultiplier} crowd</Badge>
-            </div>
-
-            <Link className="solid inline-block" to="/campaigns" state={{festival:selected}}>Plan campaign</Link>
-            <p className="text-xs leading-relaxed text-ink-soft">{selected.description}</p>
-            <p className="font-tamil text-xs leading-relaxed text-slate">{selected.descriptionTA}</p>
-
-            <dl className="grid grid-cols-2 gap-2">
-              <Detail
-                label="Date"
-                value={selected.date.toLocaleDateString('en-IN', {
-                  day: 'numeric',
-                  month: 'long',
-                  year: 'numeric',
-                })}
-              />
-              <Detail
-                label="Ends"
-                value={
-                  selected.endDate
-                    ? selected.endDate.toLocaleDateString('en-IN', {
-                        day: 'numeric',
-                        month: 'long',
-                      })
-                    : 'Same day'
-                }
-              />
-              {selected.specialTimings && (
-                <Detail
-                  label="Special timings"
-                  value={`${selected.specialTimings.open} – ${selected.specialTimings.close}`}
-                />
-              )}
-              <Detail label="Tamil name" value={selected.nameTA} />
-            </dl>
-
-            {typeof selected.volunteersNeeded === 'number' && (
-              <div className="rounded-md border border-admin-border bg-admin-navy/50 p-3">
-                <p className="mb-2 text-2xs uppercase tracking-wider text-slate">
-                  Volunteer assignment
-                </p>
-                <ProgressBar
-                  value={selected.volunteersAssigned ?? 0}
-                  max={selected.volunteersNeeded}
-                  tone={
-                    (selected.volunteersAssigned ?? 0) >= selected.volunteersNeeded
-                      ? 'green'
-                      : 'saffron'
-                  }
-                />
-                <p className="mt-1.5 font-mono text-2xs text-ink">
-                  {selected.volunteersAssigned ?? 0} of {selected.volunteersNeeded} assigned
-                </p>
-                <div className="mt-2 flex gap-2">
-                  {[10, 25, 50].map((n) => (
-                    <Button
-                      key={n}
-                      size="xs"
-                      variant="outline"
-                      onClick={() => {
-                        const next = Math.min(
-                          selected.volunteersNeeded!,
-                          (selected.volunteersAssigned ?? 0) + n,
-                        );
-                        setOverrides((prev) => ({
-                          ...prev,
-                          [selected.id]: { ...prev[selected.id], volunteersAssigned: next },
-                        }));
-                        setSelected({ ...selected, volunteersAssigned: next });
-                        toast.success(`${n} volunteers assigned to ${selected.name}`);
-                      }}
-                    >
-                      +{n}
-                    </Button>
-                  ))}
+      <div className="event-layout">
+        <div className="event-main">
+          {!agenda && (
+            <section className="fest-box calendar">
+              <div className="fest-line">
+                <h2>{format(focus, 'MMMM yyyy')}</h2>
+                <div className="fest-actions">
+                  <button
+                    className="fest-btn"
+                    aria-label="Previous month"
+                    onClick={() => setMonth(addMonths(from, -1))}
+                  >
+                    <ChevronLeft />
+                  </button>
+                  <button
+                    className="fest-btn"
+                    onClick={() => {
+                      reset();
+                      setMonth(now);
+                      choose(today);
+                    }}
+                  >
+                    Today
+                  </button>
+                  <button
+                    className="fest-btn"
+                    aria-label="Next month"
+                    onClick={() => setMonth(addMonths(from, 1))}
+                  >
+                    <ChevronRight />
+                  </button>
                 </div>
               </div>
-            )}
+              <div className="month-grid">
+                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((w) => (
+                  <strong key={w}>{w}</strong>
+                ))}
+                {days.map((d) => {
+                  const key = keyOf(d);
+                  const entries = filtered.filter((e) => onDay(e, key));
+                  return (
+                    <button
+                      key={key}
+                      onClick={() => {
+                        setMonth(d);
+                        choose(day === key ? '' : key);
+                      }}
+                      className={
+                        (key === today ? 'today ' : '') +
+                        (d.getMonth() !== focus.getMonth() ? 'outside' : '')
+                      }
+                      aria-label={format(d, 'd MMMM yyyy') + ', ' + entries.length + ' events'}
+                      aria-pressed={key === day}
+                    >
+                      <b>{d.getDate()}</b>
+                      {entries.slice(0, 2).map((e) => (
+                        <span className={'event-chip ' + e.type} key={e.id} title={e.name}>
+                          {e.name}
+                        </span>
+                      ))}
+                      {entries.length > 2 && <small>+{entries.length - 2}</small>}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="legend">
+                {Object.entries(eventTypes).map(([k, v]) => (
+                  <span className={k} key={k}>
+                    {v}
+                  </span>
+                ))}
+              </div>
+            </section>
+          )}
+          <section className="fest-box event-list">
+            <div className="fest-line">
+              <h2>
+                {agenda ? 'Event agenda' : day ? format(focus, 'EEEE, d MMMM') : 'This month'}{' '}
+                <small>{visible.length}</small>
+              </h2>
+              {day && !agenda && (
+                <button className="back" onClick={() => choose('')}>
+                  Show month
+                </button>
+              )}
+            </div>
+            {visible.map((e) => (
+              <button
+                key={e.id}
+                className="event-row"
+                aria-pressed={selected?.id === e.id}
+                onClick={() => {
+                  showEvent(e);
+                  if (window.innerWidth < 1050)
+                    document
+                      .getElementById('event-details')
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+              >
+                <img src={cover(e)} alt="" />
+                <div>
+                  <b>{e.name}</b>
+                  <span>{dateLabel(e)}</span>
+                </div>
+                <span className={'event-chip ' + e.type}>{eventTypes[e.type]}</span>
+                {linked(e) && <Megaphone aria-label="Linked campaign" />}
+                <ChevronRight />
+              </button>
+            ))}
+            {!visible.length && <p>No events match this view.</p>}
+          </section>
+        </div>
 
-            <div className="rounded-md border border-admin-border bg-admin-navy/50 p-3">
-              <label className="block">
-                <span className="mb-1 flex items-center justify-between text-2xs uppercase tracking-wider text-slate">
-                  Crowd multiplier
-                  <span className="font-mono text-sm text-ink">×{selected.crowdMultiplier}</span>
-                </span>
-                <input
-                  type="range"
-                  min={0.5}
-                  max={4}
-                  step={0.1}
-                  value={selected.crowdMultiplier}
+        <aside className="fest-box event-detail" id="event-details">
+          {day && !agenda && visible.length > 1 && (
+            <div className="day-picker">
+              <label>
+                {visible.length} events on {format(focus, 'd MMM')}
+                <select
+                  aria-label="Events on selected day"
+                  value={selected?.id}
                   onChange={(e) => {
-                    const value = Number(e.target.value);
-                    setOverrides((prev) => ({
-                      ...prev,
-                      [selected.id]: { ...prev[selected.id], crowdMultiplier: value },
-                    }));
-                    setSelected({ ...selected, crowdMultiplier: value });
+                    const row = visible.find((v) => v.id === e.target.value);
+                    if (row) showEvent(row);
                   }}
-                  className="w-full accent-temple-gold"
-                />
+                >
+                  {visible.map((e) => (
+                    <option key={e.id} value={e.id}>
+                      {format(e.date, 'h:mm a')} · {e.name}
+                    </option>
+                  ))}
+                </select>
               </label>
-              <p className="mt-1 text-2xs text-slate">
-                Drives slot capacity and the crowd forecast for this day.
-              </p>
+            </div>
+          )}
+          {selected ? (
+            <>
+              <div
+                className="event-cover"
+                style={{
+                  backgroundImage:
+                    'linear-gradient(0deg,#072c24 0%,#092e2355 68%,#0001),url(' +
+                    cover(selected) +
+                    ')',
+                }}
+              >
+                <span>{selected.cancelled ? 'Cancelled' : eventTypes[selected.type]}</span>
+                <h2>{selected.name}</h2>
+                <div lang="ta">{selected.nameTA}</div>
+              </div>
+              <div className="event-body">
+                <div className="fest-line">
+                  <h3>Event details</h3>
+                  <button className="back" onClick={() => duplicate(selected)}>
+                    <Copy />
+                    Duplicate
+                  </button>
+                </div>
+                <p>
+                  <CalendarDays />
+                  {dateLabel(selected)}
+                </p>
+                <p>
+                  <MapPin />
+                  {selected.venue || 'Azhagan Murugan Temple, Hosur'}
+                </p>
+                {selected.specialTimings && (
+                  <p>
+                    <Clock />
+                    Temple hours · {clock(selected.specialTimings.open)} –{' '}
+                    {clock(selected.specialTimings.close)}
+                  </p>
+                )}
+                <div className="event-description">{selected.description}</div>
+                {selected.descriptionTA && (
+                  <details>
+                    <summary>Tamil description</summary>
+                    <p lang="ta">{selected.descriptionTA}</p>
+                  </details>
+                )}
+                <div className="fest-line crowd-info">
+                  <b>Expected crowd</b>
+                  <span>
+                    {selected.expectedCrowd.replace('-', ' ')} · {selected.crowdMultiplier}×
+                  </span>
+                </div>
+                <div className="coverage">
+                  <div className="fest-line">
+                    <b>Volunteer coverage</b>
+                    <b>
+                      {selected.volunteersAssigned ?? 0} / {selected.volunteersNeeded ?? 0}
+                    </b>
+                  </div>
+                  <progress
+                    value={selected.volunteersAssigned ?? 0}
+                    max={selected.volunteersNeeded || 1}
+                  />
+                  <div className="fest-line">
+                    <span>
+                      {gap(selected)
+                        ? gap(selected) + ' still needed'
+                        : selected.volunteersNeeded
+                          ? 'Fully assigned'
+                          : 'None requested'}
+                    </span>
+                    {!!gap(selected) && !selected.cancelled && (
+                      <button
+                        className="back"
+                        onClick={() =>
+                          save({
+                            ...selected,
+                            volunteersAssigned:
+                              (selected.volunteersAssigned ?? 0) + Math.min(gap(selected), 5),
+                          })
+                        }
+                      >
+                        + Assign {Math.min(gap(selected), 5)}
+                      </button>
+                    )}
+                  </div>
+                </div>
+                {locked && (
+                  <p className="event-note">
+                    An announcement is scheduled. Cancel it in Campaigns before rescheduling or
+                    cancelling this event.
+                  </p>
+                )}
+                <div className="fest-actions">
+                  {!selected.cancelled && (
+                    <button className="fest-btn" onClick={() => edit(selected)}>
+                      <Pencil />
+                      Edit event
+                    </button>
+                  )}
+                  {(details || (!selected.cancelled && selected.type !== 'maintenance')) && (
+                    <Link
+                      className="fest-btn primary"
+                      to={details ? '/campaigns?id=' + selected.id : '/campaigns'}
+                      state={details ? null : { festival: selected }}
+                    >
+                      {details ? <Eye /> : <Megaphone />}
+                      {details ? 'View campaign' : 'Plan campaign'}
+                    </Link>
+                  )}
+                </div>
+                <button className="back danger" disabled={locked} onClick={() => ask(true)}>
+                  {selected.cancelled ? 'Restore event' : 'Cancel event'}
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="empty-plan">
+              <CalendarPlus />
+              <h2>{day ? 'No events on this date' : 'No events in this view'}</h2>
+              <p>Choose another date or add an event.</p>
+              <button className="fest-btn" onClick={create}>
+                Create event
+              </button>
+            </div>
+          )}
+        </aside>
+      </div>
+      <Modal
+        open={!!editor}
+        title={editor && events.some((e) => e.id === editor.id) ? 'Edit event' : 'New event'}
+        size="lg"
+        onClose={() => edit(null)}
+      >
+        {editor && (
+          <EventEditor
+            event={editor}
+            events={events}
+            save={save}
+            locked={scheduled(editor)}
+            close={() => edit(null)}
+          />
+        )}
+      </Modal>
+      <Modal
+        open={confirm}
+        title={selected?.cancelled ? 'Restore event' : 'Cancel event'}
+        onClose={() => ask(false)}
+      >
+        {selected && (
+          <div className="festival">
+            <p>
+              {selected.name}{' '}
+              {selected.cancelled
+                ? 'will return to the calendar.'
+                : 'will move to Cancelled. The campaign and its announcement history will be retained.'}
+            </p>
+            <div className="fest-actions mt-4">
+              <button className="fest-btn" onClick={() => ask(false)}>
+                Go back
+              </button>
+              <button
+                className="fest-btn primary"
+                onClick={() => save({ ...selected, cancelled: !selected.cancelled })}
+              >
+                Confirm
+              </button>
             </div>
           </div>
         )}
-      </Drawer>
-
-      {/* Create event */}
-      <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Create event">
-        <CreateEventForm
-          onCreate={(event) => {
-            setExtra((prev) => [event, ...prev]);
-            setCreateOpen(false);
-            toast.success(`${event.name} added to the calendar`);
-          }}
-        />
       </Modal>
-    </>
-  );
-}
-
-function CreateEventForm({ onCreate }: { onCreate: (event: TempleEvent) => void }) {
-  const [name, setName] = useState('');
-  const [nameTA, setNameTA] = useState('');
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
-  const [type, setType] = useState<EventType>('festival');
-  const [crowd, setCrowd] = useState<ExpectedCrowd>('high');
-  const [description, setDescription] = useState('');
-  const [volunteers, setVolunteers] = useState(50);
-
-  const multiplier = { normal: 1, high: 1.6, 'very-high': 2.3, extreme: 3.1 }[crowd];
-
-  return (
-    <div className="space-y-3">
-      <Input label="Event name" value={name} onChange={(e) => setName(e.target.value)} />
-      <Input
-        label="Tamil name"
-        value={nameTA}
-        onChange={(e) => setNameTA(e.target.value)}
-        className="font-tamil"
-      />
-      <Input label="Date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-      <Select label="Type" value={type} onChange={(e) => setType(e.target.value as EventType)}>
-        {(['festival', 'special-pooja', 'annadanam', 'cultural', 'maintenance'] as EventType[]).map(
-          (t) => (
-            <option key={t} value={t}>
-              {t}
-            </option>
-          ),
-        )}
-      </Select>
-      <Select
-        label="Expected crowd"
-        value={crowd}
-        onChange={(e) => setCrowd(e.target.value as ExpectedCrowd)}
-        hint={`Crowd multiplier ×${multiplier}`}
-      >
-        {(['normal', 'high', 'very-high', 'extreme'] as ExpectedCrowd[]).map((c) => (
-          <option key={c} value={c}>
-            {c}
-          </option>
-        ))}
-      </Select>
-      <Input
-        label="Volunteers needed"
-        type="number"
-        min={0}
-        value={volunteers}
-        onChange={(e) => setVolunteers(Number(e.target.value))}
-      />
-      <Textarea
-        label="Description"
-        value={description}
-        onChange={(e) => setDescription(e.target.value)}
-      />
-      <Button
-        variant="primary"
-        fullWidth
-        disabled={!name || !date}
-        onClick={() =>
-          onCreate({
-            id: `evt-custom-${Date.now()}`,
-            name,
-            nameTA: nameTA || name,
-            nameHI: name,
-            date: new Date(`${date}T05:30:00`),
-            type,
-            description,
-            descriptionTA: description,
-            expectedCrowd: crowd,
-            crowdMultiplier: multiplier,
-            imageUrl: '/images/events/default.jpg',
-            volunteersNeeded: volunteers,
-            volunteersAssigned: 0,
-          })
-        }
-      >
-        Create event
-      </Button>
     </div>
   );
-}
-
-function Detail({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-md border border-admin-border bg-admin-navy/50 p-2.5">
-      <dt className="text-2xs uppercase tracking-wider text-slate">{label}</dt>
-      <dd className="text-xs text-ink">{value}</dd>
-    </div>
-  );
-}
-
-/** Six-week grid covering the given month, padded with neighbouring days. */
-function buildMonthGrid(month: Date): Array<{ date: Date; inMonth: boolean }> {
-  const first = new Date(month.getFullYear(), month.getMonth(), 1);
-  const start = new Date(first);
-  start.setDate(first.getDate() - first.getDay());
-
-  return Array.from({ length: 42 }, (_, i) => {
-    const date = new Date(start);
-    date.setDate(start.getDate() + i);
-    return { date, inMonth: date.getMonth() === month.getMonth() };
-  });
 }

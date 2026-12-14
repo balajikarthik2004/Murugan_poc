@@ -1,3 +1,4 @@
+import CampaignEntry from './CampaignEntry';
 import { useState } from 'react';
 import { ArrowLeft, Check, Plus, Trash2 } from 'lucide-react';
 import { formatINR } from '@shared/index';
@@ -35,13 +36,14 @@ export default function CampaignEditor({
         e.preventDefault();
         save({
           ...draft,
+          entry: draft.entry.trim(),
           name: draft.name.trim(),
           tamil: draft.tamil.trim(),
           programme: [...draft.programme].sort((a, b) => a.time.localeCompare(b.time)),
         });
       }}
     >
-      <header className="fest-head">
+      <header className="fest-head editor-head">
         <div>
           <button type="button" className="back" onClick={exit}>
             <ArrowLeft /> Campaigns
@@ -58,7 +60,21 @@ export default function CampaignEditor({
           </button>
         </div>
       </header>
-      <section className="fest-box">
+      <nav className="editor-steps">
+        {['Festival details', 'Programme', 'Budget'].map((label, i) => (
+          <button
+            type="button"
+            key={label}
+            onClick={() =>
+              document.getElementById('edit-' + i)?.scrollIntoView({ behavior: 'smooth' })
+            }
+          >
+            {i + 1}. {label}
+          </button>
+        ))}
+        <strong>{formatINR(total(draft))}</strong>
+      </nav>
+      <section id="edit-0" className="fest-box">
         <h2>Festival details</h2>
         <div className="fest-fields">
           <label>
@@ -96,16 +112,11 @@ export default function CampaignEditor({
             onChange={(e) => patch({ message: e.target.value })}
           />
         </label>
-        <label>
-          Entry, fees and participation
-          <input
-            required
-            pattern=".*\S.*"
-            placeholder="Free entry, registration instructions or fees"
-            value={draft.entry}
-            onChange={(e) => patch({ entry: e.target.value })}
-          />
-        </label>
+        <CampaignEntry
+          campaign={draft}
+          onNotes={(entry) => patch({ entry })}
+          onChange={(entryOptions) => patch({ entryOptions })}
+        />
         <fieldset>
           <legend>Cover image</legend>
           <div className="cover-picks">
@@ -135,7 +146,7 @@ export default function CampaignEditor({
           </label>
         )}
       </section>
-      <section className="fest-box">
+      <section id="edit-1" className="fest-box">
         <h2>Festival programme</h2>
         <p>Activities will appear in time order. All times are in IST.</p>
         {draft.programme.map((row, i) => (
@@ -189,7 +200,7 @@ export default function CampaignEditor({
           Add activity
         </button>
       </section>
-      <section className="fest-box">
+      <section id="edit-2" className="fest-box">
         <h2>Estimated costs</h2>
         <p>Enter quantities and unit prices in whole rupees.</p>
         {draft.costs.map((row, i) => (

@@ -1,10 +1,10 @@
-import { Metrics, Meter, useDemo } from '@/components/Portal';
+import { useDemo } from '@/components/Portal';
 import { useMemo, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { toast } from 'sonner';
-import { Package, UtensilsCrossed } from 'lucide-react';
+import { ChefHat, Clock, HandHeart, Leaf, Package, Users, UtensilsCrossed } from 'lucide-react';
 import { formatINR, formatNumber, type AnnadanamDay } from '@shared/index';
-import { getAnnadanamSchedule, getAnnadanamToday, getStaff } from '@/lib/services';
+import { getAnnadanamSchedule, getStaff } from '@/lib/services';
 import { PageTitle } from '@/components/layout';
 import {
   Badge,
@@ -19,6 +19,8 @@ import {
   TabPanel,
   Tabs,
 } from '@/components/ui';
+import './AnnadanamPage.css';
+import './ServiceSummary.css';
 import { cn } from '@/lib/cn';
 
 /** Per-meal consumption used to project inventory need. */
@@ -33,23 +35,29 @@ const INVENTORY = [
 ];
 
 export default function AnnadanamPage() {
-  const today = useMemo(() => getAnnadanamToday(), []);
-  const schedule = useMemo(() => getAnnadanamSchedule(14), []);
+  const plan = useMemo(() => getAnnadanamSchedule(14), []);
+  const [served, saveServed] = useDemo<number>('served.' + plan[0].date.getTime(), plan[0].servedMeals);
+  const today = { ...plan[0], servedMeals: served };
+  const schedule = [today, ...plan.slice(1)];
+  const [days, setDays] = useState(7);
+  const [openOnly, setOpenOnly] = useState(false);
+  const openDays = schedule.filter(day => !day.sponsorName);
   const staff = useMemo(() => getStaff(), []);
   const [selected, setSelected] = useState<AnnadanamDay | null>(null);
 
   const volunteers = useMemo(() => staff.filter((s) => s.department === 'Annadanam'), [staff]);
 
-  const weekTotal = schedule.slice(0, 7).reduce((sum, d) => sum + d.plannedMeals, 0);
-  const [indent, request] = useDemo<string[]>('indent', []);
+  const mealTotal = schedule.slice(0, days).reduce((sum, d) => sum + d.plannedMeals, 0);
+  const [indents, request] = useDemo<Record<number, string[]>>('indent.' + today.date.getTime(), {});
+  const indent = indents[days] ?? [];
   const [review, show] = useState(false);
-  const needs = INVENTORY.map((r) => ({
-    name: r.item,
-    amount: Math.ceil(weekTotal * r.perMeal - r.stock),
-    unit: r.unit,
-  }))
-    .filter((r) => r.amount > 0)
-    .map((r) => r.name + ' · ' + r.amount + ' ' + r.unit);
+  const inventory = INVENTORY.map((row) => {
+    const needed = Math.ceil(mealTotal * row.perMeal);
+    const pct = Math.floor((100 * row.stock) / Math.max(1, needed));
+    return { ...row, needed, pct, short: row.stock < needed };
+  });
+  const needs = inventory.filter((r) => r.short)
+    .map((r) => r.item + ' · ' + formatNumber(r.needed - r.stock) + ' ' + r.unit);
 
   const servedPct = Math.round((today.servedMeals / today.plannedMeals) * 100);
 
@@ -60,103 +68,111 @@ export default function AnnadanamPage() {
   }));
 
   return (
-    <>
+    <div className="meal-page">
       <PageTitle
         title="Annadhanam"
-        subtitle="Monitor meal service, queues, and kitchen readiness."
+        subtitle="Meal service, dining halls and kitchen supplies."
+        action={
+          <button className="action" onClick={() => setSelected(today)}>
+            <UtensilsCrossed size={15} /> Today's plan
+          </button>
+        }
       />
-      <div className="board">
-        <Metrics
-          items={[
-            [
-              'Meals Served Today',
-              formatNumber(today.servedMeals),
-              servedPct + '% achieved',
-              'Target: ' + today.plannedMeals,
-              servedPct,
-              UtensilsCrossed,
-            ],
-            ['Queue Waiting', 24, 'Manageable', '8 mins wait · 2 halls open', 40],
-            [
-              'Kitchen Status',
-              servedPct >= 100 ? 'Completed' : 'Cooking Dinner',
-              'On track',
-              'Live operations · Batch 3/4',
-              75,
-            ],
-            ['On-Duty Volunteers', today.volunteers, 'Serving now', 'Dining halls', 100],
-          ]}
-        />
-        <div className="wide-grid">
-          <div className="space-y-5">
-            <section className="box">
-              <h3>DINING HALL LIVE STATUS</h3>
-              <div className="split">
-                {[95, 60].map((p, i) => (
-                  <div className="entry" key={p}>
-                    <div className="row">
-                      <h2>Hall {i ? 'B' : 'A'}</h2>
-                      <span className="tag">{p}% Busy</span>
-                    </div>
-                    <p>CAPACITY: {i ? 150 : 200} SEATS</p>
-                    <Meter value={p} color={i ? 'orange' : '#dc3935'} />
-                    <p>TURNOVER IN ~{i ? 15 : 8} MINS</p>
-                  </div>
-                ))}
-              </div>
-            </section>
-            <div className="split">
-              <section className="box">
-                <h3>TODAY'S MENU</h3>
-                {today.menu.map((item) => (
-                  <div className="entry" key={item}>
-                    {item}
-                  </div>
-                ))}
-              </section>
-              <section className="box">
-                <h3>TODAY'S SPONSORS</h3>
-                <div className="entry">
-                  <p>TOTAL FUNDS RAISED</p>
-                  <h2>₹ {formatNumber(today.sponsorAmount ?? 0)}</h2>
-                </div>
-                <p className="entry">{today.sponsorName ?? 'Open for sponsorship'}</p>
-              </section>
-            </div>
-          </div>
-          <section className="box">
-            <h3>KITCHEN INVENTORY</h3>
-            {INVENTORY.map((r) => {
-              const pct = Math.round((100 * r.stock) / (weekTotal * r.perMeal));
+      <div className="service-summary">
+        <section className="panel">
+          <div className="service-ring" style={{
+            background: `conic-gradient(#ffca67 ${Math.min(100, servedPct)}%, #ffffff30 0)`,
+          }}><b>{servedPct}%</b></div>
+          <div><h2>Meals served</h2><strong>{formatNumber(today.servedMeals)}</strong>
+            <p>of {formatNumber(today.plannedMeals)} planned</p></div>
+        </section>
+        <section className="panel">
+          <Clock size={19} />
+          <div><h2>In queue</h2><strong>24</strong><p>8 min estimated wait</p></div>
+        </section>
+        <section className="panel">
+          <ChefHat size={19} />
+          <div><h2>Kitchen status</h2><strong>{served >= today.plannedMeals ? 'Complete' : 'Cooking'}</strong>
+            <p>{served >= today.plannedMeals ? 'Service finished' : formatNumber(today.plannedMeals - served) + ' meals remaining'}</p></div>
+        </section>
+        <section className="panel">
+          <Users size={19} />
+          <div><h2>Volunteers</h2><strong>{today.volunteers}</strong><p>Scheduled today</p></div>
+        </section>
+      </div>
+      <div className="meal-overview">
+        <div className="meal-service">
+          <section className="panel meal-halls">
+            <header><h2>Dining halls</h2><span>2 halls open</span></header>
+            {[
+              { name: 'Hall A', capacity: 200, occupied: 190, minutes: 8 },
+              { name: 'Hall B', capacity: 150, occupied: 90, minutes: 15 },
+            ].map(({name, capacity, occupied, minutes}) => {
+              const pct = Math.round(occupied / capacity * 100);
               return (
-                <div className="entry" key={r.item}>
-                  <div className="row">
-                    <b>{r.item}</b>
-                    {r.stock} {r.unit}
-                  </div>
-                  <p>{pct}% of weekly needs</p>
-                  <Meter
-                    value={pct}
-                    color={pct < 30 ? '#dc3935' : pct < 70 ? 'orange' : '#189459'}
-                  />
+                <div key={name}>
+                  <header><h3>{name}</h3><b className={pct >= 90 ? 'busy' : ''}>{pct}% occupied</b></header>
+                  <div className="meal-bar"><div style={{width: pct + '%', background: pct >= 90 ? '#d97633' : '#168365'}} /></div>
+                  <p><strong>{capacity - occupied} of {capacity} seats free</strong><span>Turnover ~{minutes} min</span></p>
                 </div>
               );
             })}
-            <button className="solid w-full mt-4" onClick={() => show(true)}>
-              Generate Indent Request
-            </button>
-            {indent.length > 0 && <p>Demo indent saved · {indent.length} items</p>}
+          </section>
+          <section className="panel meal-menu">
+            <header><Leaf size={17}/><h2>Today's menu</h2></header>
+            <ul>{today.menu.map(item => <li key={item}>{item}</li>)}</ul>
+          </section>
+          <section className="panel meal-sponsor">
+            <header><HandHeart size={18}/><h2>Today's sponsor</h2></header>
+            <strong>{formatINR(today.sponsorAmount ?? 0)}</strong>
+            <p>{today.sponsorName ?? 'Open for sponsorship'}</p>
+            <button className="action" onClick={() => setSelected(today)}>View sponsorship</button>
           </section>
         </div>
-        <Modal open={review} onClose={() => show(false)} title="Weekly indent request">
+        <section className="panel meal-stock">
+          <header><h2>Kitchen inventory</h2><b className={needs.length ? 'busy' : ''}>
+            {needs.length ? needs.length + ' to reorder' : 'Stock ready'}
+          </b></header>
+          <div className="meal-window">
+            <p>{formatNumber(mealTotal)} planned meals</p>
+            <div className="service-switch" aria-label="Inventory forecast" role="group">
+              {[1, 7, 14].map(n => (
+                <button key={n} aria-pressed={days === n} onClick={() => setDays(n)}>
+                  {n === 1 ? 'Today' : n + ' days'}
+                </button>
+              ))}
+            </div>
+          </div>
+          <ul>
+            {inventory.map(({ item, unit, stock, pct, short }) => (
+              <li key={item}>
+                <strong>{item}</strong>
+                <span>{formatNumber(stock)} {unit}</span>
+                <div className="meal-bar"><div style={{
+                  width: Math.min(pct, 100) + '%',
+                  background: short ? '#c75334' : pct < 130 ? '#dfa13a' : '#168365',
+                }}/></div>
+                <span className={short ? 'short' : ''}>{pct}%</span>
+              </li>
+            ))}
+          </ul>
+          <button className="action solid" onClick={() => show(true)}>
+            <Package size={15}/> Review indent ({needs.length})
+          </button>
+          {indent.length > 0 && <p>Demo indent saved · {indent.length} items</p>}
+        </section>
+      </div>
+      <div className="board">
+        <Modal open={review} onClose={() => show(false)} title={days + "-day indent request"}>
           {needs.length
-            ? needs.map((item) => <p key={item}>{item}</p>)
+            ? needs.map((item) => <p className="border-b border-admin-border py-2 text-sm" key={item}>{item}</p>)
             : 'Stock covers planned meals.'}
           <button
             className="solid mt-3"
             disabled={!needs.length}
             onClick={() => {
-              request(needs);
+              request({ ...indents, [days]: needs });
+              toast.success('Indent saved for this session');
               show(false);
             }}
           >
@@ -173,14 +189,15 @@ export default function AnnadanamPage() {
 
         <TabPanel value="planner">
           <div className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
-            <Panel title="Planned vs served — next 14 days">
+            <Panel title="14-day meal plan">
+              <div className="meal-key mb-4"><span>Planned</span><span>Served</span></div>
               <div className="h-56">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData} margin={{ top: 4, right: 8, left: -14, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} vertical={false} />
                     <XAxis
                       dataKey="label"
-                      tick={{ fontSize: 9, fill: CHART.axis }}
+                      tick={{ fontSize: 11, fill: CHART.axis }}
                       tickLine={false}
                       axisLine={false}
                     />
@@ -193,10 +210,10 @@ export default function AnnadanamPage() {
                       contentStyle={CHART.tooltip}
                       cursor={{ fill: 'rgba(255,255,255,0.04)' }}
                     />
-                    <Bar dataKey="value" fill={CHART.gold} name="Planned" radius={[2, 2, 0, 0]} />
+                    <Bar dataKey="value" fill="#e6a12e" name="Planned" radius={[2, 2, 0, 0]} />
                     <Bar
                       dataKey="secondary"
-                      fill={CHART.green}
+                      fill="#168365"
                       name="Served"
                       radius={[2, 2, 0, 0]}
                     />
@@ -205,9 +222,14 @@ export default function AnnadanamPage() {
               </div>
             </Panel>
 
-            <Panel title="Daily schedule" bodyClassName="p-0">
+            <Panel title="Daily schedule" bodyClassName="p-0" action={
+              <button className="action" aria-pressed={openOnly} onClick={() => setOpenOnly(!openOnly)}>
+                Sponsorship open ({openDays.length})
+              </button>
+            }>
               <ul className="max-h-[22rem] divide-y divide-admin-border/60 overflow-y-auto">
-                {schedule.map((day) => (
+                {openOnly && !openDays.length && <li className="p-4">All days sponsored</li>}
+                {(openOnly ? openDays : schedule).map((day) => (
                   <li key={day.date.toISOString()}>
                     <button
                       type="button"
@@ -248,33 +270,31 @@ export default function AnnadanamPage() {
 
         <TabPanel value="inventory">
           <Panel
-            title={`Inventory — projected against ${formatNumber(weekTotal)} meals this week`}
+            title={`Inventory — projected against ${formatNumber(mealTotal)} meals · ${days === 1 ? 'today' : days + ' days'}`}
             action={
               <Button
                 variant="outline"
                 leftIcon={<Package className="h-3.5 w-3.5" />}
-                onClick={() => toast.success('Purchase order drafted (simulated)')}
+                onClick={() => show(true)}
               >
-                Draft purchase order
+                Review indent
               </Button>
             }
-            bodyClassName="p-0"
+            bodyClassName="overflow-x-auto p-0"
           >
             <table className="data-table">
               <thead>
                 <tr>
                   <th scope="col">Item</th>
                   <th scope="col">In stock</th>
-                  <th scope="col">Needed this week</th>
+                  <th scope="col">Required</th>
                   <th scope="col">Coverage</th>
                   <th scope="col">Status</th>
                 </tr>
               </thead>
               <tbody>
-                {INVENTORY.map((row) => {
-                  const needed = Math.round(row.perMeal * weekTotal);
-                  const pct = Math.min(100, Math.round((row.stock / Math.max(1, needed)) * 100));
-                  const short = row.stock < needed;
+                {inventory.map((row) => {
+                  const { needed, pct, short } = row;
                   return (
                     <tr key={row.item}>
                       <td className="text-ink">{row.item}</td>
@@ -388,6 +408,23 @@ export default function AnnadanamPage() {
               )}
             </div>
 
+            {+selected.date === +today.date && (
+              <form className="meal-update" onSubmit={event => {
+                event.preventDefault();
+                const count = Number(new FormData(event.currentTarget).get('count'));
+                saveServed(count);
+                setSelected({ ...today, servedMeals: count });
+                toast.success('Meal count updated for this session');
+              }}>
+                <label htmlFor="meal-count">Total meals served today</label>
+                <div className="flex gap-2">
+                  <input id="meal-count" name="count" type="number" min="0" max={today.plannedMeals}
+                    required defaultValue={served} className="min-w-0 flex-1 rounded-lg border border-admin-border px-3" />
+                  <button className="solid">Update count</button>
+                </div>
+                <p>Demo updates last for this session.</p>
+              </form>
+            )}
             <dl className="grid grid-cols-2 gap-2">
               <Detail label="Volunteers" value={String(selected.volunteers)} />
               <Detail
@@ -405,7 +442,7 @@ export default function AnnadanamPage() {
                   variant="outline"
                   fullWidth
                   className="mt-2"
-                  onClick={() => toast.info('Sponsorship request sent to the donor desk')}
+                  onClick={() => toast.info('Sponsorship request simulated')}
                 >
                   Request sponsorship
                 </Button>
@@ -425,7 +462,7 @@ export default function AnnadanamPage() {
           </div>
         )}
       </Drawer>
-    </>
+    </div>
   );
 }
 

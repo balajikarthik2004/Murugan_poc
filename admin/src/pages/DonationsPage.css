@@ -1,0 +1,38 @@
+﻿.giving-page { font-size:12px; font-variant-numeric:tabular-nums; }
+.giving-page .page-banner { background-image:none; }
+.giving-page .service-summary section:first-child { display:block; }
+.giving-track, .giving-stack { height:9px; border-radius:8px; overflow:hidden; display:flex; margin:4px 0 12px; }
+.giving-track { height:5px; background:#ffffff38; margin:10px 0 0; }
+.giving-track div { background:#ffca67; }
+.giving-insights { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr); gap:15px; }
+.giving-insights section, .giving-records { padding:18px; min-width:0; }
+.giving-insights header, .giving-filters, .giving-insights button.action {
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+}
+.giving-insights header { justify-content:space-between; }
+.giving-insights h2 { font-size:15px; font-weight:700; }
+.giving-total { margin:13px 0; font-size:21px; font-weight:700; }
+.giving-total span { color:#586d67; font-size:11px; font-weight:500; margin-left:10px; }
+.giving-fund { display:grid; grid-template-columns:9px 1fr 48px minmax(84px,auto); gap:8px; align-items:center; padding:7px 0; }
+.giving-fund i { height:9px; border-radius:3px; }
+.giving-fund span, .giving-fund b { text-align:right; }
+.giving-fund span { color:#586d67; }
+.giving-filters { margin-bottom:12px; gap:14px; }
+.giving-filters select, .giving-form select, .giving-form input {
+  border:1px solid #ddd3c2; background:#fffdf8; border-radius:8px; padding:8px 12px;
+}
+.giving-form, .giving-form label { display:grid; gap:8px; font-size:13px; }
+.giving-form { gap:16px; }
+.giving-form p { color:#586d67; }
+.giving-page [role=tab][aria-selected=true] { color:#105440; border-color:#168365; }
+.giving-page [role=tab] { font-size:13px; padding:12px 15px; }
+.giving-records .text-2xs { font-size:11px; }
+@media(max-width:1190px) { .giving-page .service-summary strong { font-size:20px; } }
+@media(max-width:980px) { .giving-insights { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:620px) {
+  .giving-insights section, .giving-records { padding:12px; }
+  .giving-page [role=tab] { font-size:11px; padding:10px 7px; }
+  .giving-filters { gap:8px; }
+  .giving-filters select { max-width:48%; padding:8px; }
+  .giving-page .service-summary strong { font-size:18px; }
+}

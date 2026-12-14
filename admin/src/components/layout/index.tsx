@@ -36,17 +36,6 @@ const menu = [
   ['/donations', 'Donations & Funds', IndianRupee],
   ['/annadanam', 'Annadhanam', Utensils],
 ] as const;
-const tools = [
-  ['/overview', 'Operations overview'],
-  ['/crowd/alerts', 'Alerts'],
-  ['/crowd/incidents', 'Incidents'],
-  ['/queue', 'Queue & Tokens'],
-  ['/queue/slots', 'Slot Management'],
-  ['/seva', 'Seva Manager'],
-  ['/notifications', 'Notifications'],
-  ['/reports', 'Reports'],
-  ['/settings', 'Settings'],
-];
 export function AdminShell({ children }: { children: ReactNode }) {
   const { user, logout: clearSession } = useAuthStore();
   const navigate = useNavigate();
@@ -56,7 +45,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   }
   const [small, collapse] = useState(false);
   const [mobile, show] = useState(false);
-  const [panel, set] = useState('');
+  const [alertsOpen, setAlertsOpen] = useState(false);
   const { pathname } = useLocation();
   const now = useClock();
   useLiveCrowd();
@@ -67,7 +56,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   );
   useEffect(() => {
     show(false);
-    set('');
+    setAlertsOpen(false);
     window.scrollTo(0, 0);
   }, [pathname]);
   if (!user) return null;
@@ -77,7 +66,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       className={'portal ' + (small ? 'mini ' : '') + (mobile ? 'reveal' : '')}
       onKeyDown={(e) => {
         if (e.key === 'Escape') {
-          set('');
+          setAlertsOpen(false);
           show(false);
         }
       }}
@@ -170,50 +159,32 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <button
             aria-label="Notifications"
             className="relative"
-            onClick={() => set(panel === 'alerts' ? '' : 'alerts')}
+            aria-expanded={alertsOpen}
+            onClick={() => setAlertsOpen(!alertsOpen)}
           >
             <Bell />
             <sup>{alerts.length}</sup>
           </button>
-          <button
-            className="avatar"
-            aria-label="Admin tools"
-            onClick={() => set(panel === 'tools' ? '' : 'tools')}
-          >
-            {initial}
-          </button>
-          {panel && (
+          <div className="portal-profile" title={user.name}>
+            <span className="avatar" aria-hidden="true">{initial}</span>
+            <span className="hidden xl:block truncate">{user.name}</span>
+          </div>
+          {alertsOpen && (
             <>
               <button
                 className="fixed inset-0 cursor-default"
                 aria-label="Close panel"
-                onClick={() => set('')}
+                onClick={() => setAlertsOpen(false)}
               />
               <div className="portal-menu box">
-                {panel === 'alerts' ? (
-                  <>
-                    <h2>Active alerts</h2>
-                    {alerts.slice(0, 5).map((a) => (
-                      <Link to="/crowd/alerts" key={a.id}>
-                        <b>{a.zoneName}</b>
-                        <p>{a.message}</p>
-                      </Link>
-                    ))}
-                    <Link to="/crowd/alerts">View all alerts</Link>
-                  </>
-                ) : (
-                  <>
-                    <h2>{user.name}</h2>
-                    {tools
-                      .filter(([p]) => canAccess(user.role, p))
-                      .map(([p, l]) => (
-                        <Link key={p} onClick={() => set('')} to={p}>
-                          {l}
-                        </Link>
-                      ))}
-                    <button onClick={logout}>Logout</button>
-                  </>
-                )}
+                <h2>Active alerts</h2>
+                {alerts.slice(0, 5).map((a) => (
+                  <Link to="/crowd/alerts" key={a.id} onClick={() => setAlertsOpen(false)}>
+                    <b>{a.zoneName}</b>
+                    <p>{a.message}</p>
+                  </Link>
+                ))}
+                <Link to="/crowd/alerts" onClick={() => setAlertsOpen(false)}>View all alerts</Link>
               </div>
             </>
           )}

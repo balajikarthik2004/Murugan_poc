@@ -1,3 +1,4 @@
+import CampaignEntry from './CampaignEntry';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import {
@@ -13,7 +14,6 @@ import {
   Plus,
   Printer,
   Send,
-  Ticket,
   Trash2,
   ArrowLeft,
 } from 'lucide-react';
@@ -35,6 +35,11 @@ import {
   fromEvent,
   total,
 } from '@/lib/campaigns';
+import CampaignLibrary from './CampaignLibrary';
+import { campaignStatus, eventMismatch, exportBudget } from '@/lib/campaigns';
+import { Download } from 'lucide-react';
+import { format } from 'date-fns';
+import './Planning.css';
 import CampaignEditor from './CampaignEditor';
 import './CampaignsPage.css';
 
@@ -209,7 +214,10 @@ export default function CampaignsPage() {
   const today = dateInIndia(now);
   const preview = params.has('preview');
   const campaigns = store?.campaigns ?? [];
-  const current = campaigns.find((c) => c.id === params.get('id')) ?? campaigns[0];
+  const current = campaigns.find((c) => c.id === params.get('id'));
+  const event = getEvents().find((e) => e.id === current?.id);
+  const conflict = current && eventMismatch(current, event);
+  const library = !current;
   const notices = store?.notices.filter((n) => n.campaignId === current?.id) ?? [];
   const pending = notices.find((n) => n.at > +now);
   function select(id: string, view = false) {
@@ -249,12 +257,21 @@ export default function CampaignsPage() {
       window.scrollTo(0, 0);
     }
   }
+  function duplicate(c: Campaign) {
+    edit({ ...c, id: crypto.randomUUID(), name: c.name + ' (copy)', date: '', pledged: 0 });
+    window.scrollTo(0, 0);
+  }
   if (editing)
     return (
       <CampaignEditor
         initial={editing}
-        cancel={() => edit(null)}
+        cancel={() => {
+          edit(null);
+          if (!current) setParams({});
+        }}
         save={(draft) => {
+          if (!draft.entry.trim() && !draft.entryOptions?.length)
+            return toast.error('Add entry instructions or an entry type.');
           if (!draft.message.trim()) return toast.error('Enter an announcement.');
           const list = campaigns.some((c) => c.id === draft.id)
             ? campaigns.map((c) => (c.id === draft.id ? draft : c))
@@ -267,16 +284,8 @@ export default function CampaignsPage() {
         }}
       />
     );
-  const expired = current?.date < today;
-  const status = pending
-    ? 'Scheduled'
-    : expired
-      ? 'Ended'
-      : !notices.length
-        ? 'Draft'
-        : notices[0].body === announcementText(current)
-          ? 'Announced'
-          : 'Revised draft';
+  const expired = !!current && current.date < today;
+  const status = conflict ? 'Review needed' : current ? campaignStatus(current, notices, now) : '';
   const add = (
     <button className="fest-btn primary" onClick={() => show('New campaign')}>
       <Plus />
@@ -286,7 +295,7 @@ export default function CampaignsPage() {
   const send = (
     <button
       className="fest-btn primary"
-      disabled={expired || !!pending}
+      disabled={expired || !!pending || conflict}
       onClick={() => show('Announce festival')}
     >
       <Megaphone />
@@ -306,6 +315,7 @@ export default function CampaignsPage() {
             <div className="fest-actions">
               <button
                 className="fest-btn"
+                disabled={conflict}
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(announcementText(current));
@@ -318,7 +328,7 @@ export default function CampaignsPage() {
                 <Copy />
                 Copy text
               </button>
-              <button className="fest-btn" onClick={() => window.print()}>
+              <button className="fest-btn" disabled={conflict} onClick={() => window.print()}>
                 <Printer />
                 Print / PDF
               </button>
@@ -328,8 +338,14 @@ export default function CampaignsPage() {
         ) : (
           <>
             <div>
-              <h1>Festival campaigns</h1>
-              <p>Plan the programme, estimate costs and announce upcoming festivals.</p>
+              {!library && (
+                <button className="back" onClick={() => setParams({})}>
+                  <ArrowLeft />
+                  All campaigns
+                </button>
+              )}
+              <h1>{library ? 'Festival campaigns' : 'Campaign details'}</h1>
+              {library && <p>Manage festival programmes, funding and devotee announcements.</p>}
             </div>
             <div className="fest-actions">
               <Link className="fest-btn" to="/events">
@@ -342,10 +358,7 @@ export default function CampaignsPage() {
         )}
       </header>
       {!current ? (
-        <section className="fest-box">
-          <h2>Plan your first festival</h2>
-          <p>Choose a calendar event or start with a blank campaign.</p>
-        </section>
+        <CampaignLibrary store={store} view={select} start={start} now={now} copy={duplicate} />
       ) : (
         <>
           {!preview && (
@@ -390,6 +403,46 @@ export default function CampaignsPage() {
               </div>
             </div>
           )}
+          {!preview && (
+            <div className="campaign-utilities">
+              {event && (
+                <Link className="back" to={'/events?id=' + event.id}>
+                  <CalendarDays />
+                  View event
+                </Link>
+              )}
+              <button className="back" onClick={() => duplicate(current)}>
+                <Copy />
+                Duplicate
+              </button>
+              <button className="back" onClick={() => exportBudget(current)}>
+                <Download />
+                Budget CSV
+              </button>
+            </div>
+          )}
+          {conflict && preview && (
+            <div className="scheduled">
+              This event has changed. Return to the campaign to review it before sharing.
+            </div>
+          )}
+          {conflict && event && !preview && (
+            <div className="fest-line scheduled">
+              {event.cancelled
+                ? 'This event is cancelled. Restore it in Events to enable announcements.'
+                : 'The calendar date has changed to ' +
+                  format(event.date, 'd MMM yyyy') +
+                  '. Review the programme before announcing.'}
+              {!event.cancelled && !pending && (
+                <button
+                  className="fest-btn"
+                  onClick={() => edit({ ...current, date: format(event.date, 'yyyy-MM-dd') })}
+                >
+                  Review new date
+                </button>
+              )}
+            </div>
+          )}
           {!preview && pending && (
             <div className="fest-line scheduled">
               <span>Scheduled for {timestamp(pending.at)} · Cancel to edit this campaign.</span>
@@ -432,10 +485,21 @@ export default function CampaignsPage() {
                 </div>
                 <div className="fest-intro">
                   <p>{current.message}</p>
-                  <div>
-                    <Ticket />
-                    <span>{current.entry}</span>
-                  </div>
+                  <CampaignEntry
+                    key={current.id}
+                    campaign={current}
+                    onChange={
+                      preview || pending
+                        ? undefined
+                        : (entryOptions) => {
+                            const campaigns = store.campaigns.map((c) =>
+                              c.id === current.id ? { ...c, entryOptions } : c,
+                            );
+                            if (persist({ ...store, campaigns }))
+                              toast.success('Entry options saved');
+                          }
+                    }
+                  />
                 </div>
               </section>
               <Schedule campaign={current} />
@@ -492,7 +556,12 @@ export default function CampaignsPage() {
             </button>
             <h3>From the event calendar</h3>
             {getEvents()
-              .filter((e) => e.type !== 'maintenance' && e.date >= new Date(today + 'T00:00:00'))
+              .filter(
+                (e) =>
+                  !e.cancelled &&
+                  e.type !== 'maintenance' &&
+                  e.date >= new Date(today + 'T00:00:00'),
+              )
               .map((e) => (
                 <button key={e.id} onClick={() => start(e)}>
                   <div>
@@ -510,7 +579,7 @@ export default function CampaignsPage() {
               ))}
           </div>
         )}
-        {dialog === 'Announce festival' && (
+        {dialog === 'Announce festival' && current && (
           <Announce
             campaign={current}
             submit={(n) => {
@@ -521,7 +590,7 @@ export default function CampaignsPage() {
             }}
           />
         )}
-        {dialog === 'Copy announcement' && (
+        {dialog === 'Copy announcement' && current && (
           <textarea
             className="w-full"
             readOnly
@@ -540,7 +609,7 @@ export default function CampaignsPage() {
             Cancel {timestamp(pending.at)} announcement
           </button>
         )}
-        {dialog === 'Delete draft' && (
+        {dialog === 'Delete draft' && current && (
           <div className="festival">
             <p>Delete the draft for {current.name}? This cannot be undone.</p>
             <button

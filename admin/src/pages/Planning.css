@@ -1,0 +1,822 @@
+.plan-stats,
+.event-layout,
+.feature-row,
+.form-duo {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.plan-stats button,
+.planner-tools,
+.plan-switch,
+.plan-switch button,
+.event-row,
+.legend,
+.event-body > p,
+.featured p,
+.campaign-utilities,
+.editor-steps {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.plan-stats button {
+  background: #fffdf8;
+  text-align: left;
+  padding: 16px 18px;
+  border: 1px solid #e6dfd3;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 550;
+  color: #54645c;
+  box-shadow: 0 2px 6px #291b0906;
+  gap: 14px;
+}
+.plan-stats button:hover,
+.plan-stats button[aria-pressed='true'] {
+  border-color: #7d9f8d;
+  background: #f6faf4;
+}
+.plan-stats strong {
+  display: block;
+  font-size: 25px;
+  color: #092f25;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+.plan-stats button > svg:first-child {
+  background: #e2f2e9;
+  color: #176247;
+  border-radius: 13px;
+  padding: 11px;
+  height: 43px;
+  width: 43px;
+}
+.plan-stats button:nth-child(2) > svg:first-child {
+  color: #a35215;
+  background: #ffecd6;
+}
+.plan-stats button:nth-child(3) > svg:first-child {
+  color: #36627c;
+  background: #e6eff4;
+}
+.plan-stats button > svg:last-child {
+  margin-left: auto;
+}
+.planner-tools {
+  flex-wrap: wrap;
+  margin: 19px 0 16px;
+}
+.plan-switch {
+  background: #ebe7de;
+  border: 1px solid #e3dccf;
+  padding: 3px;
+  border-radius: 11px;
+  gap: 3px;
+  margin-right: auto;
+}
+.plan-switch button {
+  font-size: 12px;
+  font-weight: 650;
+  padding: 8px 13px;
+  border-radius: 8px;
+}
+.plan-switch button[aria-pressed='true'] {
+  background: #103e32;
+  color: white;
+  box-shadow: 0 1px 3px #11251b15;
+}
+.festival .plan-search {
+  position: relative;
+  min-width: 170px;
+  flex: 1;
+  max-width: 320px;
+}
+.plan-search svg {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 12px;
+  color: #69766b;
+}
+.festival .planner-tools select,
+.festival .plan-search input[type='search'] {
+  margin: 0;
+  font-size: 12px;
+  height: 40px;
+  background: #fffdf8;
+}
+.festival .plan-search input[type='search'] {
+  padding-left: 36px;
+}
+.festival .planner-tools select {
+  width: auto;
+}
+.event-layout,
+.feature-row {
+  grid-template-columns: minmax(0, 1.95fr) minmax(330px, 1fr);
+  align-items: start;
+}
+.event-main {
+  display: grid;
+  gap: 17px;
+  min-width: 0;
+}
+.event-main,
+.event-layout > * {
+  min-width: 0;
+}
+.festival .calendar {
+  padding: 18px;
+}
+.calendar .fest-btn {
+  padding: 7px 10px;
+}
+.calendar h2,
+.collection h2 {
+  font-size: 18px;
+}
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: 17px 0 14px;
+  border-radius: 12px;
+  overflow: hidden;
+  gap: 1px;
+  background: #e9e4d8;
+  border: 1px solid #e9e4d8;
+}
+.month-grid strong {
+  background: #f4f1e8;
+  text-align: center;
+  padding: 8px 0;
+  font-size: 10.5px;
+  color: #657369;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.month-grid button {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: start;
+  min-height: 76px;
+  padding: 5px 6px;
+  background: #fffdf9;
+  transition: background 0.2s;
+  text-align: left;
+  min-width: 0;
+}
+.month-grid button.outside {
+  color: #a6a698;
+  background: #faf8f1;
+}
+.month-grid button:hover {
+  background: #f4f6ee;
+}
+.month-grid button[aria-pressed='true'] {
+  background: #eaf3ed;
+  box-shadow: inset 0 0 0 2px #327054;
+}
+.month-grid button:focus-visible {
+  outline: 2px solid #cb8824;
+  outline-offset: -2px;
+}
+.month-grid button b {
+  font-size: 12px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+.month-grid .today b {
+  background: #103e32;
+  color: white;
+  border-radius: 100%;
+}
+.festival .event-chip,
+.phase {
+  font-size: 10.5px;
+  font-weight: 650;
+  padding: 3px 9px;
+  border-radius: 16px;
+  color: var(--chip, #14604c);
+  background: var(--tint, #e3f3ea);
+}
+.festival .month-grid .event-chip {
+  width: 100%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  border-left: 3px solid var(--chip);
+  border-radius: 4px;
+  padding: 3px 5px;
+  font-size: 10px;
+}
+.festival .festival,
+.legend .festival {
+  --chip: #955214;
+  --tint: #ffebca;
+}
+.special-pooja {
+  --chip: #6d477f;
+  --tint: #f2e8fb;
+}
+.annadanam {
+  --chip: #14775a;
+  --tint: #dff4ea;
+}
+.cultural {
+  --chip: #315b8f;
+  --tint: #e2eeff;
+}
+.maintenance {
+  --chip: #a44334;
+  --tint: #ffe8e1;
+}
+.legend {
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  color: #56695d;
+  font-size: 11px;
+  font-weight: 550;
+}
+.legend span:before {
+  display: inline-block;
+  content: '';
+  width: 7px;
+  height: 7px;
+  background: var(--chip);
+  border-radius: 50%;
+  margin-right: 5px;
+}
+.event-list .fest-line {
+  margin-bottom: 12px;
+}
+.event-row {
+  width: 100%;
+  padding: 12px 10px;
+  text-align: left;
+  border-radius: 10px;
+  gap: 12px;
+}
+.event-row:hover,
+.event-row[aria-pressed='true'] {
+  background: #eff3ec;
+}
+.event-row img {
+  width: 52px;
+  height: 45px;
+  object-fit: cover;
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+.event-row > div {
+  flex: 1;
+}
+.event-row > div span {
+  display: block;
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.event-row > svg {
+  color: #6a7d70;
+}
+.event-list small,
+.collection small {
+  background: #eeeade;
+  color: #4c6055;
+  padding: 2px 8px;
+  border-radius: 30px;
+}
+.festival .event-detail {
+  padding: 0;
+  overflow: hidden;
+  scroll-margin-top: 74px;
+}
+.event-cover,
+.featured {
+  display: flex;
+  align-items: start;
+  justify-content: end;
+  flex-direction: column;
+  background-position: center;
+  background-size: cover;
+  background-color: #0c392e;
+  color: #fff;
+  padding: 22px;
+  min-height: 176px;
+}
+.event-cover span {
+  padding: 4px 10px;
+  background: #fff2d8;
+  color: #764410;
+  font-weight: 700;
+  font-size: 11px;
+  border-radius: 30px;
+  margin-bottom: auto;
+}
+.event-cover h2,
+.featured h2 {
+  font-size: 23px;
+  letter-spacing: -0.03em;
+  margin: 18px 0 3px;
+  line-height: 1.23;
+}
+.event-cover [lang='ta'],
+.featured [lang='ta'] {
+  color: #ffe0a4;
+  font-family: 'Noto Sans Tamil', sans-serif;
+}
+.event-body {
+  padding: 20px;
+}
+.event-body > p {
+  color: #1a4137;
+  font-weight: 550;
+  font-size: 12px;
+  margin-top: 13px;
+}
+.event-body > p svg {
+  color: #98713d;
+}
+.event-description {
+  color: #54645c;
+  font-size: 12.5px;
+  margin: 14px 0 8px;
+  line-height: 1.7;
+}
+.event-body details {
+  font-size: 11px;
+  color: var(--muted);
+}
+.event-body summary {
+  cursor: pointer;
+}
+.crowd-info {
+  font-size: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+}
+.crowd-info span {
+  text-transform: capitalize;
+  color: #734116;
+  background: #fff0d8;
+  padding: 3px 10px;
+  border-radius: 15px;
+}
+.coverage {
+  padding: 15px;
+  border-radius: 12px;
+  background: #f3f3ea;
+  margin-bottom: 16px;
+  font-size: 12px;
+}
+.planning progress,
+.fund-report progress {
+  width: 100%;
+  height: 7px;
+  display: block;
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 11px 0;
+  accent-color: #147256;
+}
+.festival progress::-webkit-progress-bar {
+  background: #dfdfd2;
+}
+.festival progress::-webkit-progress-value {
+  background: #147256;
+  border-radius: 12px;
+}
+.event-body .fest-btn {
+  flex: auto;
+  padding: 10px;
+  font-size: 11.5px;
+}
+.event-body > .danger {
+  font-size: 11px;
+  margin: 18px auto 0;
+}
+.empty-plan {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  flex-direction: column;
+  gap: 14px;
+  padding: 38px 18px;
+}
+.empty-plan > svg {
+  width: 35px;
+  height: 35px;
+  color: #b67820;
+}
+.form-duo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.event-form {
+  display: grid;
+  gap: 15px;
+}
+.event-form [role='alert'],
+.event-note {
+  padding: 10px;
+  background: #fff2da;
+  border-radius: 8px;
+}
+.form-save {
+  position: sticky;
+  bottom: -14px;
+  background: #fffdf8;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  justify-content: end;
+}
+.feature-row {
+  align-items: stretch;
+  margin-bottom: 18px;
+}
+.featured {
+  padding: 27px 32px;
+  border-radius: 17px;
+  justify-content: center;
+  min-height: 265px;
+}
+.featured > span {
+  color: #ffe3a2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-shadow: 0 1px 4px #0006;
+}
+.featured h2 {
+  font-size: clamp(26px, 3vw, 40px);
+  margin: 13px 0 4px;
+  text-shadow: 0 2px 8px #0005;
+}
+.featured p {
+  color: white;
+  font-weight: 600;
+  margin: 14px 0 20px;
+  text-shadow: 0 1px 4px #0009;
+}
+.featured .fest-btn:first-child {
+  color: #142e23;
+  background: #f6c461;
+  border-color: transparent;
+}
+.featured .fest-btn:last-child {
+  color: #fff;
+  background: #123d32bf;
+  border-color: #ffffff70;
+}
+.featured .fest-btn:hover {
+  filter: brightness(1.1);
+}
+.fund-report {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.fund-report > strong {
+  font-size: 30px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  margin-top: 12px;
+}
+.fund-report progress {
+  height: 9px;
+  margin: 20px 0;
+}
+.fund-report .fest-line,
+.plan-cost {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.fund-report b,
+.plan-cost b {
+  display: block;
+  font-size: 16px;
+  color: var(--pine);
+  margin-top: 2px;
+}
+.collection .planner-tools {
+  margin: 18px 0;
+}
+.collection .plan-search {
+  max-width: none;
+}
+.campaign-item {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+.campaign-item .event-row {
+  padding: 16px;
+}
+.campaign-item .event-row img {
+  width: 74px;
+  height: 55px;
+}
+.campaign-item .event-row b {
+  font-size: 16px;
+}
+.plan-cost {
+  background: #f4f4eb;
+  padding: 14px 20px;
+}
+.campaign-item .fest-actions,
+.campaign-utilities {
+  padding: 15px 18px;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.campaign-item .back:last-child {
+  margin-left: auto;
+}
+.opportunity > p {
+  margin-bottom: 6px;
+}
+.opportunity .event-row {
+  border-bottom: 1px solid #ede9de;
+  border-radius: 0;
+  padding: 12px 2px;
+}
+.opportunity .back {
+  margin-top: 15px;
+  justify-content: start;
+}
+.campaign-utilities {
+  justify-content: end;
+  padding: 0 0 17px;
+}
+.campaign-utilities .back {
+  font-size: 11.5px;
+  color: #4c6355;
+}
+.editor-steps {
+  position: sticky;
+  top: 54px;
+  padding: 13px 15px;
+  margin-bottom: 14px;
+  z-index: 5;
+  border-radius: 12px;
+  border: 1px solid #dcd7c9;
+  background: #f6f4eb;
+  font-size: 12px;
+  font-weight: 600;
+  gap: 20px;
+}
+.editor-steps strong {
+  font-size: 14px;
+  margin-left: auto;
+}
+.editor-steps button:hover {
+  text-decoration: underline;
+}
+.editor section[id] {
+  scroll-margin-top: 120px;
+}
+@media (min-width: 1050px) {
+  .event-detail {
+    position: sticky;
+    top: 69px;
+  }
+}
+@media (max-width: 1170px) {
+  .planner-tools .plan-search {
+    max-width: none;
+  }
+  .planning .planner-tools .plan-switch {
+    width: 100%;
+    justify-content: center;
+  }
+  .plan-switch button {
+    flex: 1;
+    justify-content: center;
+  }
+  .plan-stats button {
+    padding: 12px;
+    gap: 8px;
+  }
+  .plan-stats button > svg:last-child {
+    display: none;
+  }
+  .plan-stats button > svg:first-child {
+    width: 36px;
+    height: 36px;
+    padding: 9px;
+  }
+}
+@media (max-width: 1049px) {
+  .event-layout,
+  .feature-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .event-cover {
+    min-height: 200px;
+  }
+  .event-list {
+    max-height: 410px;
+    overflow: auto;
+  }
+  .month-grid button {
+    min-height: 62px;
+  }
+  .fund-report > strong {
+    font-size: 23px;
+  }
+  .event-detail {
+    position: static;
+  }
+  .feature-row,
+  .event-layout {
+    gap: 14px;
+  }
+}
+@media (max-width: 650px) {
+  .plan-stats {
+    gap: 6px;
+  }
+  .plan-stats button {
+    font-size: 10px;
+    display: block;
+    padding: 10px;
+    line-height: 1.35;
+  }
+  .plan-stats button > svg:first-child {
+    display: none;
+  }
+  .plan-stats strong {
+    font-size: 21px;
+    margin-top: 4px;
+  }
+  .festival .planner-tools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .planner-tools .plan-switch,
+  .planner-tools .plan-search {
+    grid-column: 1/-1;
+    max-width: none;
+  }
+  .festival .planner-tools select {
+    font-size: 11.5px;
+    padding: 7px;
+    width: 100%;
+  }
+  .festival .calendar,
+  .festival .collection,
+  .festival .event-list,
+  .festival .opportunity {
+    padding: 12px;
+  }
+  .calendar h2 {
+    font-size: 15px;
+  }
+  .calendar .fest-btn {
+    padding: 6px 7px;
+  }
+  .month-grid button {
+    padding: 4px 1px;
+    min-height: 47px;
+    justify-content: center;
+    align-content: start;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  .month-grid button b {
+    width: 100%;
+    font-size: 11px;
+  }
+  .month-grid .today b {
+    border-radius: 7px;
+  }
+  .festival .month-grid .event-chip {
+    width: 6px;
+    height: 6px;
+    font-size: 0;
+    background: var(--chip);
+    border: none;
+    border-radius: 100%;
+    padding: 0;
+  }
+  .month-grid strong {
+    font-size: 9px;
+  }
+  .legend {
+    font-size: 10px;
+    gap: 6px 11px;
+  }
+  .event-row {
+    gap: 8px;
+    padding: 12px 6px;
+  }
+  .event-row .event-chip {
+    display: none;
+  }
+  .event-row img {
+    width: 42px;
+    height: 40px;
+  }
+  .event-row > div span {
+    font-size: 10px;
+  }
+  .event-form .form-duo {
+    grid-template-columns: 1fr;
+  }
+  .event-form input {
+    max-width: 100%;
+  }
+  .featured {
+    padding: 20px 17px;
+    min-height: 230px;
+    background-position: 60% center;
+  }
+  .featured .fest-btn {
+    padding: 10px;
+    font-size: 11px;
+  }
+  .featured h2 {
+    font-size: 30px;
+  }
+  .campaign-item .event-row {
+    padding: 10px;
+  }
+  .campaign-item .event-row img {
+    width: 44px;
+    height: 44px;
+  }
+  .campaign-item .event-row b {
+    font-size: 13px;
+  }
+  .campaign-item .fest-actions,
+  .campaign-utilities {
+    gap: 10px;
+    padding: 12px;
+  }
+  .campaign-item .back,
+  .campaign-utilities .back {
+    font-size: 10.5px;
+    gap: 4px;
+  }
+  .campaign-item .back svg,
+  .campaign-utilities .back svg {
+    width: 13px;
+  }
+  .plan-cost {
+    padding: 12px;
+    font-size: 10px;
+  }
+  .plan-cost b {
+    font-size: 13px;
+  }
+  .editor-steps {
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    top: 50px;
+  }
+  .editor-steps strong {
+    display: none;
+  }
+}
+
+.day-picker {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  background: #f6f3e9;
+}
+.day-picker label {
+  color: #42594c;
+}
+.day-picker select {
+  color: var(--pine);
+}
+@media (min-width: 1050px) {
+  .festival .month-grid .event-chip {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-height: 1.3;
+  }
+  .event-detail {
+    max-height: calc(100dvh - 87px);
+    overflow-y: auto !important;
+  }
+}
+@media (max-width: 450px) {
+  .editor-steps {
+    gap: 6px;
+    font-size: 10px;
+  }
+}
