@@ -78,7 +78,7 @@ export function Header() {
       transition={{ duration: 0.7, delay: landing ? 0.45 : 0, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
         landing
-          ? 'fixed inset-x-0 top-3 z-50 px-4 sm:px-6'
+          ? 'fixed inset-x-0 top-3 z-50'
           : 'sticky top-0 z-40 border-b border-line/80 bg-[#FBF6EE]/95 backdrop-blur-md supports-[backdrop-filter]:bg-[#FBF6EE]/88',
       )}
       onKeyDown={(event) => {
@@ -89,10 +89,10 @@ export function Header() {
     >
       <div
         className={cn(
-          'mx-auto flex w-full items-center justify-between gap-3 lg:gap-6',
+          'flex items-center justify-between gap-3 lg:gap-6',
           landing
-            ? 'min-h-[3.75rem] max-w-[82rem] rounded-full border border-[#D99628]/50 bg-[#FFFFFF] px-5 py-1.5 shadow-[0_14px_38px_-12px_rgba(11,48,38,0.35)] sm:px-7'
-            : 'min-h-[4.25rem] max-w-[82rem] px-5 py-2',
+            ? 'page-content min-h-[3.75rem] rounded-full border border-[#D99628]/50 bg-[#FFFFFF] px-5 py-1.5 shadow-[0_14px_38px_-12px_rgba(11,48,38,0.35)] sm:px-7'
+            : 'container-page min-h-[4.25rem] py-2',
         )}
       >
         {/* ------------------------------------------------- Brand lockup */}
@@ -183,7 +183,7 @@ export function Header() {
         aria-label={t('a11y.openMenu')}
         className="max-h-[78dvh] overflow-auto border-t border-line bg-ivory-hi lg:hidden"
       >
-        <div className="mx-auto grid w-full max-w-[82rem] gap-x-8 gap-y-5 px-5 py-6 sm:grid-cols-3">
+        <div className="container-page grid gap-x-8 gap-y-5 py-6 sm:grid-cols-3">
           {SHEET_GROUPS.map((group) => (
             <div key={group.titleKey}>
               <p className="eyebrow-gold mb-2">{t(group.titleKey)}</p>

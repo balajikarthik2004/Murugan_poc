@@ -41,7 +41,7 @@ export default function ContactPage() {
             <iframe
               title={t('contact.addressTitle')}
               src={embedUrl}
-              className="h-[22rem] w-full border-0"
+              className="h-full min-h-[22rem] w-full border-0"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
               allowFullScreen

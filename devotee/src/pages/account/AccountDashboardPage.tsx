@@ -1,3 +1,4 @@
+import { EventSeva } from '@/components/temple/EventSeva';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -388,7 +389,7 @@ export default function AccountDashboardPage() {
             <div className="omg-card-lg flex flex-col justify-between p-4">
               <div className="flex items-start gap-3">
                 <img
-                  src={`${TEMPLE_ASSETS}darshan-gopuram.png`}
+                  src={`${TEMPLE_ASSETS}darshan-gopuram.jpg`}
                   alt=""
                   className="h-16 w-16 shrink-0 rounded-xl object-cover"
                 />
@@ -626,7 +627,8 @@ export default function AccountDashboardPage() {
               <p className="relative z-10 mt-2.5 line-clamp-2 text-xs leading-relaxed text-white/80">
                 {localised(nextEvent, 'description')}
               </p>
-              <div className="relative z-10 mt-4 flex items-center justify-between gap-3">
+              <div className="relative z-10 mt-4 flex flex-wrap items-center gap-3">
+                <EventSeva event={nextEvent} />
                 <Link
                   to="/account/calendar"
                   className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#D99628] to-[#C48437] px-4 py-1.5 text-xs font-bold text-white shadow-md shadow-[#C48437]/25 transition-all hover:brightness-110"

@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Bell, BellRing, CalendarDays, Clock, Info, Users } from 'lucide-react';
+import { Bell, BellRing, CalendarDays, Info } from 'lucide-react';
 import type { EventType, TempleEvent } from '@shared/index';
 import { daysBetween } from '@shared/index';
 import { getUpcomingEvents } from '@/lib/services';
-import { useCountdown, useLocalisedField } from '@/hooks';
-import { Badge, Button, Modal, Tab, TabList, TabPanel, Tabs } from '@/components/ui';
+import { useLocalisedField } from '@/hooks';
+import { Badge, Tab, TabList, TabPanel, Tabs } from '@/components/ui';
 import { PageHeader } from '@/components/common';
-import { cn } from '@/lib/cn';
+import { EventArtwork, EventSeva } from '@/components/temple/EventSeva';
 import { dateLocale } from '@/i18n';
 
 const FILTERS: Array<{ id: 'all' | EventType; labelKey: string }> = [
@@ -27,35 +27,8 @@ const TYPE_LABEL_KEY: Record<TempleEvent['type'], string> = {
   maintenance: 'events.filterMaintenance',
 };
 
-const DEFAULT_ARTWORK = '/assets/temple/festival-card-lamp.png';
-const ARTWORK_POSITION: Record<string, string> = {
-  'kandha-sashti-vel.png': 'object-[center_5%]',
-  'shrine-ganapathi-illustration.png': 'object-[center_40%]',
-  'visit-complex.jpg': 'object-[center_60%]',
-};
-
-function EventArtwork({ url, eager = false }: { url: string; eager?: boolean }) {
-  const { t } = useTranslation();
-  const [failed, setFailed] = useState(false);
-  const src = failed || !url ? DEFAULT_ARTWORK : url;
-  const filename = src.split('/').pop() ?? '';
-  const subject = filename.replace(/\.[^.]+$/, '');
-
-  return (
-    <img
-      src={src}
-      alt={t(`events.artwork.${subject}`, { defaultValue: t('events.artwork.default') })}
-      className={cn('absolute inset-0 h-full w-full object-cover', ARTWORK_POSITION[filename])}
-      loading={eager ? 'eager' : 'lazy'}
-      decoding="async"
-      onError={src === DEFAULT_ARTWORK ? undefined : () => setFailed(true)}
-    />
-  );
-}
-
 export default function EventsPage() {
   const { t } = useTranslation();
-  const [selected, setSelected] = useState<TempleEvent | null>(null);
   const [reminders, setReminders] = useState<Set<string>>(new Set());
   const events = useMemo(() => getUpcomingEvents(), []);
 
@@ -91,8 +64,7 @@ export default function EventsPage() {
           </TabList>
 
           {FILTERS.map((filter) => {
-            const list =
-              filter.id === 'all' ? events : events.filter((e) => e.type === filter.id);
+            const list = filter.id === 'all' ? events : events.filter(e => e.type === filter.id);
             return (
               <TabPanel key={filter.id} value={filter.id}>
                 {list.length ? (
@@ -104,7 +76,6 @@ export default function EventsPage() {
                         eager={index === 0}
                         hasReminder={reminders.has(event.id)}
                         onToggleReminder={() => toggleReminder(event.id)}
-                        onOpen={() => setSelected(event)}
                       />
                     ))}
                   </div>
@@ -119,12 +90,6 @@ export default function EventsPage() {
         </Tabs>
       </div>
 
-      <EventModal
-        event={selected}
-        onClose={() => setSelected(null)}
-        hasReminder={selected ? reminders.has(selected.id) : false}
-        onToggleReminder={() => selected && toggleReminder(selected.id)}
-      />
     </>
   );
 }
@@ -144,13 +109,11 @@ function EventCard({
   eager,
   hasReminder,
   onToggleReminder,
-  onOpen,
 }: {
   event: TempleEvent;
   eager: boolean;
   hasReminder: boolean;
   onToggleReminder: () => void;
-  onOpen: () => void;
 }) {
   const { t } = useTranslation();
   const localised = useLocalisedField();
@@ -192,6 +155,7 @@ function EventCard({
               day: 'numeric',
               month: 'long',
               year: 'numeric',
+              hour: 'numeric', minute: '2-digit', hour12: true,
             })}
           </time>
         </div>
@@ -208,128 +172,9 @@ function EventCard({
               {t('events.startsInDays', { count: days })}
             </span>
           )}
-          <Button size="sm" variant="ghost" onClick={onOpen} rightIcon={<ArrowRight className="h-4 w-4" aria-hidden />}>
-            {t('common.viewDetails')}
-          </Button>
+          <EventSeva event={event} />
         </div>
       </div>
     </article>
   );
-}
-
-function EventModal({
-  event,
-  onClose,
-  hasReminder,
-  onToggleReminder,
-}: {
-  event: TempleEvent | null;
-  onClose: () => void;
-  hasReminder: boolean;
-  onToggleReminder: () => void;
-}) {
-  const { t } = useTranslation();
-  const localised = useLocalisedField();
-  if (!event) return null;
-
-  return (
-    <Modal open onClose={onClose} title={localised(event, 'name')} closeLabel={t('common.close')}>
-      <div className="space-y-4">
-        <div className="relative aspect-video overflow-hidden rounded-xl bg-temple-deep">
-          <EventArtwork key={event.imageUrl} url={event.imageUrl} eager />
-        </div>
-        <EventCountdown target={event.date} />
-
-        <p className="text-sm leading-relaxed text-charcoal">{localised(event, 'description')}</p>
-
-        <dl className="grid grid-cols-2 gap-3">
-          <Detail
-            label={t('events.expectedCrowd')}
-            value={t(`events.crowd${crowdKey(event.expectedCrowd)}`)}
-          />
-          {event.specialTimings && (
-            <Detail
-              label={t('events.specialTimings')}
-              value={`${event.specialTimings.open} – ${event.specialTimings.close}`}
-              icon={<Clock className="h-3.5 w-3.5" />}
-            />
-          )}
-          {typeof event.volunteersNeeded === 'number' && (
-            <Detail
-              label={t('events.volunteers')}
-              value={`${event.volunteersAssigned ?? 0} / ${event.volunteersNeeded}`}
-              icon={<Users className="h-3.5 w-3.5" />}
-            />
-          )}
-        </dl>
-
-        <Button
-          fullWidth
-          variant={hasReminder ? 'outline' : 'primary'}
-          leftIcon={hasReminder ? <BellRing className="h-4 w-4" /> : <Bell className="h-4 w-4" />}
-          onClick={onToggleReminder}
-        >
-          {hasReminder ? t('events.notifyOn') : t('events.notifyMe')}
-        </Button>
-      </div>
-    </Modal>
-  );
-}
-
-function EventCountdown({ target }: { target: Date }) {
-  const { t } = useTranslation();
-  const { days, hours, minutes, isPast } = useCountdown(target);
-
-  if (isPast) return <Badge tone="crimson">{t('events.happeningNow')}</Badge>;
-
-  return (
-    <div className="flex gap-2">
-      {[
-        { value: days, label: t('common.days') },
-        { value: hours, label: t('common.hours') },
-        { value: minutes, label: t('common.minutes') },
-      ].map((unit) => (
-        <div
-          key={unit.label}
-          className="flex flex-1 flex-col items-center rounded-lg bg-maroon-gradient py-2.5 text-ivory"
-        >
-          <span className="font-display text-xl text-temple-gold">
-            {String(unit.value).padStart(2, '0')}
-          </span>
-          <span className="text-[0.65rem] uppercase tracking-wide text-ivory/60">{unit.label}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function Detail({
-  label,
-  value,
-  icon,
-}: {
-  label: string;
-  value: string;
-  icon?: React.ReactNode;
-}) {
-  return (
-    <div className="rounded-lg bg-white p-3">
-      <dt className="flex items-center gap-1 text-xs text-slate">
-        {icon}
-        {label}
-      </dt>
-      <dd className="text-sm font-semibold text-maroon">{value}</dd>
-    </div>
-  );
-}
-
-
-
-function crowdKey(crowd: string): string {
-  return {
-    normal: 'Normal',
-    high: 'High',
-    'very-high': 'VeryHigh',
-    extreme: 'Extreme',
-  }[crowd] ?? 'Normal';
 }

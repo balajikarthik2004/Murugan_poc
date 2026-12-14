@@ -150,14 +150,13 @@ export function getDonationsToday(date: Date = new Date()): Donation[] {
 }
 
 export interface DonateInput {
+  eventId?: string;
   donorName: string;
   phone: string;
   email?: string;
   amount: number;
   type: DonationType;
   paymentMethod: PaymentMethod;
-  is80G: boolean;
-  panNumber?: string;
 }
 
 /** Simulated payment + receipt generation. No real gateway is contacted. */
@@ -166,6 +165,7 @@ export async function submitDonation(input: DonateInput): Promise<Donation> {
   const date = new Date();
   return {
     id: `don-live-${Date.now()}`,
+    eventId: input.eventId,
     donorName: input.donorName,
     phone: input.phone,
     email: input.email,
@@ -173,8 +173,7 @@ export async function submitDonation(input: DonateInput): Promise<Donation> {
     type: input.type,
     paymentMethod: input.paymentMethod,
     receiptNumber: receiptNumber('AMT', date, Math.floor(Math.random() * 90000) + 10000),
-    is80G: input.is80G,
-    panNumber: input.panNumber,
+    is80G: false,
     date,
   };
 }
@@ -186,6 +185,8 @@ export function getSevaBookings(): SevaBooking[] {
 }
 
 export interface SevaBookingInput {
+  paymentMethod?: PaymentMethod;
+  eventId?: string;
   seva: SevaDefinition;
   name: string;
   phone: string;
@@ -199,6 +200,8 @@ export async function bookSeva(input: SevaBookingInput): Promise<SevaBooking> {
   await delay(null, 1800);
   return {
     id: `seva-live-${Date.now()}`,
+    eventId: input.eventId,
+    paymentMethod: input.paymentMethod,
     sevaId: input.seva.id,
     sevaType: input.seva.name,
     devotee: {

@@ -38,6 +38,7 @@ export const en = {
     today: 'Today',
     tomorrow: 'Tomorrow',
     people: 'people',
+    seconds: 'sec',
     minutes: 'min',
     hours: 'hrs',
     days: 'days',
@@ -197,6 +198,14 @@ export const en = {
   },
 
   events: {
+    seva: 'Seva',
+    about: 'About the event',
+    book: 'Book a Seva',
+    give: 'Donate to this event',
+    sevaHint: 'Choose a pooja for the event date.',
+    giveHint: 'Choose an amount to support this celebration.',
+    unavailable: 'This event is no longer available. Please choose another event.',
+    event: 'Event',
     calendarNote: 'Confirm dates and timings with the temple. Images are illustrative.',
     emptyCalendar: 'There are no upcoming events in this category.',
     artwork: {
@@ -213,7 +222,7 @@ export const en = {
       'tamil-new-year': 'Fruit and a lit lamp beside a white kolam',
       'vaikasi-visakam': 'Ceremonial brass kalasams topped with coconuts and leaves',
       'navaratri': 'Tiered Navaratri golu display with painted dolls',
-      'cultural': 'A mridangam and hand cymbals beside a brass lamp',
+      'cultural': 'Singers and a mridangam player perform Thiruppugazh before a lamp-lit shrine of Lord Murugan',
     },
     title: 'Festivals & Events',
     subtitle: 'The temple calendar for the coming months',
@@ -273,9 +282,6 @@ export const en = {
     name: 'Full name',
     phone: 'Mobile number',
     email: 'Email (for receipt)',
-    want80G: 'I want an 80G tax exemption receipt',
-    pan: 'PAN number',
-    panHint: 'Required for an 80G receipt',
     method: 'Payment method',
     methodUpi: 'UPI',
     methodCard: 'Card / Netbanking',
@@ -286,7 +292,6 @@ export const en = {
     receiptNo: 'Receipt number',
     downloadReceipt: 'Download receipt',
     donateAgain: 'Make another offering',
-    taxNote: 'Donations are exempt under Section 80G of the Income Tax Act.',
   },
 
   annadanam: {

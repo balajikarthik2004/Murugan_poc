@@ -52,12 +52,12 @@
 .ways,
 .pooja-schedule,
 .about-shell {
-  width: min(100% - 2.5rem, 78rem);
+  width: var(--content-width);
   margin-inline: auto;
 }
 
 .band-inner {
-  width: min(100% - 2.5rem, 64rem);
+  width: var(--content-width);
   margin-inline: auto;
 }
 
@@ -203,7 +203,7 @@
 }
 
 .hero-inner {
-  width: min(100% - 2.5rem, 78rem);
+  width: var(--content-width);
   margin-inline: auto;
   min-height: clamp(29rem, 42vw, 39rem);
   display: flex;
@@ -1109,7 +1109,7 @@ body:has(.temple-dialog[open]) {
 /* ----------------------------------------------------- Vel Devotional Banner */
 
 .vel-banner-wrap {
-  width: min(100% - 2.5rem, 78rem);
+  width: var(--content-width);
   margin-inline: auto;
   padding-block: clamp(0.75rem, 2vw, 1.5rem);
 }
@@ -1202,7 +1202,7 @@ body:has(.temple-dialog[open]) {
   display: grid;
   grid-template-areas: "gallery events";
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  width: min(100% - 2.5rem, 78rem);
+  width: var(--content-width);
   margin: clamp(1.5rem, 4vw, 3.5rem) auto 0;
   border: 1px solid var(--line);
   border-radius: 1.5rem;
@@ -1434,6 +1434,17 @@ body:has(.temple-dialog[open]) {
   padding: 0.75rem 1rem;
   border: 1px solid var(--line);
   border-radius: 1rem;
+}
+
+.upcoming-event-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+@media (max-width: 1100px) {
+  .upcoming-event-links { grid-column: 1 / -1; }
+  .upcoming-events-secondary { grid-template-columns: auto minmax(0, 1fr); }
 }
 
 .upcoming-events-secondary-icon {

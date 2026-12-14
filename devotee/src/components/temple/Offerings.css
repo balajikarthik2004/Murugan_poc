@@ -1,0 +1,102 @@
+.offering-layout {
+  --offer-green: #0c3c30;
+  --offer-line: #e3dbc9;
+}
+.offer-panel {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--offer-line);
+  border-radius: 22px;
+  background: #fffefa;
+  box-shadow: 0 12px 34px -20px #40330e38;
+}
+.offer-head, .offer-amount-summary {
+  background: linear-gradient(110deg, #0b3228 15%, #175340);
+  color: white;
+  padding: 19px 20px;
+}
+.offer-head { margin: -20px -20px 0; border-radius: 21px 21px 0 0; }
+.offer-head h2, .offer-head div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  overflow-wrap: anywhere;
+}
+.offer-head h2 { font: inherit; font-weight: 600; font-size: 13px; color: #fbd995; }
+.offer-head div { margin-top: 9px; justify-content: space-between; font-size: 18px; }
+.offer-head div strong:last-child { max-width: 55%; font-variant-numeric: tabular-nums; }
+.offer-panel form { min-width: 0; }
+.offer-panel input, .offer-panel select { min-height: 44px; }
+.offer-panel fieldset { min-width: 0; }
+.offer-optional { border-block: 1px solid var(--offer-line); padding: 12px 0; }
+.offer-optional summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--offer-green); }
+.offer-optional[open] > div { margin-top: 12px; }
+.seva-list { display: grid; gap: 12px; }
+.seva-option {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  padding: 12px;
+  gap: 16px;
+  background: #fffefa;
+  border: 1px solid var(--offer-line);
+  border-radius: 18px;
+  transition: background .15s, border-color .15s, box-shadow .15s;
+}
+.seva-option img { width: 25%; max-width: 150px; height: 112px; border-radius: 12px; object-fit: cover; }
+.seva-option:hover, .offer-choice:hover { border-color: #bc8639; }
+.seva-option[aria-pressed=true] {
+  border-color: #16604a;
+  background: #f0f7f2;
+  box-shadow: inset 0 0 0 1px #16604a;
+}
+.offer-tick {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  flex: none;
+  border: 1px solid #d7cdb7;
+  border-radius: 50%;
+}
+.seva-option[aria-pressed=true] .offer-tick { color: white; background: #115140; border-color: #115140; }
+.offer-choice {
+  min-height: 40px;
+  font-size: 13px;
+  font-weight: 600;
+  background: white;
+  color: #164538;
+  border: 1px solid #ddd5c3;
+  border-radius: 11px;
+  transition: color .15s, background .15s, border-color .15s;
+}
+.offer-choice[aria-pressed=true] { background: #114839; border-color: #114839; color: white; }
+.offer-amount .offer-choice { min-height: 52px; font-size: 16px; }
+.offer-amount-summary {
+  border-radius: 16px;
+  padding: 24px;
+  background: linear-gradient(98deg,#082e25 12%,#082e25df 50%,#082e253d), url('/assets/temple/festival-card-lamp.png') right center/cover;
+}
+.offering-review {
+  margin: auto;
+  width: min(440px, calc(100% - 28px));
+  max-height: 92dvh;
+  overflow-y: auto;
+  border-radius: 22px;
+  color: #0b352a;
+  background: #fffefa;
+  box-shadow: 0 20px 80px #0003;
+}
+.offering-review::backdrop { background: #021b17a8; backdrop-filter: blur(4px); }
+@media (min-width: 1024px) {
+  .offer-panel { position: sticky; top: min(88px, 100vh - 750px); }
+}
+@media (max-width: 600px) {
+  .seva-option { padding: 10px; gap: 12px; }
+  .seva-option img { width: 27%; height: 100px; }
+  .offer-panel { padding: 16px; }
+  .offer-head { margin: -16px -16px 0; }
+  .offer-amount-summary { padding: 18px; }
+  .offer-amount .offer-choice { min-height: 44px; }
+}
+

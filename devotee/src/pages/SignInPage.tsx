@@ -161,7 +161,7 @@ export default function SignInPage() {
 
         <aside className="sign-in-temple relative isolate hidden min-w-0 flex-col justify-end overflow-hidden bg-temple-deep lg:col-start-1 lg:row-start-1 lg:flex">
           <img
-            src="/assets/temple/darshan-gopuram.png"
+            src="/assets/temple/darshan-gopuram.jpg"
             width="720"
             height="1280"
             alt=""

@@ -144,7 +144,7 @@ export function Footer({ className }: { className?: string }) {
         className,
       )}
     >
-      <div className="mx-auto w-full max-w-[78rem] px-5 py-10 sm:py-12">
+      <div className="container-page py-10 sm:py-12">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.45fr)_repeat(4,minmax(0,0.8fr))] lg:gap-7">
           {/* --------------------------------------------- Brand column */}
           <div>

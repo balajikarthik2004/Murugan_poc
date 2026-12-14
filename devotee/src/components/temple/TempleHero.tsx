@@ -113,7 +113,7 @@ export function TempleHero({ bottomSlot }: { bottomSlot?: ReactNode }) {
       </motion.div>
 
       {/* ------------------------------------------------ Main Stage */}
-      <div className="relative z-20 mx-auto flex w-full max-w-[82rem] flex-1 flex-col items-center justify-center px-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+      <div className="container-page relative z-20 flex flex-1 flex-col items-center justify-center lg:flex-row lg:items-center lg:justify-between">
         {/* Left/Center: Temple Arch + Vel + Title + CTA */}
         <div className="relative flex w-full max-w-[34rem] flex-col items-center pt-4 text-center lg:ml-[4%] lg:w-[46%] lg:pt-0">
           {/* Decorative SVG Temple Arch framing the title */}

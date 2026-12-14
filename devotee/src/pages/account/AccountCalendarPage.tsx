@@ -1,3 +1,4 @@
+import { EventSeva } from '@/components/temple/EventSeva';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -64,6 +65,7 @@ function CountdownCard({ event }: { event: TempleEvent }) {
             month: 'long',
           })}
         </p>
+        <div className="mt-3"><EventSeva event={event} /></div>
       </div>
       <div className="shrink-0 rounded-xl bg-white px-3.5 py-2 text-center shadow-xs">
         <span className="num block text-xl font-extrabold text-[#0B2F25]">{cd.days}</span>

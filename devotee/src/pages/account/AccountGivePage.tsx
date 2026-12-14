@@ -26,7 +26,6 @@ import { HubBanner } from '@/components/account/HubBanner';
 import { dateLocale } from '@/i18n';
 import { cn } from '@/lib/cn';
 
-const EIGHTY_G_FLOOR = 500;
 const REFERENCE_PRESETS = [101, 501, 1001, 2501, 5001] as const;
 
 const CAUSE_ITEMS: Array<{
@@ -128,8 +127,6 @@ export default function AccountGivePage() {
         amount: effective,
         type: cause.id,
         paymentMethod: payMethod === 'upi' ? 'upi' : 'online',
-        is80G: effective >= EIGHTY_G_FLOOR,
-        panNumber: profile.panNumber,
       });
       setDonation(donation);
       setDone(donation);
@@ -412,7 +409,7 @@ export default function AccountGivePage() {
                 type="email"
                 value={donorEmail}
                 onChange={(e) => setDonorEmail(e.target.value)}
-                placeholder="For 80G tax receipt copy"
+                placeholder="name@example.com"
                 className="h-11 w-full rounded-xl border border-[#E8E2D5] bg-white px-3.5 text-sm text-[#0B2F25] placeholder:text-slate-400 focus:border-[#0B2F25] focus:outline-none"
               />
             </div>
@@ -542,7 +539,7 @@ export default function AccountGivePage() {
                 <FileCheck2 className="mx-auto h-4 w-4 text-[#C48437]" aria-hidden />
                 <p className="mt-1.5 text-[11px] font-bold text-[#0B2F25]">Digital Receipt</p>
                 <p className="mt-0.5 text-[10px] leading-snug text-slate-500">
-                  Instant 80G tax exemption receipt.
+                  {t('offering.demoReceipt')}
                 </p>
               </div>
               <div className="rounded-xl bg-[#FAF6F0] p-2.5">
@@ -591,9 +588,6 @@ export default function AccountGivePage() {
               </div>
             </div>
           ))}
-          <p className="rounded-xl bg-[#F0FDF4] p-3 text-xs font-medium text-[#15803D]">
-            Donations above ₹500 qualify for instant Section 80G tax exemption digital receipts.
-          </p>
         </div>
       </Modal>
     </div>

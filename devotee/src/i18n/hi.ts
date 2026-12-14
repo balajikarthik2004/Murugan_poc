@@ -40,6 +40,7 @@ export const hi: TranslationShape = {
     today: 'आज',
     tomorrow: 'कल',
     people: 'लोग',
+    seconds: 'सेकंड',
     minutes: 'मिनट',
     hours: 'घंटे',
     days: 'दिन',
@@ -199,6 +200,14 @@ export const hi: TranslationShape = {
   },
 
   events: {
+    seva: 'सेवा',
+    about: 'कार्यक्रम के बारे में',
+    book: 'सेवा बुक करें',
+    give: 'इस कार्यक्रम के लिए दान करें',
+    sevaHint: 'कार्यक्रम के दिन की पूजा चुनें।',
+    giveHint: 'इस उत्सव के लिए दान राशि चुनें।',
+    unavailable: 'यह कार्यक्रम उपलब्ध नहीं है। दूसरा कार्यक्रम चुनें।',
+    event: 'कार्यक्रम',
     calendarNote: 'तारीखों और समय की पुष्टि मंदिर से करें। चित्र केवल उदाहरण के लिए हैं।',
     emptyCalendar: 'इस श्रेणी में कोई आगामी कार्यक्रम नहीं है।',
     artwork: {
@@ -215,7 +224,7 @@ export const hi: TranslationShape = {
       'tamil-new-year': 'सफेद कोलम के पास फल और जलता दीपक',
       'vaikasi-visakam': 'नारियल और पत्तों से सजे पीतल के कलश',
       'navaratri': 'रंगीन गुड़ियों से सजी नवरात्रि गोलू की सीढ़ियाँ',
-      'cultural': 'पीतल के दीपक के पास मृदंगम और मंजीरे',
+      'cultural': 'दीपों से सजे भगवान मुरुगन के सामने मृदंगम की संगत में तिरुप्पुगझ गाती गायिकाएँ',
     },
     title: 'त्योहार और कार्यक्रम',
     subtitle: 'आने वाले महीनों का मंदिर कैलेंडर',
@@ -275,9 +284,6 @@ export const hi: TranslationShape = {
     name: 'पूरा नाम',
     phone: 'मोबाइल नंबर',
     email: 'ईमेल (रसीद हेतु)',
-    want80G: 'मुझे 80G कर छूट रसीद चाहिए',
-    pan: 'पैन नंबर',
-    panHint: '80G रसीद के लिए आवश्यक',
     method: 'भुगतान का तरीका',
     methodUpi: 'UPI',
     methodCard: 'कार्ड / नेटबैंकिंग',
@@ -288,7 +294,6 @@ export const hi: TranslationShape = {
     receiptNo: 'रसीद संख्या',
     downloadReceipt: 'रसीद डाउनलोड करें',
     donateAgain: 'पुनः अर्पण करें',
-    taxNote: 'दान आयकर अधिनियम की धारा 80G के अंतर्गत छूट प्राप्त हैं।',
   },
 
   annadanam: {

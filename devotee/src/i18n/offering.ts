@@ -1,4 +1,9 @@
 export const offeringEn = {
+  reviewGift: 'Review donation',
+  edit: 'Edit details',
+  processing: 'Processing…',
+  amountError: 'Enter a whole rupee amount greater than zero.',
+  noTime: 'No time is available for this selection. Choose a different time or date.',
   donateNotice: 'Sample campaigns and payments. No money is collected.',
   sevaNotice: 'Sample times and prices. No temple reservation is made.',
   sevaOptionsTitle: 'Choose a pooja or seva',
@@ -14,12 +19,15 @@ export const offeringEn = {
   changeSeva: 'Change seva',
   donateComplete: 'A demo receipt is ready below. No payment was taken or message sent.',
   sevaComplete: 'This demo booking is recorded in the app. Confirm an actual seva with the temple.',
-  sampleTax: 'Demo receipt only. Confirm tax eligibility with the temple and use sample details here.',
-  samplePan: 'Use a sample PAN for this demo.',
   failed: 'Could not complete the demo. Please try again.',
 };
 
 export const offeringTa: typeof offeringEn = {
+  reviewGift: 'நன்கொடையைச் சரிபார்',
+  edit: 'விவரங்களைத் திருத்து',
+  processing: 'செயலாக்கப்படுகிறது…',
+  amountError: 'பூஜ்ஜியத்தை விட அதிகமான முழு ரூபாய் தொகையை உள்ளிடவும்.',
+  noTime: 'இந்த நேரம் கிடைக்கவில்லை. வேறு நேரம் அல்லது தேதியைத் தேர்ந்தெடுக்கவும்.',
   donateNotice: 'இவை மாதிரித் திட்டங்களும் கட்டண முறைகளும். பணம் வசூலிக்கப்படாது.',
   sevaNotice: 'இவை மாதிரி நேரங்களும் கட்டணங்களும். கோயிலில் முன்பதிவு செய்யப்படாது.',
   sevaOptionsTitle: 'பூஜை அல்லது சேவையைத் தேர்ந்தெடுங்கள்',
@@ -35,12 +43,15 @@ export const offeringTa: typeof offeringEn = {
   changeSeva: 'சேவையை மாற்றவும்',
   donateComplete: 'கீழே மாதிரி ரசீது உள்ளது. பணம் பெறப்படவில்லை. செய்தி அனுப்பப்படவில்லை.',
   sevaComplete: 'மாதிரிப் பதிவு செயலியில் உள்ளது. உண்மையான சேவையைக் கோயிலில் உறுதிப்படுத்துங்கள்.',
-  sampleTax: 'இது மாதிரி ரசீது. வரி விலக்கைக் கோயிலில் உறுதிப்படுத்தி, இங்கு மாதிரி விவரங்களைப் பயன்படுத்துங்கள்.',
-  samplePan: 'இந்த மாதிரிக்கு மாதிரி PAN எண்ணைப் பயன்படுத்துங்கள்.',
   failed: 'மாதிரியை முடிக்க முடியவில்லை. மீண்டும் முயலுங்கள்.',
 };
 
 export const offeringHi: typeof offeringEn = {
+  reviewGift: 'दान की जाँच करें',
+  edit: 'विवरण बदलें',
+  processing: 'प्रक्रिया जारी है…',
+  amountError: 'शून्य से अधिक राशि पूरे रुपये में दर्ज करें।',
+  noTime: 'यह समय उपलब्ध नहीं है। दूसरा समय या तारीख चुनें।',
   donateNotice: 'ये नमूना अभियान और भुगतान विकल्प हैं। कोई राशि नहीं ली जाती।',
   sevaNotice: 'ये नमूना समय और शुल्क हैं। मंदिर में आरक्षण नहीं होता।',
   sevaOptionsTitle: 'पूजा या सेवा चुनें',
@@ -56,8 +67,6 @@ export const offeringHi: typeof offeringEn = {
   changeSeva: 'सेवा बदलें',
   donateComplete: 'नमूना रसीद नीचे उपलब्ध है। कोई राशि नहीं ली गई और कोई संदेश नहीं भेजा गया।',
   sevaComplete: 'डेमो बुकिंग ऐप में दर्ज है। वास्तविक सेवा की पुष्टि मंदिर से करें।',
-  sampleTax: 'यह नमूना रसीद है। कर पात्रता मंदिर से जाँचें और यहाँ नमूना विवरण इस्तेमाल करें।',
-  samplePan: 'इस डेमो में नमूना PAN इस्तेमाल करें।',
   failed: 'डेमो पूरा नहीं हो सका। फिर से कोशिश करें।',
 };
 

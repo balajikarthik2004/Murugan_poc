@@ -1,7 +1,9 @@
+import { isSameDay } from '@shared/index';
+import { EventSeva } from './EventSeva';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, CalendarDays, Flame } from 'lucide-react';
+import { ArrowRight, CalendarDays, Clock, Flame } from 'lucide-react';
 import { useCountdown, useLocalisedField } from '@/hooks';
 import { dateLocale } from '@/i18n';
 import { getUpcomingEvents } from '@/lib/services';
@@ -19,9 +21,15 @@ export function UpcomingEvents() {
   const localised = useLocalisedField();
   const [selectedSrc, setSelectedSrc] = useState<string>();
   const events = getUpcomingEvents().filter(({ type }) => type !== 'maintenance');
-  const featured = events.find(({ type }) => type === 'festival') ?? events[0];
-  const next = events.find(({ id }) => id !== featured?.id);
-  const { days, hours, minutes, isPast } = useCountdown(featured?.date ?? new Date(0));
+  const today = events.find(event => isSameDay(event.date, new Date()));
+  const festival = events.find(event => event.type === 'festival');
+  const featured = today ?? festival ?? events[0];
+  const next = (today && festival !== today ? festival : undefined)
+    ?? events.find(event => event.id !== featured?.id);
+  const { days, hours, minutes, seconds, isPast } = useCountdown(featured?.date ?? new Date(0));
+  const time = (date: Date) => date.toLocaleTimeString(dateLocale, {
+    hour: 'numeric', minute: '2-digit', hour12: true,
+  }).toUpperCase();
   const number = new Intl.NumberFormat(dateLocale, { minimumIntegerDigits: 2 });
   const artwork = devotionalArtwork.map(({ src, label }) => ({ src, caption: t(label), alt: '' }));
 
@@ -65,9 +73,12 @@ export function UpcomingEvents() {
               </time>
               <div>
                 <p className="upcoming-events-label">
-                  {t(featured.type === 'festival' ? 'landing.upcomingEvents.festival' : 'events.upcoming')}
+                  {t(today ? 'common.today' : featured.type === 'festival' ? 'landing.upcomingEvents.festival' : 'events.upcoming')}
                 </p>
                 <h3>{localised(featured, 'name')}</h3>
+                <time dateTime={featured.date.toISOString()} className="mt-2 flex items-center gap-2 text-sm font-semibold text-temple-deep">
+                  <Clock size={15} aria-hidden />{time(featured.date)}
+                </time>
               </div>
             </div>
 
@@ -77,11 +88,10 @@ export function UpcomingEvents() {
               <div className="upcoming-events-countdown">
                 <p className="upcoming-events-label">{t('landing.upcomingEvents.startsIn')}</p>
                 <div className="upcoming-events-units" role="timer">
-                  {([
-                    ['days', days],
-                    ['hours', hours],
-                    ['minutes', minutes],
-                  ] as const).map(([unit, value]) => (
+                  {(today
+                    ? [['hours', hours], ['minutes', minutes], ['seconds', seconds]] as const
+                    : [['days', days], ['hours', hours], ['minutes', minutes]] as const
+                  ).map(([unit, value]) => (
                     <div key={unit}>
                       <strong className="num">{number.format(value)}</strong>
                       <span>{t(`common.${unit}`)}</span>
@@ -90,6 +100,11 @@ export function UpcomingEvents() {
                 </div>
               </div>
             )}
+            {featured.type === 'cultural' ? (
+              <p className="w-full border-t border-temple-gold/25 pt-3 text-sm leading-relaxed text-ink-soft">
+                {localised(featured, 'description')}
+              </p>
+            ) : <EventSeva event={featured} />}
           </article>
         ) : (
           <p className="upcoming-events-empty">{t('events.emptyCalendar')}</p>
@@ -98,26 +113,24 @@ export function UpcomingEvents() {
         {next && (
           <article className="upcoming-events-secondary">
             <span className="upcoming-events-secondary-icon">
-              {next.type === 'special-pooja' ? <Flame aria-hidden="true" /> : <CalendarDays aria-hidden="true" />}
+              {next.type === 'festival' || next.type === 'special-pooja' ? <Flame aria-hidden="true" /> : <CalendarDays aria-hidden="true" />}
             </span>
             <div>
+              {next.type === 'festival' && <p className="upcoming-events-label">{t('landing.upcomingEvents.festival')}</p>}
               <h3>{localised(next, 'name')}</h3>
               <time dateTime={next.date.toISOString()}>
-                {next.date.toLocaleDateString(dateLocale, { weekday: 'long', day: 'numeric', month: 'long' })}
+                {next.date.toLocaleDateString(dateLocale, { weekday: 'long', day: 'numeric', month: 'long' })} · {time(next.date)}
               </time>
             </div>
-            {next.type === 'special-pooja' && (
-              <Link to="/seva" className="upcoming-events-action">
-                {t('nav.seva')}
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            )}
-            {next.type === 'annadanam' && (
-              <Link to="/annadanam" className="upcoming-events-action">
-                {t('nav.annadanam')}
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            )}
+            <div className="upcoming-event-links">
+              <EventSeva event={next} />
+              {next.type === 'annadanam' && (
+                <Link to="/annadanam" className="upcoming-events-action">
+                  {t('nav.annadanam')}
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+              )}
+            </div>
           </article>
         )}
       </div>

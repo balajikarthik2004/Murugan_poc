@@ -139,6 +139,7 @@ export type DonationType =
 export type PaymentMethod = 'online' | 'cash' | 'cheque' | 'upi';
 
 export interface Donation {
+  eventId?: string;
   id: string;
   donorName: string;
   phone: string;
@@ -172,6 +173,8 @@ export interface SevaDefinition {
 }
 
 export interface SevaBooking {
+  paymentMethod?: PaymentMethod;
+  eventId?: string;
   id: string;
   sevaId: string;
   sevaType: string;
