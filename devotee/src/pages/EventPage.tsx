@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowLeft, CalendarDays, Check, Clock, Flame, HandHeart, Users } from 'lucide-react';
 import { EVENTS_BY_DATE, to12Hour } from '@shared/index';
 import { EventArtwork } from '@/components/temple/EventSeva';
+import { ThaipusamNotice } from '@/components/temple/ThaipusamNotice';
 import { useLocalisedField } from '@/hooks';
 import { dateLocale } from '@/i18n';
 import { cn } from '@/lib/cn';
@@ -56,7 +57,9 @@ export default function EventPage() {
             <dl className="flex flex-wrap gap-x-7 gap-y-3 border-t border-white/20 pt-4 text-sm">
               {timings && <div>
                 <dt className="flex items-center gap-2 text-xs text-white/75"><Clock size={14}/>{t('events.specialTimings')}</dt>
-                <dd className="mt-1 font-semibold">{to12Hour(timings.open)} – {to12Hour(timings.close)}</dd>
+                <dd className="mt-1 font-semibold">{to12Hour(timings.open)} – {to12Hour(timings.close)}
+                  {timings.evening && <span className="block">{to12Hour(timings.evening.open)} – {to12Hour(timings.evening.close)}</span>}
+                </dd>
               </div>}
               <div>
                 <dt className="flex items-center gap-2 text-xs text-white/75"><Users size={14}/>{t('events.expectedCrowd')}</dt>
@@ -69,6 +72,7 @@ export default function EventPage() {
             </dl>
           </div>
         </header>
+        {event.id === 'evt-thaipusam-2027' && <ThaipusamNotice />}
         {offers && <>
           <div className="mt-5 grid scroll-mt-24 grid-cols-2 gap-3">
             {actions.map(({ id, title, hint, Icon }) => (

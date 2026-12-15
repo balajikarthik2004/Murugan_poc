@@ -292,6 +292,7 @@ export default function AccountCalendarPage() {
                       <p className="mt-2 num text-[11px] font-semibold text-[#C48437]">
                         {t('events.specialTimings')}: {event.specialTimings.open} –{' '}
                         {event.specialTimings.close}
+                        {event.specialTimings.evening && ` · ${event.specialTimings.evening.open} – ${event.specialTimings.evening.close}`}
                       </p>
                     )}
                   </li>

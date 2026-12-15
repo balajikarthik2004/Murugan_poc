@@ -118,10 +118,11 @@ export interface TempleEvent {
   type: EventType;
   description: string;
   descriptionTA: string;
+  descriptionHI?: string;
   expectedCrowd: ExpectedCrowd;
   /** Multiplier applied to baseline crowd simulation on this day. */
   crowdMultiplier: number;
-  specialTimings?: { open: string; close: string };
+  specialTimings?: { open: string; close: string; evening?: { open: string; close: string } };
   imageUrl: string;
   volunteersNeeded?: number;
   volunteersAssigned?: number;
